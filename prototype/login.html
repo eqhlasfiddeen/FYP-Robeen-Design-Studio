@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In &mdash; Robeen Design Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-inner">
+      <div class="proto-route">
+        <span class="proto-badge">Client View</span>
+        <span>Route: /login</span>
+      </div>
+      <div class="proto-links">
+        <a href="index.html">/</a>
+        <a href="login.html" class="active">/login</a>
+        <a href="book.html">/book</a>
+        <a href="book-details.html">/book/details</a>
+        <a href="dashboard.html">/dashboard</a>
+        <a href="staff-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF; margin-left:8px;">Staff View &rarr;</a>
+        <a href="admin-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF;">Admin View &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <img src="../logo/robeen_design_studio_logo.jpg" alt="Robeen Design Studio logo" class="brand-logo" />
+        <span class="brand-mark">Robeen Design Studio</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home Page</a>
+        <a href="book.html">Book Consultation</a>
+        <a href="dashboard.html">My Appointments</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="book.html" class="btn btn-primary btn-sm">Book Session</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-narrow" style="max-width:540px;">
+    <div id="auth-redirect-notice" class="notice" style="display:none;">
+      Please sign in or create an account to continue booking your consultation.
+    </div>
+
+    <div class="panel">
+      <div style="display:flex; gap:8px; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:14px;">
+        <button type="button" id="tab-signin" class="btn btn-primary btn-sm">Sign In</button>
+        <button type="button" id="tab-signup" class="btn btn-secondary btn-sm">Create Account</button>
+      </div>
+
+      <div id="signin-pane">
+        <p class="eyebrow">Account Access</p>
+        <h1 style="font-size:34px;">Sign in to your workspace</h1>
+        <p style="color:var(--ink-muted); font-size:14px; margin-bottom:24px;">
+          Clients can view or book consultations. Studio staff and admins will be routed to their respective portals.
+        </p>
+
+        <form id="signin-form">
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input id="email" type="email" value="aisyah.rahman@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input id="password" type="password" value="************" required />
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:22px;">
+            <button type="submit" class="btn btn-primary">Sign In as Client &rarr;</button>
+          </div>
+        </form>
+
+        <div class="divider"></div>
+
+        <p class="eyebrow" style="margin-bottom:10px;">Team Access</p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <a href="staff-dashboard.html" class="btn btn-secondary">Sign In as Staff &rarr; Staff Dashboard</a>
+          <a href="admin-dashboard.html" class="btn btn-secondary">Sign In as Admin &rarr; Admin Dashboard</a>
+        </div>
+      </div>
+
+      <div id="signup-pane" style="display:none;">
+        <p class="eyebrow">New Client</p>
+        <h1 style="font-size:34px;">Create your account</h1>
+        <p style="color:var(--ink-muted); font-size:14px; margin-bottom:24px;">
+          Register once to schedule consultations, share your project brief, and track updates.
+        </p>
+
+        <form id="signup-form">
+          <div class="form-group">
+            <label for="signup_name">Full Name</label>
+            <input id="signup_name" type="text" placeholder="e.g., Aisyah Rahman" required />
+          </div>
+          <div class="form-group">
+            <label for="signup_phone">Phone Number</label>
+            <input id="signup_phone" type="tel" placeholder="e.g., +60 12-345 6789" required />
+          </div>
+          <div class="form-group">
+            <label for="signup_email">Email Address</label>
+            <input id="signup_email" type="email" placeholder="e.g., aisyah@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="signup_password">Password</label>
+            <input id="signup_password" type="password" placeholder="Create a password" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">
+            Create Account &amp; Continue &rarr;
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Robeen Design Studio &middot; Static Prototype (`/login`)
+  </footer>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const nextUrl = params.get('next') || 'index.html';
+
+    if (params.get('next')) {
+      document.getElementById('auth-redirect-notice').style.display = 'block';
+    }
+
+    const tabSignIn = document.getElementById('tab-signin');
+    const tabSignUp = document.getElementById('tab-signup');
+    const signInPane = document.getElementById('signin-pane');
+    const signUpPane = document.getElementById('signup-pane');
+
+    tabSignIn.addEventListener('click', () => {
+      signInPane.style.display = 'block';
+      signUpPane.style.display = 'none';
+      tabSignIn.className = 'btn btn-primary btn-sm';
+      tabSignUp.className = 'btn btn-secondary btn-sm';
+    });
+
+    tabSignUp.addEventListener('click', () => {
+      signInPane.style.display = 'none';
+      signUpPane.style.display = 'block';
+      tabSignIn.className = 'btn btn-secondary btn-sm';
+      tabSignUp.className = 'btn btn-primary btn-sm';
+    });
+
+    function completeClientAuth(email, name) {
+      localStorage.setItem('robeen_client_signed_in', 'true');
+      if (email) localStorage.setItem('robeen_client_email', email);
+      if (name) localStorage.setItem('robeen_client_name', name);
+      window.location.href = nextUrl;
+    }
+
+    document.getElementById('signin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      completeClientAuth(document.getElementById('email').value.trim(), null);
+    });
+
+    document.getElementById('signup-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      completeClientAuth(
+        document.getElementById('signup_email').value.trim(),
+        document.getElementById('signup_name').value.trim()
+      );
+    });
+  </script>
+</body>
+</html>

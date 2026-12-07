@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Select Date &amp; Time - Robeen Design Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-inner">
+      <div class="proto-route">
+        <span class="proto-badge">Client View</span>
+        <span>Route: /book</span>
+      </div>
+      <div class="proto-links">
+        <a href="index.html">/</a>
+        <a href="login.html">/login</a>
+        <a href="book.html" class="active">/book</a>
+        <a href="book-details.html">/book/details</a>
+        <a href="dashboard.html">/dashboard</a>
+        <a href="staff-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF; margin-left:8px;">Staff View &rarr;</a>
+        <a href="admin-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF;">Admin View &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <img src="../logo/robeen_design_studio_logo.jpg" alt="Robeen Design Studio logo" class="brand-logo" />
+        <span class="brand-mark">Robeen Design Studio</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home Page</a>
+        <a href="book.html" class="active">Book Consultation</a>
+        <a href="dashboard.html">My Appointments</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-secondary btn-sm">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="stepper">
+      <div class="step-item active">
+        <span class="step-num">1</span>
+        <span>Select Date &amp; Time</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step-item">
+        <span class="step-num">2</span>
+        <span>Project Details</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step-item">
+        <span class="step-num">3</span>
+        <span>Confirmation</span>
+      </div>
+    </div>
+
+    <div class="grid-sidebar">
+      <section class="panel">
+        <div class="calendar-header">
+          <div>
+            <p class="eyebrow" style="margin-bottom:4px;">Step 01</p>
+            <h2 id="month-title" style="margin:0;">December 2026</h2>
+          </div>
+          <div class="ios-cal-controls">
+            <button type="button" id="today-btn" class="ios-cal-btn">Today</button>
+            <button type="button" id="prev-month" class="ios-cal-btn" aria-label="Previous month">&lsaquo;</button>
+            <button type="button" id="next-month" class="ios-cal-btn" aria-label="Next month">&rsaquo;</button>
+          </div>
+        </div>
+
+        <div class="ios-cal-weekdays">
+          <div class="cal-weekday weekend">S</div>
+          <div class="cal-weekday">M</div>
+          <div class="cal-weekday">T</div>
+          <div class="cal-weekday">W</div>
+          <div class="cal-weekday">T</div>
+          <div class="cal-weekday">F</div>
+          <div class="cal-weekday">S</div>
+        </div>
+
+        <div id="calendar-grid" class="calendar-grid"></div>
+
+        <div style="display:flex; align-items:center; gap:18px; margin-top:14px; font-size:12px; color:var(--ink-faint);">
+          <span style="display:inline-flex; align-items:center; gap:6px;">
+            <span style="width:6px; height:6px; border-radius:50%; background:var(--ink-faint); display:inline-block;"></span>
+            Open slots available
+          </span>
+          <span>Weekends open &middot; Blocked dates unavailable</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="form-group" style="max-width:320px; margin-bottom:20px;">
+          <label for="session_duration">Session Duration</label>
+          <select id="session_duration">
+            <option value="" selected disabled>Select session duration...</option>
+            <option value="1 hour">1 hour</option>
+            <option value="1 hour 30 minutes">1 hour 30 minutes</option>
+            <option value="2 hours">2 hours</option>
+            <option value="2 hours 30 minutes">2 hours 30 minutes</option>
+            <option value="3 hours">3 hours</option>
+          </select>
+          <p class="field-hint">Choose how long you need before viewing open time slots.</p>
+        </div>
+
+        <div id="slots-prompt" class="notice" style="margin-bottom:0;">
+          Please select a session duration above to view available booking times.
+        </div>
+
+        <div id="slots-section" style="display:none;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px;">
+            <h3 id="slots-heading" style="margin-bottom:4px;">Tue, 8 Dec 2026</h3>
+            <span id="slots-duration-label" style="font-size:12.5px; color:var(--ink-muted);">1 hour studio session</span>
+          </div>
+          <p style="font-size:13px; color:var(--ink-muted); margin:0 0 12px;">
+            Locked slots indicate existing bookings to prevent double-booking.
+          </p>
+
+          <div id="slots-grid" class="slot-grid"></div>
+        </div>
+      </section>
+
+      <aside class="panel-alt">
+        <p class="eyebrow">Session Preferences</p>
+        <h3>Format &amp; Location</h3>
+
+        <div class="form-group" style="margin-top:16px;">
+          <label for="consult_type">Consultation Type</label>
+          <select id="consult_type">
+            <option value="" selected disabled>Select consultation type...</option>
+            <option value="Face-to-Face">Face-to-Face</option>
+            <option value="Virtual (Video Call)">Virtual (Video Call)</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="location-group" style="display:none;">
+          <label for="consult_location">Location</label>
+          <select id="consult_location">
+            <option value="" selected disabled>Select location...</option>
+            <option value="Robeen Design Studio, KL">Robeen Design Studio, KL</option>
+            <option value="Client's Property / Site Visit">Client's Property / Site Visit</option>
+            <option value="Other Meeting Point">Other Meeting Point</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="custom-location-group" style="display:none;">
+          <label for="custom_location">Address / Meeting Point</label>
+          <input id="custom_location" type="text" placeholder="e.g., Bangsar South / Property address" />
+        </div>
+
+        <div class="form-group" id="virtual-platform-group" style="display:none;">
+          <label for="virtual_platform">Preferred Platform</label>
+          <select id="virtual_platform">
+            <option value="" selected disabled>Select platform...</option>
+            <option value="Google Meet">Google Meet</option>
+            <option value="Zoom">Zoom</option>
+          </select>
+        </div>
+
+        <div class="divider" style="margin:20px 0;"></div>
+
+        <p class="eyebrow">Booking Summary</p>
+        <div class="kv-list" style="margin:12px 0 24px;">
+          <div class="kv-label">Session Type</div>
+          <div id="summary-type" style="color:var(--ink-faint);">Not selected</div>
+          <div class="kv-label">Location</div>
+          <div id="summary-location" style="color:var(--ink-faint);">Not selected</div>
+          <div class="kv-label">Selected Date</div>
+          <div id="summary-date" style="font-weight:600;">Tue, 8 Dec 2026</div>
+          <div class="kv-label">Duration</div>
+          <div id="summary-duration" style="color:var(--ink-faint);">Not selected</div>
+          <div class="kv-label">Selected Time</div>
+          <div id="summary-time" style="font-family:var(--font-mono); color:var(--ink-faint);">Not selected</div>
+        </div>
+
+        <div id="continue-error" class="notice notice-crimson" style="display:none; margin-bottom:14px; padding:10px 12px; font-size:12.5px;"></div>
+
+        <a href="book-details.html" id="continue-btn" class="btn btn-primary" style="width:100%;">
+          Continue to Project Details &rarr;
+        </a>
+        <p class="field-hint" style="margin-top:12px; text-align:center;">
+          Next: Share your property type, scope &amp; design ideas.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Robeen Design Studio &middot; Static Prototype (`/book`)
+  </footer>
+
+  <script>
+    const MONTHS = [
+      { year: 2026, month: 11, label: 'December 2026', short: 'Dec' },
+      { year: 2027, month: 0,  label: 'January 2027',  short: 'Jan' }
+    ];
+    const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const TODAY_KEY = '2026-12-7';
+    const DEFAULT_BLOCKED = ['2026-12-25', '2027-1-1'];
+    const DEFAULT_HOURS = {
+      openDays: 'mon-sun',
+      allowedDurations: '180',
+      startMinutes: 570,
+      endMinutes: 1020
+    };
+    const BOOKED_MINUTES_BY_DATE = {
+      '2026-12-8': [840],
+      '2026-12-11': [930]
+    };
+
+    function getStaffHours() {
+      try {
+        const raw = localStorage.getItem('robeen_staff_hours');
+        return raw ? { ...DEFAULT_HOURS, ...JSON.parse(raw) } : DEFAULT_HOURS;
+      } catch {
+        return DEFAULT_HOURS;
+      }
+    }
+
+    function isDayOpenBySchedule(dateObj, openDays) {
+      const dow = dateObj.getDay(); // 0 = Sun, 6 = Sat
+      if (openDays === 'mon-fri') return dow >= 1 && dow <= 5;
+      if (openDays === 'mon-sat') return dow >= 1 && dow <= 6;
+      return true;
+    }
+
+    function formatMinutes(mins) {
+      const h24 = Math.floor(mins / 60);
+      const m = mins % 60;
+      const ampm = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+
+    function getBlockedSet() {
+      try {
+        const raw = localStorage.getItem('robeen_blocked_dates');
+        return new Set(raw ? JSON.parse(raw) : DEFAULT_BLOCKED);
+      } catch {
+        return new Set(DEFAULT_BLOCKED);
+      }
+    }
+
+    let activeMonthIndex = 0;
+    let selectedKey = '2026-12-8';
+
+    const gridEl = document.getElementById('calendar-grid');
+    const monthTitleEl = document.getElementById('month-title');
+    const prevBtn = document.getElementById('prev-month');
+    const nextBtn = document.getElementById('next-month');
+    const todayBtn = document.getElementById('today-btn');
+    const summaryDate = document.getElementById('summary-date');
+    const summaryDuration = document.getElementById('summary-duration');
+    const slotsHeading = document.getElementById('slots-heading');
+    const slotsSection = document.getElementById('slots-section');
+    const slotsPrompt = document.getElementById('slots-prompt');
+    const slotsDurationLabel = document.getElementById('slots-duration-label');
+    const sessionDurationEl = document.getElementById('session_duration');
+    const summaryTime = document.getElementById('summary-time');
+    const slotsGridEl = document.getElementById('slots-grid');
+    const consultTypeEl = document.getElementById('consult_type');
+    const locationGroup = document.getElementById('location-group');
+    const consultLocationEl = document.getElementById('consult_location');
+    const customLocationGroup = document.getElementById('custom-location-group');
+    const customLocationEl = document.getElementById('custom_location');
+    const virtualPlatformGroup = document.getElementById('virtual-platform-group');
+    const virtualPlatformEl = document.getElementById('virtual_platform');
+    const slotButtons = document.querySelectorAll('.slot-btn:not(:disabled)');
+
+    function formatDateLabel(year, month, day) {
+      const d = new Date(year, month, day);
+      const shortMonth = MONTHS.find((m) => m.year === year && m.month === month)?.short || '';
+      return `${WEEKDAYS[d.getDay()]}, ${day} ${shortMonth} ${year}`;
+    }
+
+    function syncSessionPreferences() {
+      const typeVal = consultTypeEl.value;
+      const isFaceToFace = typeVal === 'Face-to-Face';
+      const isVirtual = typeVal === 'Virtual (Video Call)';
+
+      locationGroup.style.display = isFaceToFace ? 'block' : 'none';
+      virtualPlatformGroup.style.display = isVirtual ? 'block' : 'none';
+
+      const needsCustomAddress = isFaceToFace && (
+        consultLocationEl.value === "Client's Property / Site Visit" ||
+        consultLocationEl.value === 'Other Meeting Point'
+      );
+      customLocationGroup.style.display = needsCustomAddress ? 'block' : 'none';
+
+      summaryType.textContent = typeVal || 'Not selected';
+      summaryType.style.color = typeVal ? 'var(--ink)' : 'var(--ink-faint)';
+
+      let locText = 'Not selected';
+      if (isVirtual) {
+        locText = virtualPlatformEl.value ? `Online (${virtualPlatformEl.value})` : 'Online (platform not selected)';
+      } else if (isFaceToFace && consultLocationEl.value) {
+        locText = (needsCustomAddress && customLocationEl.value.trim())
+          ? `${consultLocationEl.value} - ${customLocationEl.value.trim()}`
+          : consultLocationEl.value;
+      }
+
+      summaryLocation.textContent = locText;
+      summaryLocation.style.color = (locText === 'Not selected') ? 'var(--ink-faint)' : 'var(--ink)';
+
+      saveSelection();
+    }
+
+    function saveSelection() {
+      sessionStorage.setItem('robeen_date', summaryDate.textContent);
+      sessionStorage.setItem('robeen_duration', sessionDurationEl.value || '');
+      sessionStorage.setItem('robeen_time', summaryTime.textContent);
+      sessionStorage.setItem('robeen_type', summaryType.textContent);
+      sessionStorage.setItem('robeen_location', summaryLocation.textContent);
+    }
+
+    const summaryType = document.getElementById('summary-type');
+    const summaryLocation = document.getElementById('summary-location');
+    let selectedTimeValue = '';
+
+    const DURATION_OPTIONS = [
+      { label: '1 hour', mins: 60 },
+      { label: '1 hour 30 minutes', mins: 90 },
+      { label: '2 hours', mins: 120 },
+      { label: '2 hours 30 minutes', mins: 150 },
+      { label: '3 hours', mins: 180 }
+    ];
+
+    function populateDurationOptions() {
+      const hours = getStaffHours();
+      const maxMins = hours.allowedDurations === 'both' ? 90 : Number(hours.allowedDurations || 180);
+      sessionDurationEl.innerHTML = '<option value="" selected disabled>Select session duration...</option>';
+      DURATION_OPTIONS.filter((opt) => opt.mins <= maxMins).forEach((opt) => {
+        sessionDurationEl.innerHTML += `<option value="${opt.label}">${opt.label}</option>`;
+      });
+    }
+
+    function renderTimeSlots() {
+      const dur = sessionDurationEl.value;
+      if (!dur) return;
+
+      const hours = getStaffHours();
+      const durObj = DURATION_OPTIONS.find((opt) => opt.label === dur);
+      const durMins = durObj ? durObj.mins : 60;
+      const closingCutoff = hours.endMinutes + 60;
+      const bookedStarts = BOOKED_MINUTES_BY_DATE[selectedKey] || [];
+
+      slotsGridEl.innerHTML = '';
+      selectedTimeValue = '';
+      summaryTime.textContent = 'Not selected';
+      summaryTime.style.color = 'var(--ink-faint)';
+      summaryTime.style.fontWeight = '400';
+
+      for (let t = hours.startMinutes; t <= hours.endMinutes && t + durMins <= closingCutoff; t += durMins) {
+        const startLabel = formatMinutes(t);
+        const endLabel = formatMinutes(t + durMins);
+        const isLocked = bookedStarts.some((bStart) => Math.max(t, bStart) < Math.min(t + durMins, bStart + 60));
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slot-btn';
+        btn.disabled = isLocked;
+        btn.dataset.time = `${startLabel} - ${endLabel}`;
+        btn.innerHTML = `
+          <span class="slot-time">${startLabel} - ${endLabel}</span>
+          <span class="slot-meta">${isLocked ? 'Booked / Locked' : 'Available'}</span>
+        `;
+
+        if (!isLocked) {
+          btn.addEventListener('click', () => {
+            slotsGridEl.querySelectorAll('.slot-btn:not(:disabled)').forEach((b) => {
+              b.classList.remove('selected');
+              b.querySelector('.slot-meta').textContent = 'Available';
+            });
+            btn.classList.add('selected');
+            btn.querySelector('.slot-meta').textContent = 'Selected';
+            selectedTimeValue = btn.dataset.time;
+            summaryTime.textContent = selectedTimeValue;
+            summaryTime.style.color = 'var(--ink)';
+            summaryTime.style.fontWeight = '600';
+            saveSelection();
+          });
+        }
+
+        slotsGridEl.appendChild(btn);
+      }
+
+      if (slotsGridEl.children.length === 0) {
+        slotsGridEl.innerHTML = '<div class="notice" style="grid-column:1 / -1; margin:0;">No slots fit within staff operating hours for this duration.</div>';
+      }
+      saveSelection();
+    }
+
+    sessionDurationEl.addEventListener('change', () => {
+      const dur = sessionDurationEl.value;
+      if (dur) {
+        slotsPrompt.style.display = 'none';
+        slotsSection.style.display = 'block';
+        slotsDurationLabel.textContent = `${dur} studio session`;
+        summaryDuration.textContent = dur;
+        summaryDuration.style.color = 'var(--ink)';
+        summaryDuration.style.fontWeight = '600';
+        renderTimeSlots();
+      }
+    });
+
+    consultTypeEl.addEventListener('change', syncSessionPreferences);
+    consultLocationEl.addEventListener('change', syncSessionPreferences);
+    virtualPlatformEl.addEventListener('change', syncSessionPreferences);
+    customLocationEl.addEventListener('input', syncSessionPreferences);
+
+    function renderCalendar() {
+      const cfg = MONTHS[activeMonthIndex];
+      monthTitleEl.textContent = cfg.label;
+      prevBtn.disabled = activeMonthIndex === 0;
+      nextBtn.disabled = activeMonthIndex === MONTHS.length - 1;
+
+      const firstDay = new Date(cfg.year, cfg.month, 1).getDay();
+      const daysInMonth = new Date(cfg.year, cfg.month + 1, 0).getDate();
+      const prevMonthDays = new Date(cfg.year, cfg.month, 0).getDate();
+
+      gridEl.innerHTML = '';
+
+      // Leading out-of-month days
+      for (let i = firstDay - 1; i >= 0; i--) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell is-disabled';
+        cell.innerHTML = `<button type="button" class="cal-day outside" disabled>${prevMonthDays - i}</button><span class="cal-dot"></span>`;
+        gridEl.appendChild(cell);
+      }
+
+      // Current month days
+      const blockedSet = getBlockedSet();
+      const staffHours = getStaffHours();
+      for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(cfg.year, cfg.month, day);
+        const key = `${cfg.year}-${cfg.month + 1}-${day}`;
+        const isPast = cfg.year === 2026 && cfg.month === 11 && day < 7;
+        const isClosed = blockedSet.has(key) || !isDayOpenBySchedule(d, staffHours.openDays);
+        const isDisabled = isPast || isClosed;
+        const isSelected = key === selectedKey && !isDisabled;
+        const isToday = key === TODAY_KEY;
+
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell' + (isDisabled ? ' is-disabled' : '') + (isSelected ? ' is-selected' : '');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = day;
+        btn.className = 'cal-day' + (isDisabled ? ' disabled' : '') + (isToday ? ' today' : '') + (isSelected ? ' selected' : '');
+        btn.disabled = isDisabled;
+
+        if (!isDisabled) {
+          btn.addEventListener('click', () => {
+            selectedKey = key;
+            const formatted = formatDateLabel(cfg.year, cfg.month, day);
+            summaryDate.textContent = formatted;
+            slotsHeading.textContent = formatted;
+            renderTimeSlots();
+            saveSelection();
+            renderCalendar();
+          });
+        }
+
+        const dot = document.createElement('span');
+        dot.className = 'cal-dot';
+
+        cell.appendChild(btn);
+        cell.appendChild(dot);
+        gridEl.appendChild(cell);
+      }
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (activeMonthIndex > 0) {
+        activeMonthIndex--;
+        renderCalendar();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (activeMonthIndex < MONTHS.length - 1) {
+        activeMonthIndex++;
+        renderCalendar();
+      }
+    });
+
+    todayBtn.addEventListener('click', () => {
+      activeMonthIndex = 0;
+      selectedKey = TODAY_KEY;
+      const formatted = formatDateLabel(2026, 11, 7);
+      summaryDate.textContent = formatted;
+      slotsHeading.textContent = formatted;
+      renderTimeSlots();
+      saveSelection();
+      renderCalendar();
+    });
+
+    populateDurationOptions();
+    renderCalendar();
+    saveSelection();
+
+    const continueErrorEl = document.getElementById('continue-error');
+    const continueBtnEl = document.getElementById('continue-btn');
+
+    function hideError() {
+      continueErrorEl.style.display = 'none';
+    }
+
+    [consultTypeEl, consultLocationEl, virtualPlatformEl, sessionDurationEl].forEach((el) => {
+      el.addEventListener('change', hideError);
+    });
+    customLocationEl.addEventListener('input', hideError);
+
+    continueBtnEl.addEventListener('click', (e) => {
+      let missingMsg = '';
+      let focusEl = null;
+
+      if (!consultTypeEl.value) {
+        missingMsg = 'Please select a Consultation Type in Session Preferences.';
+        focusEl = consultTypeEl;
+      } else if (consultTypeEl.value === 'Face-to-Face' && !consultLocationEl.value) {
+        missingMsg = 'Please select a Location in Session Preferences.';
+        focusEl = consultLocationEl;
+      } else if (
+        consultTypeEl.value === 'Face-to-Face' &&
+        (consultLocationEl.value === "Client's Property / Site Visit" || consultLocationEl.value === 'Other Meeting Point') &&
+        !customLocationEl.value.trim()
+      ) {
+        missingMsg = 'Please enter your Address / Meeting Point in Session Preferences.';
+        focusEl = customLocationEl;
+      } else if (consultTypeEl.value === 'Virtual (Video Call)' && !virtualPlatformEl.value) {
+        missingMsg = 'Please select a Preferred Platform in Session Preferences.';
+        focusEl = virtualPlatformEl;
+      } else if (!sessionDurationEl.value) {
+        missingMsg = 'Please select a Session Duration.';
+        focusEl = sessionDurationEl;
+      } else if (!selectedTimeValue) {
+        missingMsg = 'Please select an available Time Slot.';
+        focusEl = slotsGridEl;
+      }
+
+      if (missingMsg) {
+        e.preventDefault();
+        continueErrorEl.textContent = missingMsg;
+        continueErrorEl.style.display = 'block';
+        if (focusEl && typeof focusEl.focus === 'function') focusEl.focus();
+      } else {
+        saveSelection();
+      }
+    });
+  </script>
+</body>
+</html>

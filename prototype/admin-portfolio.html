@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Past Studio Projects &mdash; Robeen Design Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-inner">
+      <div class="proto-route">
+        <span class="proto-badge" style="background:var(--sage); border-color:var(--sage);">Admin View</span>
+        <span>Route: /admin/portfolio</span>
+      </div>
+      <div class="proto-links">
+        <a href="admin-dashboard.html">/admin/dashboard</a>
+        <a href="admin-availability.html">/admin/availability</a>
+        <a href="admin-users.html">/admin/users</a>
+        <a href="admin-portfolio.html" class="active">/admin/portfolio</a>
+        <a href="index.html" style="border-color:#5C5A52; color:#FFFFFF; margin-left:8px;">Client View &rarr;</a>
+        <a href="staff-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF;">Staff View &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="admin-dashboard.html" class="brand">
+        <img src="../logo/robeen_design_studio_logo.jpg" alt="Robeen Design Studio logo" class="brand-logo" />
+        <span class="brand-mark">Robeen Design Studio</span>
+        <span class="brand-sub">Admin Portal</span>
+      </a>
+      <nav class="nav-links">
+        <a href="admin-dashboard.html">Overview</a>
+        <a href="admin-availability.html">Staff Availability</a>
+        <a href="admin-users.html">Users &amp; Roles</a>
+        <a href="admin-portfolio.html" class="active">Past Projects</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-ghost btn-sm">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="staff-layout">
+      <aside class="staff-nav">
+        <div class="staff-nav-title">Admin Menu</div>
+        <a href="admin-dashboard.html">System Overview</a>
+        <a href="admin-availability.html">Staff Availability</a>
+        <a href="admin-users.html">Users &amp; Roles</a>
+        <a href="admin-portfolio.html" class="active">Past Projects</a>
+      </aside>
+
+      <div>
+        <div id="portfolio-notice" class="notice notice-sage" style="display:none;"></div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:24px;">
+          <div>
+            <p class="eyebrow">Public Portfolio</p>
+            <h1 style="margin:0; font-size:36px;">Past Studio Projects</h1>
+          </div>
+          <a href="index.html" class="btn btn-secondary btn-sm">Preview on Client Home &rarr;</a>
+        </div>
+
+        <section class="panel" style="margin-bottom:24px;">
+          <h3 style="margin-bottom:14px;">Add New Past Project</h3>
+          <form id="add-project-form">
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="proj_title">Project Name</label>
+                <input id="proj_title" type="text" placeholder="e.g., Bangsar Courtyard Villa" required />
+              </div>
+              <div class="form-group">
+                <label for="proj_meta">Category &amp; Year</label>
+                <input id="proj_meta" type="text" placeholder="e.g., BUNGALOW &middot; 2026" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="proj_desc">Short Description</label>
+              <input id="proj_desc" type="text" placeholder="e.g., Double-volume living space, timber louvers, and natural stone kitchen." required />
+            </div>
+            <div class="form-group">
+              <label for="proj_photo">Project Photos</label>
+              <input id="proj_photo" type="file" accept="image/*" multiple />
+              <p class="field-hint">Select one or more photos. Clicking the project on the Client Home Page displays all uploaded images.</p>
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary btn-sm">+ Add Past Project</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <h3 style="margin-bottom:16px;">Published Projects on Client Home Page</h3>
+          <div id="admin-portfolio-grid" class="grid-3" style="gap:20px;"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Robeen Design Studio &middot; Static Prototype (`/admin/portfolio`)
+  </footer>
+
+  <script>
+    const DEFAULT_PROJECTS = [
+      {
+        id: 'p1',
+        meta: 'SEMI-DETACHED · 2026',
+        title: 'Damansara Heights Residence',
+        desc: 'Full ground-floor reconfiguration, courtyard daylighting, and custom oak joinery.',
+        photos: []
+      },
+      {
+        id: 'p2',
+        meta: 'BOUTIQUE / RETAIL · 2025',
+        title: 'Atelier Kohi, Bangsar',
+        desc: 'Minimalist retail fit-out with limewash plaster walls and monolithic stone counter.',
+        photos: []
+      },
+      {
+        id: 'p3',
+        meta: 'CONDOMINIUM · 2025',
+        title: 'Mont Kiara Penthouse',
+        desc: 'Open-plan living spatial planning, fluted timber paneling, and warm ambient lighting.',
+        photos: []
+      }
+    ];
+
+    function normalizePhotos(p) {
+      if (Array.isArray(p.photos)) return p.photos;
+      if (p.photo) return [p.photo];
+      return [];
+    }
+
+    function getProjects() {
+      try {
+        const raw = localStorage.getItem('robeen_portfolio');
+        const list = raw ? JSON.parse(raw) : [...DEFAULT_PROJECTS];
+        return list.map((p) => ({ ...p, photos: normalizePhotos(p) }));
+      } catch {
+        return [...DEFAULT_PROJECTS];
+      }
+    }
+
+    function saveProjects(list) {
+      try {
+        localStorage.setItem('robeen_portfolio', JSON.stringify(list));
+        return true;
+      } catch {
+        alert('Image file is too large for browser storage. Please choose a smaller image.');
+        return false;
+      }
+    }
+
+    const gridEl = document.getElementById('admin-portfolio-grid');
+    const noticeEl = document.getElementById('portfolio-notice');
+
+    function showNotice(msg) {
+      noticeEl.textContent = msg;
+      noticeEl.style.display = 'block';
+    }
+
+    function renderProjects() {
+      const list = getProjects();
+      gridEl.innerHTML = '';
+
+      list.forEach((p) => {
+        const card = document.createElement('div');
+        card.className = 'panel-alt';
+        card.style.padding = '16px';
+        const photos = p.photos || [];
+
+        const thumbHtml = photos.length > 0
+          ? `<div class="portfolio-thumb" style="padding:0; overflow:hidden;"><img src="${photos[0]}" alt="${p.title}" style="width:100%; height:100%; object-fit:cover; display:block;" /></div>`
+          : `<div class="portfolio-thumb"><span style="font-family:var(--font-mono); font-size:11.5px; color:var(--ink-faint);">No photos uploaded</span></div>`;
+
+        const miniStrip = photos.length > 0
+          ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">` +
+              photos.map((src, idx) => `
+                <div style="position:relative; width:44px; height:44px; border:1px solid var(--border); border-radius:3px; overflow:hidden;">
+                  <img src="${src}" alt="Thumb ${idx + 1}" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                  <button type="button" data-remove-idx="${p.id}:${idx}" title="Remove photo" style="position:absolute; top:1px; right:1px; width:16px; height:16px; border:none; border-radius:2px; background:rgba(20,20,18,0.75); color:#fff; font-size:11px; line-height:1; cursor:pointer; padding:0;">x</button>
+                </div>
+              `).join('') +
+            `</div>`
+          : '';
+
+        card.innerHTML = `
+          ${thumbHtml}
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); margin-bottom:4px;">${p.meta} &middot; ${photos.length} PHOTO${photos.length === 1 ? '' : 'S'}</div>
+          <h3 style="margin-bottom:4px; font-size:18px;">${p.title}</h3>
+          <p style="font-size:13px; color:var(--ink-muted); margin:0 0 12px;">${p.desc}</p>
+          ${miniStrip}
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <input type="file" accept="image/*" multiple data-upload-for="${p.id}" style="display:none;" />
+            <button type="button" class="btn btn-primary btn-sm" data-trigger-upload="${p.id}">
+              + Add Photos
+            </button>
+            <button type="button" class="btn btn-danger-outline btn-sm" data-delete-proj="${p.id}">Delete</button>
+          </div>
+        `;
+        gridEl.appendChild(card);
+      });
+
+      gridEl.querySelectorAll('[data-trigger-upload]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = gridEl.querySelector(`[data-upload-for="${btn.dataset.triggerUpload}"]`);
+          if (input) input.click();
+        });
+      });
+
+      function readFilesAsDataUrls(fileList) {
+        return Promise.all(Array.from(fileList).map((f) => new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(f);
+        })));
+      }
+
+      gridEl.querySelectorAll('[data-upload-for]').forEach((input) => {
+        input.addEventListener('change', async () => {
+          if (!input.files || input.files.length === 0) return;
+          const urls = await readFilesAsDataUrls(input.files);
+          const projects = getProjects();
+          const item = projects.find((x) => x.id === input.dataset.uploadFor);
+          if (item) {
+            item.photos = (item.photos || []).concat(urls);
+            if (saveProjects(projects)) {
+              renderProjects();
+              showNotice(`Added ${urls.length} photo(s) to "${item.title}".`);
+            }
+          }
+        });
+      });
+
+      gridEl.querySelectorAll('[data-remove-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [projId, idxStr] = btn.dataset.removeIdx.split(':');
+          const projects = getProjects();
+          const item = projects.find((x) => x.id === projId);
+          if (item) {
+            item.photos.splice(Number(idxStr), 1);
+            saveProjects(projects);
+            renderProjects();
+            showNotice(`Removed photo from "${item.title}".`);
+          }
+        });
+      });
+
+      gridEl.querySelectorAll('[data-delete-proj]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const projects = getProjects().filter((x) => x.id !== btn.dataset.deleteProj);
+          saveProjects(projects);
+          renderProjects();
+          showNotice('Project removed from portfolio.');
+        });
+      });
+    }
+
+    document.getElementById('add-project-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('proj_title').value.trim();
+      const meta = document.getElementById('proj_meta').value.trim().toUpperCase();
+      const desc = document.getElementById('proj_desc').value.trim();
+      const files = document.getElementById('proj_photo').files;
+
+      let photos = [];
+      if (files && files.length > 0) {
+        photos = await Promise.all(Array.from(files).map((f) => new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(f);
+        })));
+      }
+
+      const projects = getProjects();
+      projects.unshift({
+        id: 'p' + Date.now(),
+        meta,
+        title,
+        desc,
+        photos
+      });
+      if (saveProjects(projects)) {
+        e.target.reset();
+        renderProjects();
+        showNotice(`Added "${title}" (${photos.length} photo(s)) to Past Studio Projects.`);
+      }
+    });
+
+    renderProjects();
+  </script>
+</body>
+</html>

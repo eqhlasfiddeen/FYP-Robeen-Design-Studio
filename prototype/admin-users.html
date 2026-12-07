@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Users &amp; Roles &mdash; Robeen Design Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-inner">
+      <div class="proto-route">
+        <span class="proto-badge" style="background:var(--sage); border-color:var(--sage);">Admin View</span>
+        <span>Route: /admin/users</span>
+      </div>
+      <div class="proto-links">
+        <a href="admin-dashboard.html">/admin/dashboard</a>
+        <a href="admin-availability.html">/admin/availability</a>
+        <a href="admin-users.html" class="active">/admin/users</a>
+        <a href="admin-portfolio.html">/admin/portfolio</a>
+        <a href="index.html" style="border-color:#5C5A52; color:#FFFFFF; margin-left:8px;">Client View &rarr;</a>
+        <a href="staff-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF;">Staff View &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="admin-dashboard.html" class="brand">
+        <img src="../logo/robeen_design_studio_logo.jpg" alt="Robeen Design Studio logo" class="brand-logo" />
+        <span class="brand-mark">Robeen Design Studio</span>
+        <span class="brand-sub">Admin Portal</span>
+      </a>
+      <nav class="nav-links">
+        <a href="admin-dashboard.html">Overview</a>
+        <a href="admin-availability.html">Staff Availability</a>
+        <a href="admin-users.html" class="active">Users &amp; Roles</a>
+        <a href="admin-portfolio.html">Past Projects</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-ghost btn-sm">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="staff-layout">
+      <aside class="staff-nav">
+        <div class="staff-nav-title">Admin Menu</div>
+        <a href="admin-dashboard.html">System Overview</a>
+        <a href="admin-availability.html">Staff Availability</a>
+        <a href="admin-users.html" class="active">Users &amp; Roles</a>
+        <a href="admin-portfolio.html">Past Projects</a>
+      </aside>
+
+      <div>
+        <div id="user-notice" class="notice notice-sage" style="display:none;"></div>
+
+        <p class="eyebrow">Access Control</p>
+        <h1 style="margin-bottom:24px; font-size:36px;">Users &amp; Role Management</h1>
+
+        <section class="panel" style="margin-bottom:24px;">
+          <h3 style="margin-bottom:14px;">Add Staff or Admin Account</h3>
+          <form id="add-user-form">
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="new_name">Full Name</label>
+                <input id="new_name" type="text" placeholder="e.g., Ar. Amirul Hadi" required />
+              </div>
+              <div class="form-group">
+                <label for="new_email">Email Address</label>
+                <input id="new_email" type="email" placeholder="amirul@robeenstudio.com" required />
+              </div>
+              <div class="form-group">
+                <label for="new_role">Role</label>
+                <select id="new_role" required>
+                  <option value="staff" selected>Staff</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary btn-sm">+ Add Account</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <h3 style="margin-bottom:14px;">Registered Accounts</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name &amp; Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Robeen Design Studio &middot; Static Prototype (`/admin/users`)
+  </footer>
+
+  <script>
+    const DEFAULT_USERS = [
+      { id: 'u1', name: 'Eqhlas Fiddeen', email: 'admin@robeenstudio.com', role: 'admin', active: true },
+      { id: 'u2', name: 'Ar. Hakim Razak', email: 'hakim@robeenstudio.com', role: 'staff', active: true },
+      { id: 'u3', name: 'Mei Lin Tan', email: 'meilin@robeenstudio.com', role: 'staff', active: true },
+      { id: 'u4', name: 'Rina Sofea', email: 'rina@robeenstudio.com', role: 'staff', active: true },
+      { id: 'u5', name: 'Aisyah Rahman', email: 'aisyah.rahman@example.com', role: 'client', active: true },
+      { id: 'u6', name: 'Daniel Lim', email: 'daniel.lim@example.com', role: 'client', active: true }
+    ];
+
+    function getUsers() {
+      try {
+        const raw = localStorage.getItem('robeen_users');
+        return raw ? JSON.parse(raw) : [...DEFAULT_USERS];
+      } catch {
+        return [...DEFAULT_USERS];
+      }
+    }
+
+    function saveUsers(list) {
+      localStorage.setItem('robeen_users', JSON.stringify(list));
+    }
+
+    const tbody = document.getElementById('users-tbody');
+    const noticeEl = document.getElementById('user-notice');
+
+    function showNotice(msg) {
+      noticeEl.textContent = msg;
+      noticeEl.style.display = 'block';
+    }
+
+    function renderUsers() {
+      const users = getUsers();
+      tbody.innerHTML = '';
+
+      users.forEach((u) => {
+        const tr = document.createElement('tr');
+        const statusCls = u.active ? 'status-confirmed' : 'status-cancelled';
+        const roleLabel = u.role.charAt(0).toUpperCase() + u.role.slice(1);
+
+        tr.innerHTML = `
+          <td>
+            <strong>${u.name}</strong><br />
+            <span style="font-size:12.5px; color:var(--ink-muted);">${u.email}</span>
+          </td>
+          <td>
+            <select data-role-id="${u.id}" style="width:auto; padding:6px 10px; font-size:13px;">
+              <option value="client" ${u.role === 'client' ? 'selected' : ''}>Client</option>
+              <option value="staff" ${u.role === 'staff' ? 'selected' : ''}>Staff</option>
+              <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+            </select>
+          </td>
+          <td><span class="status ${statusCls}">${u.active ? 'Active' : 'Inactive'}</span></td>
+          <td>
+            <button type="button" data-toggle-id="${u.id}" class="btn ${u.active ? 'btn-danger-outline' : 'btn-sage'} btn-sm">
+              ${u.active ? 'Deactivate' : 'Activate'}
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('select[data-role-id]').forEach((sel) => {
+        sel.addEventListener('change', () => {
+          const users = getUsers();
+          const target = users.find((x) => x.id === sel.dataset.roleId);
+          if (target) {
+            target.role = sel.value;
+            saveUsers(users);
+            showNotice(`Updated ${target.name}'s role to ${sel.value.toUpperCase()}.`);
+          }
+        });
+      });
+
+      tbody.querySelectorAll('button[data-toggle-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const users = getUsers();
+          const target = users.find((x) => x.id === btn.dataset.toggleId);
+          if (target) {
+            target.active = !target.active;
+            saveUsers(users);
+            renderUsers();
+            showNotice(`${target.name} is now ${target.active ? 'Active' : 'Inactive'}.`);
+          }
+        });
+      });
+    }
+
+    document.getElementById('add-user-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('new_name').value.trim();
+      const email = document.getElementById('new_email').value.trim();
+      const role = document.getElementById('new_role').value;
+      const users = getUsers();
+      users.unshift({ id: 'u' + Date.now(), name, email, role, active: true });
+      saveUsers(users);
+      e.target.reset();
+      renderUsers();
+      showNotice(`Added ${name} (${role}) to registered accounts.`);
+    });
+
+    renderUsers();
+  </script>
+</body>
+</html>

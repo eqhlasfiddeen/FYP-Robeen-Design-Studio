@@ -1,0 +1,197 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { RoleShell } from "@/components/RoleShell";
+import {
+  BookingRecord,
+  SAMPLE_CLIENT_APPOINTMENTS,
+  STATUS_CLASS
+} from "@/lib/studio-data";
+
+export default function ClientDashboardPage() {
+  const router = useRouter();
+  const [justBooked, setJustBooked] = useState(false);
+  const [newBooking, setNewBooking] = useState<BookingRecord | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const raw = sessionStorage.getItem("robeen_new_booking");
+    if (params.get("booked") === "1" && raw) {
+      setJustBooked(true);
+    }
+    if (raw) {
+      try {
+        const parsed: BookingRecord = JSON.parse(raw);
+        const latestStatus =
+          (sessionStorage.getItem("robeen_rds209_status") as BookingRecord["status"] | null) ||
+          parsed.status ||
+          "Pending";
+        setNewBooking({ ...parsed, status: latestStatus });
+      } catch {}
+    }
+  }, []);
+
+  const upcomingRows: BookingRecord[] = [
+    ...(newBooking ? [newBooking] : []),
+    SAMPLE_CLIENT_APPOINTMENTS["RDS-204"]
+  ];
+
+  const pastRows: BookingRecord[] = [
+    SAMPLE_CLIENT_APPOINTMENTS["RDS-178"],
+    SAMPLE_CLIENT_APPOINTMENTS["RDS-151"]
+  ];
+
+  function handleBookClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (localStorage.getItem("robeen_client_signed_in") !== "true") {
+      e.preventDefault();
+      router.push("/login?next=/book");
+    }
+  }
+
+  return (
+    <RoleShell role="client" routeLabel="/dashboard">
+      <main className="container">
+        {justBooked && (
+          <div className="notice notice-sage">
+            <strong>Consultation request submitted.</strong> Your slot is reserved and a confirmation
+            alert has been triggered. Our studio team will confirm shortly.
+          </div>
+        )}
+
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            gap: 16,
+            marginBottom: 28
+          }}
+        >
+          <div>
+            <p className="eyebrow">Client Dashboard</p>
+            <h1 style={{ margin: 0 }}>My Consultations</h1>
+          </div>
+          <Link href="/book" onClick={handleBookClick} className="btn btn-primary">
+            Book Another Consultation &rarr;
+          </Link>
+        </div>
+
+        <section className="panel" style={{ marginBottom: 28 }}>
+          <h2 style={{ fontSize: 24, marginBottom: 16 }}>Upcoming Appointments</h2>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Date &amp; Time</th>
+                  <th>Property &amp; Scope</th>
+                  <th>Est. Budget</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {upcomingRows.map((row) => {
+                  const meta = [row.type, row.location].filter(Boolean).join(" · ");
+                  return (
+                    <tr
+                      key={row.id}
+                      className="clickable-row"
+                      onClick={() => router.push(`/dashboard/appointments/${row.id}`)}
+                    >
+                      <td style={{ fontFamily: "var(--font-mono)", fontSize: 12.5 }}>{row.id}</td>
+                      <td>
+                        <strong>{row.date}</strong>
+                        <br />
+                        <span
+                          style={{
+                            fontFamily: "var(--font-mono)",
+                            fontSize: 12.5,
+                            color: "var(--ink-muted)"
+                          }}
+                        >
+                          {row.time}
+                        </span>
+                      </td>
+                      <td>
+                        <strong>{row.property}</strong>
+                        <br />
+                        <span style={{ color: "var(--ink-muted)", fontSize: 13 }}>{row.scope}</span>
+                        {meta && (
+                          <>
+                            <br />
+                            <span style={{ fontSize: 12, color: "var(--ink-faint)" }}>{meta}</span>
+                          </>
+                        )}
+                      </td>
+                      <td>{row.budget}</td>
+                      <td>
+                        <span className={`status ${STATUS_CLASS[row.status] || "status-pending"}`}>
+                          {row.status}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="panel">
+          <h2 style={{ fontSize: 24, marginBottom: 16 }}>Past Appointments</h2>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Date &amp; Time</th>
+                  <th>Property &amp; Scope</th>
+                  <th>Est. Budget</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pastRows.map((row) => (
+                  <tr
+                    key={row.id}
+                    className="clickable-row"
+                    onClick={() => router.push(`/dashboard/appointments/${row.id}`)}
+                  >
+                    <td style={{ fontFamily: "var(--font-mono)", fontSize: 12.5 }}>{row.id}</td>
+                    <td>
+                      <strong>{row.date}</strong>
+                      <br />
+                      <span
+                        style={{
+                          fontFamily: "var(--font-mono)",
+                          fontSize: 12.5,
+                          color: "var(--ink-muted)"
+                        }}
+                      >
+                        {row.time}
+                      </span>
+                    </td>
+                    <td>
+                      <strong>{row.property}</strong>
+                      <br />
+                      <span style={{ color: "var(--ink-muted)", fontSize: 13 }}>{row.scope}</span>
+                    </td>
+                    <td>{row.budget}</td>
+                    <td>
+                      <span className={`status ${STATUS_CLASS[row.status] || "status-completed"}`}>
+                        {row.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </RoleShell>
+  );
+}

@@ -1,0 +1,199 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { RoleShell } from "@/components/RoleShell";
+
+function LoginContent() {
+  const router = useRouter();
+  const [tab, setTab] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("aisyah.rahman@example.com");
+  const [password, setPassword] = useState("************");
+  const [signupName, setSignupName] = useState("");
+  const [signupPhone, setSignupPhone] = useState("");
+  const [signupEmail, setSignupEmail] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
+
+  const searchParams =
+    typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+  const nextUrl = searchParams?.get("next") || "/";
+  const hasNext = Boolean(searchParams?.get("next"));
+
+  function completeClientAuth(clientEmail: string, clientName?: string) {
+    localStorage.setItem("robeen_client_signed_in", "true");
+    if (clientEmail) localStorage.setItem("robeen_client_email", clientEmail);
+    if (clientName) localStorage.setItem("robeen_client_name", clientName);
+    router.push(nextUrl);
+  }
+
+  return (
+    <main className="container-narrow" style={{ maxWidth: 540 }}>
+      {hasNext && (
+        <div className="notice">
+          Please sign in or create an account to continue booking your consultation.
+        </div>
+      )}
+
+      <div className="panel">
+        <div
+          style={{
+            display: "flex",
+            gap: 8,
+            marginBottom: 20,
+            borderBottom: "1px solid var(--border)",
+            paddingBottom: 14
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setTab("signin")}
+            className={`btn btn-sm ${tab === "signin" ? "btn-primary" : "btn-secondary"}`}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("signup")}
+            className={`btn btn-sm ${tab === "signup" ? "btn-primary" : "btn-secondary"}`}
+          >
+            Create Account
+          </button>
+        </div>
+
+        {tab === "signin" ? (
+          <div>
+            <p className="eyebrow">Account Access</p>
+            <h1 style={{ fontSize: 34 }}>Sign in to your workspace</h1>
+            <p style={{ color: "var(--ink-muted)", fontSize: 14, marginBottom: 24 }}>
+              Clients can view or book consultations. Studio staff and admins will be routed to
+              their respective portals.
+            </p>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                completeClientAuth(email.trim());
+              }}
+            >
+              <div className="form-group">
+                <label htmlFor="email">Email Address</label>
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="password">Password</label>
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 22 }}>
+                <button type="submit" className="btn btn-primary">
+                  Sign In as Client &rarr;
+                </button>
+              </div>
+            </form>
+
+            <div className="divider"></div>
+
+            <p className="eyebrow" style={{ marginBottom: 10 }}>
+              Team Access
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <Link href="/staff/dashboard" className="btn btn-secondary">
+                Sign In as Staff &rarr; Staff Dashboard
+              </Link>
+              <Link href="/admin/dashboard" className="btn btn-secondary">
+                Sign In as Admin &rarr; Admin Dashboard
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <p className="eyebrow">New Client</p>
+            <h1 style={{ fontSize: 34 }}>Create your account</h1>
+            <p style={{ color: "var(--ink-muted)", fontSize: 14, marginBottom: 24 }}>
+              Register once to schedule consultations, share your project brief, and track updates.
+            </p>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                completeClientAuth(signupEmail.trim(), signupName.trim());
+              }}
+            >
+              <div className="form-group">
+                <label htmlFor="signup_name">Full Name</label>
+                <input
+                  id="signup_name"
+                  type="text"
+                  placeholder="e.g., Aisyah Rahman"
+                  value={signupName}
+                  onChange={(e) => setSignupName(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="signup_phone">Phone Number</label>
+                <input
+                  id="signup_phone"
+                  type="tel"
+                  placeholder="e.g., +60 12-345 6789"
+                  value={signupPhone}
+                  onChange={(e) => setSignupPhone(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="signup_email">Email Address</label>
+                <input
+                  id="signup_email"
+                  type="email"
+                  placeholder="e.g., aisyah@example.com"
+                  value={signupEmail}
+                  onChange={(e) => setSignupEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="signup_password">Password</label>
+                <input
+                  id="signup_password"
+                  type="password"
+                  placeholder="Create a password"
+                  value={signupPassword}
+                  onChange={(e) => setSignupPassword(e.target.value)}
+                  required
+                />
+              </div>
+
+              <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: 8 }}>
+                Create Account &amp; Continue &rarr;
+              </button>
+            </form>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <RoleShell role="client" routeLabel="/login">
+      <Suspense fallback={null}>
+        <LoginContent />
+      </Suspense>
+    </RoleShell>
+  );
+}

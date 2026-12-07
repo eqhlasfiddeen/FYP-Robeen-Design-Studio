@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Availability &mdash; Robeen Design Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-inner">
+      <div class="proto-route">
+        <span class="proto-badge" style="background:var(--sage); border-color:var(--sage);">Admin View</span>
+        <span>Route: /admin/availability</span>
+      </div>
+      <div class="proto-links">
+        <a href="admin-dashboard.html">/admin/dashboard</a>
+        <a href="admin-availability.html" class="active">/admin/availability</a>
+        <a href="admin-users.html">/admin/users</a>
+        <a href="admin-portfolio.html">/admin/portfolio</a>
+        <a href="index.html" style="border-color:#5C5A52; color:#FFFFFF; margin-left:8px;">Client View &rarr;</a>
+        <a href="staff-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF;">Staff View &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="admin-dashboard.html" class="brand">
+        <img src="../logo/robeen_design_studio_logo.jpg" alt="Robeen Design Studio logo" class="brand-logo" />
+        <span class="brand-mark">Robeen Design Studio</span>
+        <span class="brand-sub">Admin Portal</span>
+      </a>
+      <nav class="nav-links">
+        <a href="admin-dashboard.html">Overview</a>
+        <a href="admin-availability.html" class="active">Staff Availability</a>
+        <a href="admin-users.html">Users &amp; Roles</a>
+        <a href="admin-portfolio.html">Past Projects</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-ghost btn-sm">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="staff-layout">
+      <aside class="staff-nav">
+        <div class="staff-nav-title">Admin Menu</div>
+        <a href="admin-dashboard.html">System Overview</a>
+        <a href="admin-availability.html" class="active">Staff Availability</a>
+        <a href="admin-users.html">Users &amp; Roles</a>
+        <a href="admin-portfolio.html">Past Projects</a>
+      </aside>
+
+      <div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:24px;">
+          <div>
+            <p class="eyebrow">Team Schedule Tracking</p>
+            <h1 style="margin:0; font-size:36px;">Staff Availability Calendar</h1>
+          </div>
+          <div class="form-group" style="margin:0; min-width:220px;">
+            <label for="staff-filter" style="font-size:12px;">Filter by Staff Member</label>
+            <select id="staff-filter"></select>
+          </div>
+        </div>
+
+        <div class="grid-sidebar">
+          <section class="panel">
+            <div class="calendar-header">
+              <h2 id="avail-month-title" style="margin:0;">December 2026</h2>
+              <div class="ios-cal-controls">
+                <button type="button" id="avail-today" class="ios-cal-btn">Today</button>
+                <button type="button" id="avail-prev" class="ios-cal-btn" aria-label="Previous month">&lsaquo;</button>
+                <button type="button" id="avail-next" class="ios-cal-btn" aria-label="Next month">&rsaquo;</button>
+              </div>
+            </div>
+
+            <div class="ios-cal-weekdays">
+              <div class="cal-weekday weekend">S</div>
+              <div class="cal-weekday">M</div>
+              <div class="cal-weekday">T</div>
+              <div class="cal-weekday">W</div>
+              <div class="cal-weekday">T</div>
+              <div class="cal-weekday">F</div>
+              <div class="cal-weekday">S</div>
+            </div>
+
+            <div id="avail-cal-grid" class="calendar-grid"></div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:16px; font-size:12px; color:var(--ink-faint);">
+              <span style="display:inline-flex; align-items:center; gap:6px;">
+                <span style="width:7px; height:7px; border-radius:50%; background:var(--sage); display:inline-block;"></span>
+                All staff available
+              </span>
+              <span style="display:inline-flex; align-items:center; gap:6px;">
+                <span style="width:7px; height:7px; border-radius:50%; background:var(--ochre); display:inline-block;"></span>
+                Partial (staff on leave / booked)
+              </span>
+              <span style="display:inline-flex; align-items:center; gap:6px;">
+                <span style="width:7px; height:7px; border-radius:50%; background:var(--crimson); display:inline-block;"></span>
+                Studio closed / blocked
+              </span>
+            </div>
+          </section>
+
+          <aside class="panel-alt">
+            <p class="eyebrow">Selected Date</p>
+            <h3 id="avail-date-heading" style="margin-bottom:6px;">Tue, 8 Dec 2026</h3>
+            <p id="avail-studio-status" style="font-size:13px; color:var(--ink-muted); margin:0 0 18px;"></p>
+
+            <div id="avail-staff-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Robeen Design Studio &middot; Static Prototype (`/admin/availability`)
+  </footer>
+
+  <script>
+    const MONTHS = [
+      { year: 2026, month: 11, label: 'December 2026', short: 'Dec' },
+      { year: 2027, month: 0,  label: 'January 2027',  short: 'Jan' }
+    ];
+    const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const TODAY_KEY = '2026-12-7';
+    const DEFAULT_BLOCKED = ['2026-12-25', '2027-1-1'];
+    const DEFAULT_HOURS = { openDays: 'mon-sun', allowedDurations: '180', startMinutes: 570, endMinutes: 1020 };
+    const DEFAULT_STAFF = [
+      { id: 'u2', name: 'Ar. Hakim Razak', role: 'staff', active: true },
+      { id: 'u3', name: 'Mei Lin Tan', role: 'staff', active: true },
+      { id: 'u4', name: 'Rina Sofea', role: 'staff', active: true }
+    ];
+    const DEFAULT_LEAVE = {
+      '2026-12-12': ['u3'],
+      '2026-12-18': ['u2']
+    };
+    const SAMPLE_ASSIGNMENTS = {
+      '2026-12-8': { u2: 'Booked (02:00 PM)', u3: 'Booked (11:00 AM)' },
+      '2026-12-11': { u3: 'Booked (03:30 PM)' }
+    };
+
+    let activeMonthIndex = 0;
+    let selectedKey = '2026-12-8';
+
+    function getStaffMembers() {
+      try {
+        const raw = localStorage.getItem('robeen_users');
+        if (raw) {
+          const staff = JSON.parse(raw).filter((u) => u.role === 'staff' && u.active);
+          if (staff.length > 0) return staff;
+        }
+      } catch {}
+      return DEFAULT_STAFF;
+    }
+
+    function getBlockedSet() {
+      try {
+        const raw = localStorage.getItem('robeen_blocked_dates');
+        return new Set(raw ? JSON.parse(raw) : DEFAULT_BLOCKED);
+      } catch {
+        return new Set(DEFAULT_BLOCKED);
+      }
+    }
+
+    function getStaffHours() {
+      try {
+        const raw = localStorage.getItem('robeen_staff_hours');
+        return raw ? { ...DEFAULT_HOURS, ...JSON.parse(raw) } : DEFAULT_HOURS;
+      } catch {
+        return DEFAULT_HOURS;
+      }
+    }
+
+    function getLeaveMap() {
+      try {
+        const raw = localStorage.getItem('robeen_staff_leave');
+        return raw ? JSON.parse(raw) : { ...DEFAULT_LEAVE };
+      } catch {
+        return { ...DEFAULT_LEAVE };
+      }
+    }
+
+    function saveLeaveMap(map) {
+      localStorage.setItem('robeen_staff_leave', JSON.stringify(map));
+    }
+
+    function isDayOpenBySchedule(dateObj, openDays) {
+      const dow = dateObj.getDay();
+      if (openDays === 'mon-fri') return dow >= 1 && dow <= 5;
+      if (openDays === 'mon-sat') return dow >= 1 && dow <= 6;
+      return true;
+    }
+
+    function formatMinutes(mins) {
+      const h24 = Math.floor(mins / 60);
+      const m = mins % 60;
+      const ampm = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+
+    function formatKeyLabel(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const shortMonth = m === 12 ? 'Dec' : 'Jan';
+      return `${WEEKDAYS[dt.getDay()]}, ${d} ${shortMonth} ${y}`;
+    }
+
+    const filterEl = document.getElementById('staff-filter');
+    const gridEl = document.getElementById('avail-cal-grid');
+    const titleEl = document.getElementById('avail-month-title');
+    const prevBtn = document.getElementById('avail-prev');
+    const nextBtn = document.getElementById('avail-next');
+    const todayBtn = document.getElementById('avail-today');
+    const dateHeadingEl = document.getElementById('avail-date-heading');
+    const studioStatusEl = document.getElementById('avail-studio-status');
+    const staffListEl = document.getElementById('avail-staff-list');
+
+    function populateFilter() {
+      const staff = getStaffMembers();
+      filterEl.innerHTML = '<option value="all">All Active Staff</option>';
+      staff.forEach((s) => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.name;
+        filterEl.appendChild(opt);
+      });
+    }
+
+    function renderCalendar() {
+      const cfg = MONTHS[activeMonthIndex];
+      const blockedSet = getBlockedSet();
+      const hours = getStaffHours();
+      const leaveMap = getLeaveMap();
+      const staff = getStaffMembers();
+      const filterId = filterEl.value;
+
+      titleEl.textContent = cfg.label;
+      prevBtn.disabled = activeMonthIndex === 0;
+      nextBtn.disabled = activeMonthIndex === MONTHS.length - 1;
+
+      const firstDay = new Date(cfg.year, cfg.month, 1).getDay();
+      const daysInMonth = new Date(cfg.year, cfg.month + 1, 0).getDate();
+      const prevMonthDays = new Date(cfg.year, cfg.month, 0).getDate();
+
+      gridEl.innerHTML = '';
+
+      for (let i = firstDay - 1; i >= 0; i--) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell is-disabled';
+        cell.innerHTML = `<button type="button" class="cal-day outside" disabled>${prevMonthDays - i}</button><span class="cal-dot"></span>`;
+        gridEl.appendChild(cell);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dt = new Date(cfg.year, cfg.month, day);
+        const key = `${cfg.year}-${cfg.month + 1}-${day}`;
+        const isPast = cfg.year === 2026 && cfg.month === 11 && day < 7;
+        const isStudioClosed = blockedSet.has(key) || !isDayOpenBySchedule(dt, hours.openDays);
+        const onLeave = leaveMap[key] || [];
+        const bookings = SAMPLE_ASSIGNMENTS[key] || {};
+
+        let dotColor = 'var(--sage)';
+        if (isStudioClosed) {
+          dotColor = 'var(--crimson)';
+        } else if (filterId !== 'all') {
+          if (onLeave.includes(filterId)) dotColor = 'var(--crimson)';
+          else if (bookings[filterId]) dotColor = 'var(--ochre)';
+        } else {
+          const relevantLeave = staff.some((s) => onLeave.includes(s.id));
+          const hasBooking = Object.keys(bookings).length > 0;
+          if (relevantLeave || hasBooking) dotColor = 'var(--ochre)';
+        }
+
+        const isSelected = key === selectedKey;
+        const isToday = key === TODAY_KEY;
+
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell' + (isPast ? ' is-disabled' : '') + (isSelected ? ' is-selected' : '');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = day;
+        btn.className = 'cal-day' + (isPast ? ' disabled' : '') + (isToday ? ' today' : '') + (isSelected ? ' selected' : '') + (isStudioClosed && !isPast ? ' blocked' : '');
+        btn.disabled = isPast;
+        if (!isPast) {
+          btn.addEventListener('click', () => {
+            selectedKey = key;
+            renderAll();
+          });
+        }
+
+        const dot = document.createElement('span');
+        dot.className = 'cal-dot';
+        if (!isPast) dot.style.background = dotColor;
+
+        cell.appendChild(btn);
+        cell.appendChild(dot);
+        gridEl.appendChild(cell);
+      }
+    }
+
+    function renderDayDetails() {
+      const blockedSet = getBlockedSet();
+      const hours = getStaffHours();
+      const leaveMap = getLeaveMap();
+      const staff = getStaffMembers();
+      const filterId = filterEl.value;
+
+      const [y, m, d] = selectedKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const isStudioClosed = blockedSet.has(selectedKey) || !isDayOpenBySchedule(dt, hours.openDays);
+
+      dateHeadingEl.textContent = formatKeyLabel(selectedKey);
+      studioStatusEl.textContent = isStudioClosed
+        ? 'Studio closed / blocked on this date.'
+        : `Studio open (${formatMinutes(hours.startMinutes)} - ${formatMinutes(hours.endMinutes)})`;
+
+      const onLeave = leaveMap[selectedKey] || [];
+      const bookings = SAMPLE_ASSIGNMENTS[selectedKey] || {};
+      const visibleStaff = filterId === 'all' ? staff : staff.filter((s) => s.id === filterId);
+
+      staffListEl.innerHTML = '';
+      visibleStaff.forEach((member) => {
+        const isOnLeave = onLeave.includes(member.id);
+        const bookedNote = bookings[member.id];
+
+        let statusText = 'Available';
+        let statusCls = 'status-confirmed';
+        if (isStudioClosed) {
+          statusText = 'Studio Closed';
+          statusCls = 'status-completed';
+        } else if (isOnLeave) {
+          statusText = 'On Leave / Unavailable';
+          statusCls = 'status-cancelled';
+        } else if (bookedNote) {
+          statusText = bookedNote;
+          statusCls = 'status-pending';
+        }
+
+        const row = document.createElement('div');
+        row.style.cssText = 'border:1px solid var(--border); background:var(--surface); border-radius:4px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px;';
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:600; font-size:14px;">${member.name}</div>
+            <span class="status ${statusCls}" style="margin-top:4px;">${statusText}</span>
+          </div>
+          ${!isStudioClosed ? `
+            <button type="button" data-leave-toggle="${member.id}" class="btn btn-secondary btn-sm">
+              ${isOnLeave ? 'Mark Available' : 'Mark Unavailable'}
+            </button>
+          ` : ''}
+        `;
+        staffListEl.appendChild(row);
+      });
+
+      staffListEl.querySelectorAll('[data-leave-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const map = getLeaveMap();
+          const current = map[selectedKey] || [];
+          const staffId = btn.dataset.leaveToggle;
+          if (current.includes(staffId)) {
+            map[selectedKey] = current.filter((x) => x !== staffId);
+          } else {
+            map[selectedKey] = [...current, staffId];
+          }
+          saveLeaveMap(map);
+          renderAll();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderCalendar();
+      renderDayDetails();
+    }
+
+    filterEl.addEventListener('change', renderAll);
+    prevBtn.addEventListener('click', () => {
+      if (activeMonthIndex > 0) { activeMonthIndex--; renderCalendar(); }
+    });
+    nextBtn.addEventListener('click', () => {
+      if (activeMonthIndex < MONTHS.length - 1) { activeMonthIndex++; renderCalendar(); }
+    });
+    todayBtn.addEventListener('click', () => {
+      activeMonthIndex = 0;
+      selectedKey = TODAY_KEY;
+      renderAll();
+    });
+
+    populateFilter();
+    renderAll();
+  </script>
+</body>
+</html>

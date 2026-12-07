@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book for Client &mdash; Robeen Design Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-inner">
+      <div class="proto-route">
+        <span class="proto-badge" style="background:var(--accent); border-color:var(--accent);">Staff View</span>
+        <span>Route: /staff/book</span>
+      </div>
+      <div class="proto-links">
+        <a href="staff-dashboard.html">/staff/dashboard</a>
+        <a href="staff-book.html" class="active">/staff/book</a>
+        <a href="staff-appointment-detail.html">/staff/appointments/[id]</a>
+        <a href="staff-settings.html">/staff/settings</a>
+        <a href="index.html" style="border-color:#5C5A52; color:#FFFFFF; margin-left:8px;">Client View &rarr;</a>
+        <a href="admin-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF;">Admin View &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="staff-dashboard.html" class="brand">
+        <img src="../logo/robeen_design_studio_logo.jpg" alt="Robeen Design Studio logo" class="brand-logo" />
+        <span class="brand-mark">Robeen Design Studio</span>
+        <span class="brand-sub">Staff Portal</span>
+      </a>
+      <nav class="nav-links">
+        <a href="staff-dashboard.html">Schedule</a>
+        <a href="staff-book.html" class="active">Book for Client</a>
+        <a href="staff-settings.html">Studio Settings</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-ghost btn-sm">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="staff-layout">
+      <aside class="staff-nav">
+        <div class="staff-nav-title">Staff Menu</div>
+        <a href="staff-dashboard.html">Calendar &amp; Bookings</a>
+        <a href="staff-book.html" class="active">Book for Client</a>
+        <a href="staff-settings.html">Availability &amp; Hours</a>
+      </aside>
+
+      <div>
+        <p class="eyebrow">Manual Reservation</p>
+        <h1 style="margin-bottom:8px; font-size:36px;">Book a Slot for Client</h1>
+        <p style="color:var(--ink-muted); font-size:14px; margin-bottom:24px;">
+          Create a consultation booking on behalf of a walk-in, phone, or WhatsApp client. Available dates and slots follow Studio Settings.
+        </p>
+
+        <form id="staff-book-form" class="panel">
+          <p class="eyebrow">1. Client Information</p>
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div class="form-group">
+              <label for="client_name">Client Full Name</label>
+              <input id="client_name" type="text" placeholder="e.g., Nurul Iman" required />
+            </div>
+            <div class="form-group">
+              <label for="client_phone">Phone Number</label>
+              <input id="client_phone" type="tel" placeholder="e.g., +60 12-987 6543" required />
+            </div>
+            <div class="form-group">
+              <label for="client_email">Email Address</label>
+              <input id="client_email" type="email" placeholder="e.g., nurul@example.com" required />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <p class="eyebrow">2. Schedule &amp; Format</p>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="sb_date">Consultation Date</label>
+              <select id="sb_date" required></select>
+              <p class="field-hint">Only open dates (excluding blocked dates) are listed.</p>
+            </div>
+            <div class="form-group">
+              <label for="sb_duration">Session Duration</label>
+              <select id="sb_duration" required></select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="sb_time">Time Slot</label>
+              <select id="sb_time" required></select>
+            </div>
+            <div class="form-group">
+              <label for="sb_status">Initial Booking Status</label>
+              <select id="sb_status" required>
+                <option value="Confirmed" selected>Confirmed (Direct Lock)</option>
+                <option value="Pending">Pending Confirmation</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="sb_type">Consultation Type</label>
+              <select id="sb_type" required>
+                <option value="Face-to-Face" selected>Face-to-Face</option>
+                <option value="Virtual (Video Call)">Virtual (Video Call)</option>
+              </select>
+            </div>
+            <div class="form-group" id="sb-location-group">
+              <label for="sb_location">Location</label>
+              <select id="sb_location">
+                <option value="Robeen Design Studio, KL" selected>Robeen Design Studio, KL</option>
+                <option value="Client's Property / Site Visit">Client's Property / Site Visit</option>
+                <option value="Other Meeting Point">Other Meeting Point</option>
+              </select>
+            </div>
+            <div class="form-group" id="sb-platform-group" style="display:none;">
+              <label for="sb_platform">Preferred Platform</label>
+              <select id="sb_platform">
+                <option value="Google Meet" selected>Google Meet</option>
+                <option value="Zoom">Zoom</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" id="sb-custom-loc-group" style="display:none;">
+            <label for="sb_custom_location">Address / Meeting Point</label>
+            <input id="sb_custom_location" type="text" placeholder="Enter client site address or meeting venue" />
+          </div>
+
+          <div class="divider"></div>
+
+          <p class="eyebrow">3. Project Brief</p>
+          <div class="grid-2">
+            <div>
+              <div class="form-group">
+                <label for="sb_property">Property Type</label>
+                <select id="sb_property" required>
+                  <option value="House" selected>House</option>
+                  <option value="Boutique / Retail Space">Boutique / Retail Space</option>
+                  <option value="Office / Studio">Office / Studio</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group" id="sb-house-group">
+                <label for="sb_house_type">Type of House</label>
+                <select id="sb_house_type">
+                  <option value="Terrace / Link House">Terrace / Link House</option>
+                  <option value="Semi-Detached House" selected>Semi-Detached House</option>
+                  <option value="Condominium / Residence">Condominium / Residence</option>
+                  <option value="Bungalow / Detached">Bungalow / Detached</option>
+                  <option value="Townhouse">Townhouse</option>
+                  <option value="Cluster House">Cluster House</option>
+                </select>
+              </div>
+              <div class="form-group" id="sb-other-prop-group" style="display:none;">
+                <label for="sb_other_property">Specify Property Type</label>
+                <input id="sb_other_property" type="text" placeholder="e.g., Cafe, Gallery" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="sb_budget">Estimated Budget (RM)</label>
+              <select id="sb_budget" required>
+                <option value="Below RM 80,000">Below RM 80,000</option>
+                <option value="RM 80,000 - RM 150,000">RM 80,000 - RM 150,000</option>
+                <option value="RM 150,000 - RM 300,000" selected>RM 150,000 - RM 300,000</option>
+                <option value="RM 300,000 - RM 500,000">RM 300,000 - RM 500,000</option>
+                <option value="Above RM 500,000">Above RM 500,000</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="sb_scope">Renovation Scope</label>
+            <input id="sb_scope" type="text" placeholder="e.g., Living room, kitchen extension, custom cabinetry" required />
+          </div>
+
+          <div class="form-group">
+            <label for="sb_ideas">Design Ideas &amp; Notes</label>
+            <textarea id="sb_ideas" placeholder="Client preferences, reference notes, or special requests..."></textarea>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:22px;">
+            <a href="staff-dashboard.html" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Create Client Booking &rarr;</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Robeen Design Studio &middot; Static Prototype (`/staff/book`)
+  </footer>
+
+  <script>
+    const DEFAULT_BLOCKED = ['2026-12-25', '2027-1-1'];
+    const DEFAULT_HOURS = { openDays: 'mon-sun', allowedDurations: '180', startMinutes: 570, endMinutes: 1020 };
+    const DURATION_OPTIONS = [
+      { label: '1 hour', mins: 60 },
+      { label: '1 hour 30 minutes', mins: 90 },
+      { label: '2 hours', mins: 120 },
+      { label: '2 hours 30 minutes', mins: 150 },
+      { label: '3 hours', mins: 180 }
+    ];
+    const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const MONTHS_SHORT = { 11: 'Dec', 0: 'Jan' };
+
+    function getStaffHours() {
+      try {
+        const raw = localStorage.getItem('robeen_staff_hours');
+        return raw ? { ...DEFAULT_HOURS, ...JSON.parse(raw) } : DEFAULT_HOURS;
+      } catch {
+        return DEFAULT_HOURS;
+      }
+    }
+
+    function getBlockedSet() {
+      try {
+        const raw = localStorage.getItem('robeen_blocked_dates');
+        return new Set(raw ? JSON.parse(raw) : DEFAULT_BLOCKED);
+      } catch {
+        return new Set(DEFAULT_BLOCKED);
+      }
+    }
+
+    function isDayOpen(dateObj, openDays) {
+      const dow = dateObj.getDay();
+      if (openDays === 'mon-fri') return dow >= 1 && dow <= 5;
+      if (openDays === 'mon-sat') return dow >= 1 && dow <= 6;
+      return true;
+    }
+
+    function formatMinutes(mins) {
+      const h24 = Math.floor(mins / 60);
+      const m = mins % 60;
+      const ampm = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+
+    const dateEl = document.getElementById('sb_date');
+    const durationEl = document.getElementById('sb_duration');
+    const timeEl = document.getElementById('sb_time');
+    const typeEl = document.getElementById('sb_type');
+    const locEl = document.getElementById('sb_location');
+    const locGroup = document.getElementById('sb-location-group');
+    const platGroup = document.getElementById('sb-platform-group');
+    const platEl = document.getElementById('sb_platform');
+    const customLocGroup = document.getElementById('sb-custom-loc-group');
+    const customLocEl = document.getElementById('sb_custom_location');
+    const propEl = document.getElementById('sb_property');
+    const houseGroup = document.getElementById('sb-house-group');
+    const houseEl = document.getElementById('sb_house_type');
+    const otherPropGroup = document.getElementById('sb-other-prop-group');
+    const otherPropEl = document.getElementById('sb_other_property');
+
+    function populateDates() {
+      const hours = getStaffHours();
+      const blocked = getBlockedSet();
+      dateEl.innerHTML = '';
+
+      const ranges = [{ year: 2026, month: 11, start: 7, end: 31 }, { year: 2027, month: 0, start: 1, end: 31 }];
+      ranges.forEach((r) => {
+        for (let d = r.start; d <= r.end; d++) {
+          const dt = new Date(r.year, r.month, d);
+          const key = `${r.year}-${r.month + 1}-${d}`;
+          if (!blocked.has(key) && isDayOpen(dt, hours.openDays)) {
+            const label = `${WEEKDAYS[dt.getDay()]}, ${d} ${MONTHS_SHORT[r.month]} ${r.year}`;
+            const opt = document.createElement('option');
+            opt.value = label;
+            opt.textContent = label;
+            dateEl.appendChild(opt);
+          }
+        }
+      });
+    }
+
+    function populateDurations() {
+      const hours = getStaffHours();
+      const maxMins = hours.allowedDurations === 'both' ? 90 : Number(hours.allowedDurations || 180);
+      durationEl.innerHTML = '';
+      DURATION_OPTIONS.filter((o) => o.mins <= maxMins).forEach((o) => {
+        const opt = document.createElement('option');
+        opt.value = o.label;
+        opt.textContent = o.label;
+        durationEl.appendChild(opt);
+      });
+    }
+
+    function populateTimes() {
+      const hours = getStaffHours();
+      const durObj = DURATION_OPTIONS.find((o) => o.label === durationEl.value);
+      const durMins = durObj ? durObj.mins : 60;
+      const cutoff = hours.endMinutes + 60;
+      timeEl.innerHTML = '';
+      for (let t = hours.startMinutes; t <= hours.endMinutes && t + durMins <= cutoff; t += durMins) {
+        const label = `${formatMinutes(t)} - ${formatMinutes(t + durMins)}`;
+        const opt = document.createElement('option');
+        opt.value = label;
+        opt.textContent = label;
+        timeEl.appendChild(opt);
+      }
+    }
+
+    function syncTypeAndLocation() {
+      const isVirtual = typeEl.value === 'Virtual (Video Call)';
+      locGroup.style.display = isVirtual ? 'none' : 'block';
+      platGroup.style.display = isVirtual ? 'block' : 'none';
+      const needsCustom = !isVirtual && (
+        locEl.value === "Client's Property / Site Visit" ||
+        locEl.value === 'Other Meeting Point'
+      );
+      customLocGroup.style.display = needsCustom ? 'block' : 'none';
+    }
+
+    function syncProperty() {
+      houseGroup.style.display = propEl.value === 'House' ? 'block' : 'none';
+      otherPropGroup.style.display = propEl.value === 'Other' ? 'block' : 'none';
+      otherPropEl.required = propEl.value === 'Other';
+    }
+
+    durationEl.addEventListener('change', populateTimes);
+    typeEl.addEventListener('change', syncTypeAndLocation);
+    locEl.addEventListener('change', syncTypeAndLocation);
+    propEl.addEventListener('change', syncProperty);
+
+    populateDates();
+    populateDurations();
+    populateTimes();
+    syncTypeAndLocation();
+    syncProperty();
+
+    document.getElementById('staff-book-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      let propertyLabel = propEl.value;
+      if (propertyLabel === 'House') propertyLabel = `House - ${houseEl.value}`;
+      if (propertyLabel === 'Other') propertyLabel = otherPropEl.value.trim() || 'Other';
+
+      const locationLabel = typeEl.value === 'Virtual (Video Call)'
+        ? `Online (${platEl.value})`
+        : (customLocGroup.style.display === 'block' && customLocEl.value.trim()
+          ? `${locEl.value} - ${customLocEl.value.trim()}`
+          : locEl.value);
+
+      const list = JSON.parse(localStorage.getItem('robeen_staff_bookings') || '[]');
+      const nextNum = 210 + list.length;
+      list.unshift({
+        id: `RDS-${nextNum}`,
+        clientName: document.getElementById('client_name').value.trim(),
+        clientPhone: document.getElementById('client_phone').value.trim(),
+        clientEmail: document.getElementById('client_email').value.trim(),
+        date: dateEl.value,
+        duration: durationEl.value,
+        time: timeEl.value,
+        type: typeEl.value,
+        location: locationLabel,
+        property: propertyLabel,
+        budget: document.getElementById('sb_budget').value,
+        scope: document.getElementById('sb_scope').value.trim(),
+        ideas: document.getElementById('sb_ideas').value.trim(),
+        status: document.getElementById('sb_status').value
+      });
+      localStorage.setItem('robeen_staff_bookings', JSON.stringify(list));
+      window.location.href = 'staff-dashboard.html?created=1';
+    });
+  </script>
+</body>
+</html>

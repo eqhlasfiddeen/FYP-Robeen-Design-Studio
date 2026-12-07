@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Settings &mdash; Robeen Design Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-inner">
+      <div class="proto-route">
+        <span class="proto-badge" style="background:var(--accent); border-color:var(--accent);">Staff View</span>
+        <span>Route: /staff/settings</span>
+      </div>
+      <div class="proto-links">
+        <a href="staff-dashboard.html">/staff/dashboard</a>
+        <a href="staff-book.html">/staff/book</a>
+        <a href="staff-appointment-detail.html">/staff/appointments/[id]</a>
+        <a href="staff-settings.html" class="active">/staff/settings</a>
+        <a href="index.html" style="border-color:#5C5A52; color:#FFFFFF; margin-left:8px;">Client View &rarr;</a>
+        <a href="admin-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF;">Admin View &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="staff-dashboard.html" class="brand">
+        <img src="../logo/robeen_design_studio_logo.jpg" alt="Robeen Design Studio logo" class="brand-logo" />
+        <span class="brand-mark">Robeen Design Studio</span>
+        <span class="brand-sub">Staff Portal</span>
+      </a>
+      <nav class="nav-links">
+        <a href="staff-dashboard.html">Schedule</a>
+        <a href="staff-book.html">Book for Client</a>
+        <a href="staff-settings.html" class="active">Studio Settings</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="staff-dashboard.html" class="btn btn-secondary btn-sm">&larr; Back to Schedule</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="staff-layout">
+      <aside class="staff-nav">
+        <div class="staff-nav-title">Staff Menu</div>
+        <a href="staff-dashboard.html">Calendar &amp; Bookings</a>
+        <a href="staff-book.html">Book for Client</a>
+        <a href="staff-settings.html" class="active">Availability &amp; Hours</a>
+      </aside>
+
+      <div>
+        <div id="saved-notice" class="notice notice-sage" style="display:none;">
+          Studio availability settings updated. Changes apply immediately to the client booking calendar.
+        </div>
+
+        <p class="eyebrow">Operations Configuration</p>
+        <h1 style="margin-bottom:24px; font-size:36px;">Staff Availability &amp; Studio Hours</h1>
+
+        <form id="hours-form" class="panel" style="margin-bottom:24px;">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="open-days">Operational Days</label>
+              <select id="open-days">
+                <option value="mon-sun" selected>Monday - Sunday (Open Weekends)</option>
+                <option value="mon-sat">Monday - Saturday (Closed Sunday)</option>
+                <option value="mon-fri">Monday - Friday (Weekdays Only)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="slot-duration">Allowed Session Durations</label>
+              <select id="slot-duration">
+                <option value="180" selected>Up to 3 hours (1 hr - 3 hrs)</option>
+                <option value="120">Up to 2 hours (1 hr - 2 hrs)</option>
+                <option value="90">Up to 1 hour 30 minutes</option>
+                <option value="60">1 hour only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="start-time">First Consultation Slot</label>
+              <select id="start-time">
+                <option value="480">08:00 AM</option>
+                <option value="510">08:30 AM</option>
+                <option value="540">09:00 AM</option>
+                <option value="570" selected>09:30 AM</option>
+                <option value="600">10:00 AM</option>
+                <option value="630">10:30 AM</option>
+                <option value="660">11:00 AM</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="end-time">Last Consultation Slot</label>
+              <select id="end-time">
+                <option value="900">03:00 PM</option>
+                <option value="960">04:00 PM</option>
+                <option value="1020" selected>05:00 PM</option>
+                <option value="1080">06:00 PM</option>
+                <option value="1140">07:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+            <a href="staff-dashboard.html" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Hours</button>
+          </div>
+        </form>
+
+        <section class="panel">
+          <div class="calendar-header">
+            <div>
+              <p class="eyebrow" style="margin-bottom:4px;">Manual Date Blocking</p>
+              <h2 id="staff-month-title" style="margin:0;">December 2026</h2>
+            </div>
+            <div class="ios-cal-controls">
+              <button type="button" id="staff-prev-month" class="ios-cal-btn" aria-label="Previous month">&lsaquo;</button>
+              <button type="button" id="staff-next-month" class="ios-cal-btn" aria-label="Next month">&rsaquo;</button>
+            </div>
+          </div>
+          <p style="font-size:13.5px; color:var(--ink-muted); margin:0 0 18px;">
+            Weekends are open by default. Click any date below to block or unblock it from the client booking calendar (<code>/book</code>).
+          </p>
+
+          <div class="ios-cal-weekdays">
+            <div class="cal-weekday weekend">S</div>
+            <div class="cal-weekday">M</div>
+            <div class="cal-weekday">T</div>
+            <div class="cal-weekday">W</div>
+            <div class="cal-weekday">T</div>
+            <div class="cal-weekday">F</div>
+            <div class="cal-weekday">S</div>
+          </div>
+
+          <div id="staff-calendar-grid" class="calendar-grid"></div>
+
+          <div class="divider"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <strong style="font-size:13.5px;">Currently Blocked Dates</strong>
+            <a href="book.html" style="font-size:13px; color:var(--accent); font-weight:600;">Preview Client Calendar (/book) &rarr;</a>
+          </div>
+          <div id="blocked-chips" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Robeen Design Studio &middot; Static Prototype (`/staff/settings`)
+  </footer>
+
+  <script>
+    const MONTHS = [
+      { year: 2026, month: 11, label: 'December 2026', short: 'Dec' },
+      { year: 2027, month: 0,  label: 'January 2027',  short: 'Jan' }
+    ];
+    const DEFAULT_BLOCKED = ['2026-12-25', '2027-1-1'];
+    let activeMonthIndex = 0;
+
+    function getBlockedList() {
+      try {
+        const raw = localStorage.getItem('robeen_blocked_dates');
+        return raw ? JSON.parse(raw) : [...DEFAULT_BLOCKED];
+      } catch {
+        return [...DEFAULT_BLOCKED];
+      }
+    }
+
+    function saveBlockedList(list) {
+      localStorage.setItem('robeen_blocked_dates', JSON.stringify(list));
+    }
+
+    function formatKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      const shortMonth = m === 12 ? 'Dec' : 'Jan';
+      return `${d} ${shortMonth} ${y}`;
+    }
+
+    const gridEl = document.getElementById('staff-calendar-grid');
+    const titleEl = document.getElementById('staff-month-title');
+    const prevBtn = document.getElementById('staff-prev-month');
+    const nextBtn = document.getElementById('staff-next-month');
+    const chipsEl = document.getElementById('blocked-chips');
+    const noticeEl = document.getElementById('saved-notice');
+
+    function toggleDate(key) {
+      let list = getBlockedList();
+      if (list.includes(key)) {
+        list = list.filter((k) => k !== key);
+      } else {
+        list.push(key);
+        list.sort();
+      }
+      saveBlockedList(list);
+      noticeEl.style.display = 'block';
+      const DEFAULT_HOURS = {
+      openDays: 'mon-sun',
+      allowedDurations: '180',
+      startMinutes: 570,
+      endMinutes: 1020
+    };
+
+    const openDaysEl = document.getElementById('open-days');
+    const slotDurationEl = document.getElementById('slot-duration');
+    const startTimeEl = document.getElementById('start-time');
+    const endTimeEl = document.getElementById('end-time');
+
+    function loadHours() {
+      try {
+        const raw = localStorage.getItem('robeen_staff_hours');
+        const h = raw ? { ...DEFAULT_HOURS, ...JSON.parse(raw) } : DEFAULT_HOURS;
+        openDaysEl.value = h.openDays;
+        slotDurationEl.value = h.allowedDurations;
+        startTimeEl.value = String(h.startMinutes);
+        endTimeEl.value = String(h.endMinutes);
+      } catch {}
+    }
+
+    document.getElementById('hours-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      localStorage.setItem('robeen_staff_hours', JSON.stringify({
+        openDays: openDaysEl.value,
+        allowedDurations: slotDurationEl.value,
+        startMinutes: Number(startTimeEl.value),
+        endMinutes: Number(endTimeEl.value)
+      }));
+      noticeEl.style.display = 'block';
+    });
+
+    loadHours();
+    renderAll();
+    }
+
+    function renderChips() {
+      const list = getBlockedList();
+      chipsEl.innerHTML = '';
+      if (list.length === 0) {
+        chipsEl.innerHTML = '<span style="font-size:13px; color:var(--ink-faint);">No dates blocked.</span>';
+        return;
+      }
+      list.forEach((key) => {
+        const chip = document.createElement('span');
+        chip.style.cssText = 'display:inline-flex; align-items:center; gap:8px; padding:5px 10px; border:1px solid var(--border-strong); background:var(--crimson-soft); color:var(--crimson); border-radius:4px; font-size:12.5px; font-family:var(--font-mono);';
+        chip.innerHTML = `<span>${formatKey(key)}</span>`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'x';
+        btn.setAttribute('aria-label', `Unblock ${formatKey(key)}`);
+        btn.style.cssText = 'border:none; background:none; color:var(--crimson); cursor:pointer; font-size:13px; font-weight:700; padding:0 2px;';
+        btn.addEventListener('click', () => toggleDate(key));
+        chip.appendChild(btn);
+        chipsEl.appendChild(chip);
+      });
+    }
+
+    function renderCalendar() {
+      const cfg = MONTHS[activeMonthIndex];
+      const blockedSet = new Set(getBlockedList());
+      titleEl.textContent = cfg.label;
+      prevBtn.disabled = activeMonthIndex === 0;
+      nextBtn.disabled = activeMonthIndex === MONTHS.length - 1;
+
+      const firstDay = new Date(cfg.year, cfg.month, 1).getDay();
+      const daysInMonth = new Date(cfg.year, cfg.month + 1, 0).getDate();
+      const prevMonthDays = new Date(cfg.year, cfg.month, 0).getDate();
+
+      gridEl.innerHTML = '';
+
+      for (let i = firstDay - 1; i >= 0; i--) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell is-disabled';
+        cell.innerHTML = `<button type="button" class="cal-day outside" disabled>${prevMonthDays - i}</button><span class="cal-dot"></span>`;
+        gridEl.appendChild(cell);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${cfg.year}-${cfg.month + 1}-${day}`;
+        const isPast = cfg.year === 2026 && cfg.month === 11 && day < 7;
+        const isBlocked = blockedSet.has(key);
+
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell' + (isPast ? ' is-disabled' : '') + (isBlocked ? ' is-blocked' : '');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = day;
+        btn.className = 'cal-day' + (isPast ? ' disabled' : '') + (isBlocked ? ' blocked' : '');
+        btn.disabled = isPast;
+        if (!isPast) {
+          btn.addEventListener('click', () => toggleDate(key));
+        }
+
+        const dot = document.createElement('span');
+        dot.className = 'cal-dot';
+        cell.appendChild(btn);
+        cell.appendChild(dot);
+        gridEl.appendChild(cell);
+      }
+    }
+
+    function renderAll() {
+      renderCalendar();
+      renderChips();
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (activeMonthIndex > 0) { activeMonthIndex--; renderCalendar(); }
+    });
+    nextBtn.addEventListener('click', () => {
+      if (activeMonthIndex < MONTHS.length - 1) { activeMonthIndex++; renderCalendar(); }
+    });
+
+    const DEFAULT_HOURS = {
+      openDays: 'mon-sun',
+      allowedDurations: '180',
+      startMinutes: 570,
+      endMinutes: 1020
+    };
+
+    const openDaysEl = document.getElementById('open-days');
+    const slotDurationEl = document.getElementById('slot-duration');
+    const startTimeEl = document.getElementById('start-time');
+    const endTimeEl = document.getElementById('end-time');
+
+    function loadHours() {
+      try {
+        const raw = localStorage.getItem('robeen_staff_hours');
+        const h = raw ? { ...DEFAULT_HOURS, ...JSON.parse(raw) } : DEFAULT_HOURS;
+        openDaysEl.value = h.openDays;
+        slotDurationEl.value = h.allowedDurations;
+        startTimeEl.value = String(h.startMinutes);
+        endTimeEl.value = String(h.endMinutes);
+      } catch {}
+    }
+
+    document.getElementById('hours-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      localStorage.setItem('robeen_staff_hours', JSON.stringify({
+        openDays: openDaysEl.value,
+        allowedDurations: slotDurationEl.value,
+        startMinutes: Number(startTimeEl.value),
+        endMinutes: Number(endTimeEl.value)
+      }));
+      noticeEl.style.display = 'block';
+    });
+
+    loadHours();
+    renderAll();
+  </script>
+</body>
+</html>
