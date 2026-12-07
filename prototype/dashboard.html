@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Dashboard - Robeen Design Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-inner">
+      <div class="proto-route">
+        <span class="proto-badge">Client View</span>
+        <span>Route: /dashboard</span>
+      </div>
+      <div class="proto-links">
+        <a href="index.html">/</a>
+        <a href="login.html">/login</a>
+        <a href="book.html">/book</a>
+        <a href="book-details.html">/book/details</a>
+        <a href="dashboard.html" class="active">/dashboard</a>
+        <a href="staff-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF; margin-left:8px;">Staff View &rarr;</a>
+        <a href="admin-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF;">Admin View &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <img src="../logo/robeen_design_studio_logo.jpg" alt="Robeen Design Studio logo" class="brand-logo" />
+        <span class="brand-mark">Robeen Design Studio</span>
+        <span class="brand-sub">Client Workspace</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home Page</a>
+        <a href="book.html">Book Consultation</a>
+        <a href="dashboard.html" class="active">My Appointments</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-ghost btn-sm">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="booked-banner" class="notice notice-sage" style="display:none;">
+      <strong>Consultation request submitted.</strong> Your slot is reserved and a confirmation alert has been triggered. Our studio team will confirm shortly.
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:28px;">
+      <div>
+        <p class="eyebrow">Client Dashboard</p>
+        <h1 style="margin:0;">My Consultations</h1>
+      </div>
+      <a href="book.html" class="btn btn-primary">Book Another Consultation &rarr;</a>
+    </div>
+
+    <section class="panel" style="margin-bottom:28px;">
+      <h2 style="font-size:24px; margin-bottom:16px;">Upcoming Appointments</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Date &amp; Time</th>
+              <th>Property &amp; Scope</th>
+              <th>Est. Budget</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="upcoming-body">
+            <tr class="clickable-row" onclick="window.location.href='appointment-detail.html?id=RDS-204'">
+              <td style="font-family:var(--font-mono); font-size:12.5px;">RDS-204</td>
+              <td>
+                <strong>Fri, 11 Dec 2026</strong><br />
+                <span style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-muted);">03:30 PM</span>
+              </td>
+              <td>
+                <strong>Boutique / Retail Space</strong><br />
+                <span style="color:var(--ink-muted); font-size:13px;">Flagship showroom interior fit-out &amp; display lighting</span>
+              </td>
+              <td>RM 150,000 - RM 300,000</td>
+              <td><span class="status status-confirmed">Confirmed</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 style="font-size:24px; margin-bottom:16px;">Past Appointments</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Date &amp; Time</th>
+              <th>Property &amp; Scope</th>
+              <th>Est. Budget</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="clickable-row" onclick="window.location.href='appointment-detail.html?id=RDS-178'">
+              <td style="font-family:var(--font-mono); font-size:12.5px;">RDS-178</td>
+              <td>
+                <strong>Thu, 12 Nov 2026</strong><br />
+                <span style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-muted);">11:00 AM</span>
+              </td>
+              <td>
+                <strong>Condominium / Residence</strong><br />
+                <span style="color:var(--ink-muted); font-size:13px;">Initial space planning &amp; custom built-in wardrobe</span>
+              </td>
+              <td>RM 80,000 - RM 150,000</td>
+              <td><span class="status status-completed">Completed</span></td>
+            </tr>
+            <tr class="clickable-row" onclick="window.location.href='appointment-detail.html?id=RDS-151'">
+              <td style="font-family:var(--font-mono); font-size:12.5px;">RDS-151</td>
+              <td>
+                <strong>Mon, 19 Oct 2026</strong><br />
+                <span style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-muted);">02:00 PM</span>
+              </td>
+              <td>
+                <strong>Terrace / Link House</strong><br />
+                <span style="color:var(--ink-muted); font-size:13px;">Rear kitchen extension consultation</span>
+              </td>
+              <td>RM 80,000 - RM 150,000</td>
+              <td><span class="status status-cancelled">Cancelled</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Robeen Design Studio &middot; Static Prototype (`/dashboard`)
+  </footer>
+
+  <script>
+    const STATUS_CLASS = {
+      Pending: 'status-pending',
+      Confirmed: 'status-confirmed',
+      Cancelled: 'status-cancelled',
+      Completed: 'status-completed'
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const raw = sessionStorage.getItem('robeen_new_booking');
+    if (params.get('booked') === '1' && raw) {
+      document.getElementById('booked-banner').style.display = 'block';
+    }
+
+    if (raw) {
+      const data = JSON.parse(raw);
+      const currentStatus = sessionStorage.getItem('robeen_rds209_status') || data.status || 'Pending';
+      const badgeClass = STATUS_CLASS[currentStatus] || 'status-pending';
+      const tbody = document.getElementById('upcoming-body');
+      const tr = document.createElement('tr');
+      const apptId = data.id || 'RDS-209';
+      tr.className = 'clickable-row';
+      tr.addEventListener('click', () => {
+        window.location.href = `appointment-detail.html?id=${apptId}`;
+      });
+      const meta = [data.type, data.location].filter(Boolean).join(' · ');
+      tr.innerHTML = `
+        <td style="font-family:var(--font-mono); font-size:12.5px;">${apptId}</td>
+        <td>
+          <strong>${data.date}</strong><br />
+          <span style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-muted);">${data.time}</span>
+        </td>
+        <td>
+          <strong>${data.property}</strong><br />
+          <span style="color:var(--ink-muted); font-size:13px;">${data.scope}</span>
+          ${meta ? `<br /><span style="font-size:12px; color:var(--ink-faint);">${meta}</span>` : ''}
+        </td>
+        <td>${data.budget}</td>
+        <td><span class="status ${badgeClass}">${currentStatus}</span></td>
+      `;
+      tbody.prepend(tr);
+    }
+  </script>
+</body>
+</html>

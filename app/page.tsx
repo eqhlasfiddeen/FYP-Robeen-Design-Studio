@@ -1,0 +1,216 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { RoleShell } from "@/components/RoleShell";
+import {
+  DEFAULT_PROJECTS,
+  PortfolioProject,
+  getPortfolioProjects
+} from "@/lib/studio-data";
+
+export default function HomePage() {
+  const router = useRouter();
+  const [projects, setProjects] = useState<PortfolioProject[]>(DEFAULT_PROJECTS);
+  const [activeProject, setActiveProject] = useState<PortfolioProject | null>(null);
+
+  useEffect(() => {
+    setProjects(getPortfolioProjects());
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveProject(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  function goToBook(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (localStorage.getItem("robeen_client_signed_in") !== "true") {
+      e.preventDefault();
+      router.push("/login?next=/book");
+    }
+  }
+
+  return (
+    <RoleShell role="client" routeLabel="/">
+      <main className="container" style={{ paddingTop: 72, paddingBottom: 84 }}>
+        <section style={{ maxWidth: 700, paddingBottom: 64 }}>
+          <h1 style={{ marginBottom: 20 }}>
+            Thoughtful spaces begin with a structured conversation.
+          </h1>
+          <p className="lead" style={{ marginBottom: 32 }}>
+            Schedule a face-to-face or virtual consultation with our studio team. Pick an open time
+            slot and share your project brief ahead of our meeting.
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
+            <Link href="/book" onClick={goToBook} className="btn btn-primary">
+              Book a Consultation &rarr;
+            </Link>
+          </div>
+        </section>
+
+        <section style={{ borderTop: "1px solid var(--border)", paddingTop: 40, paddingBottom: 64 }}>
+          <div className="grid-3" style={{ gap: 32 }}>
+            <div>
+              <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--accent)", marginBottom: 8 }}>
+                01
+              </div>
+              <h3 style={{ marginBottom: 6 }}>Select Date &amp; Time</h3>
+              <p style={{ fontSize: 14, color: "var(--ink-muted)", margin: 0 }}>
+                Browse live studio availability and lock a dedicated consultation window.
+              </p>
+            </div>
+            <div>
+              <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--accent)", marginBottom: 8 }}>
+                02
+              </div>
+              <h3 style={{ marginBottom: 6 }}>Share Your Brief</h3>
+              <p style={{ fontSize: 14, color: "var(--ink-muted)", margin: 0 }}>
+                Tell us your property type, renovation scope, design ideas, and budget.
+              </p>
+            </div>
+            <div>
+              <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--accent)", marginBottom: 8 }}>
+                03
+              </div>
+              <h3 style={{ marginBottom: 6 }}>Meet With Our Team</h3>
+              <p style={{ fontSize: 14, color: "var(--ink-muted)", margin: 0 }}>
+                Consult in person or online and track your booking status anytime.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section style={{ borderTop: "1px solid var(--border)", paddingTop: 52 }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              alignItems: "flex-end",
+              gap: 16,
+              marginBottom: 32
+            }}
+          >
+            <div>
+              <p className="eyebrow">Selected Works</p>
+              <h2 style={{ margin: 0 }}>Past Studio Projects</h2>
+            </div>
+            <Link
+              href="/book"
+              onClick={goToBook}
+              style={{
+                fontSize: 13.5,
+                color: "var(--ink-muted)",
+                textDecoration: "underline",
+                textUnderlineOffset: 5
+              }}
+            >
+              Discuss a similar project &rarr;
+            </Link>
+          </div>
+
+          <div className="grid-3" style={{ gap: 28 }}>
+            {projects.map((p) => {
+              const countTag =
+                p.photos.length > 1
+                  ? ` · ${p.photos.length} PHOTOS`
+                  : p.photos.length === 1
+                    ? " · 1 PHOTO"
+                    : "";
+              return (
+                <article
+                  key={p.id}
+                  className="portfolio-card"
+                  onClick={() => setActiveProject(p)}
+                >
+                  {p.photos.length > 0 ? (
+                    <div className="portfolio-thumb" style={{ padding: 0, overflow: "hidden" }}>
+                      <img
+                        src={p.photos[0]}
+                        alt={p.title}
+                        style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                      />
+                    </div>
+                  ) : (
+                    <div className="portfolio-thumb">
+                      <svg
+                        viewBox="0 0 220 150"
+                        width="100%"
+                        height="100%"
+                        fill="none"
+                        stroke="var(--ink-muted)"
+                        strokeWidth="1.25"
+                      >
+                        <rect x="20" y="34" width="180" height="92" />
+                        <line x1="20" y1="68" x2="200" y2="68" />
+                        <rect x="44" y="68" width="46" height="58" fill="var(--bg)" />
+                        <rect x="128" y="82" width="48" height="44" fill="var(--border)" />
+                        <circle cx="152" cy="51" r="8" stroke="var(--accent)" />
+                      </svg>
+                    </div>
+                  )}
+                  <div
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: 11,
+                      color: "var(--ink-faint)",
+                      marginBottom: 4
+                    }}
+                  >
+                    {p.meta}
+                    {countTag}
+                  </div>
+                  <h3 style={{ marginBottom: 4 }}>{p.title}</h3>
+                  <p style={{ fontSize: 13.5, color: "var(--ink-muted)", margin: 0 }}>{p.desc}</p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      </main>
+
+      {activeProject && (
+        <div
+          className="gallery-backdrop open"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActiveProject(null);
+          }}
+        >
+          <div className="gallery-modal">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
+              <div>
+                <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--accent)", marginBottom: 4 }}>
+                  {activeProject.meta}
+                </div>
+                <h2 style={{ margin: "0 0 6px" }}>{activeProject.title}</h2>
+                <p style={{ color: "var(--ink-muted)", fontSize: 14, margin: 0 }}>{activeProject.desc}</p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setActiveProject(null)}
+              >
+                Close
+              </button>
+            </div>
+            <div className="gallery-grid">
+              {activeProject.photos.length > 0 ? (
+                activeProject.photos.map((src, idx) => (
+                  <img key={idx} src={src} alt={`${activeProject.title} - Photo ${idx + 1}`} />
+                ))
+              ) : (
+                <div className="notice" style={{ gridColumn: "1 / -1", margin: 0 }}>
+                  No photos uploaded for this project yet. Admins can upload multiple project photos
+                  from the Admin Portal (<code>/admin/portfolio</code>).
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </RoleShell>
+  );
+}

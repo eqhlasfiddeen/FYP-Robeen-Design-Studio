@@ -1,0 +1,348 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { RoleShell } from "@/components/RoleShell";
+import { AttachmentItem, BookingRecord } from "@/lib/studio-data";
+
+export default function BookDetailsPage() {
+  const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [chosenDate, setChosenDate] = useState("Tue, 8 Dec 2026");
+  const [chosenDuration, setChosenDuration] = useState("1 hour");
+  const [chosenTime, setChosenTime] = useState("11:00 AM");
+  const [chosenType, setChosenType] = useState("Face-to-Face");
+  const [chosenLocation, setChosenLocation] = useState("Robeen Design Studio, KL");
+
+  const [propertyType, setPropertyType] = useState("");
+  const [houseType, setHouseType] = useState("");
+  const [otherProperty, setOtherProperty] = useState("");
+  const [budget, setBudget] = useState("");
+  const [scope, setScope] = useState(
+    "Full ground floor reconfiguration, dry/wet kitchen, and master suite carpentry"
+  );
+  const [ideas, setIdeas] = useState(
+    "Warm minimalist palette with natural limewash walls, fluted oak cabinetry, and maximized natural daylight toward the courtyard."
+  );
+  const [attachedFiles, setAttachedFiles] = useState<AttachmentItem[]>([]);
+
+  useEffect(() => {
+    const d = sessionStorage.getItem("robeen_date");
+    const dur = sessionStorage.getItem("robeen_duration");
+    const t = sessionStorage.getItem("robeen_time");
+    const tp = sessionStorage.getItem("robeen_type");
+    const loc = sessionStorage.getItem("robeen_location");
+    if (d) setChosenDate(d);
+    if (dur) setChosenDuration(dur);
+    if (t && t !== "Not selected") setChosenTime(t);
+    if (tp && tp !== "Not selected") setChosenType(tp);
+    if (loc && loc !== "Not selected") setChosenLocation(loc);
+  }, []);
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    Array.from(files).forEach((rawFile) => {
+      const entry: AttachmentItem = {
+        name: rawFile.name,
+        sizeKb: Math.max(1, Math.round(rawFile.size / 1024)),
+        mime: rawFile.type || "application/octet-stream",
+        dataUrl: null
+      };
+      if (rawFile.type.startsWith("image/") && rawFile.size <= 1500000) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          entry.dataUrl = typeof reader.result === "string" ? reader.result : null;
+          setAttachedFiles((prev) => [...prev]);
+        };
+        reader.readAsDataURL(rawFile);
+      }
+      setAttachedFiles((prev) => [...prev, entry]);
+    });
+    e.target.value = "";
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    let propertyLabel = propertyType;
+    if (propertyLabel === "House") {
+      propertyLabel = `House - ${houseType}`;
+    } else if (propertyLabel === "Other") {
+      propertyLabel = otherProperty.trim() || "Other";
+    }
+
+    sessionStorage.removeItem("robeen_rds209_status");
+    const payload: BookingRecord = {
+      id: "RDS-209",
+      date: chosenDate,
+      duration: chosenDuration,
+      time: chosenTime,
+      type: chosenType,
+      location: chosenLocation,
+      property: propertyLabel,
+      scope,
+      budget,
+      ideas,
+      files: attachedFiles,
+      status: "Pending"
+    };
+    try {
+      sessionStorage.setItem("robeen_new_booking", JSON.stringify(payload));
+    } catch {
+      payload.files = attachedFiles.map(({ name, sizeKb, mime }) => ({
+        name,
+        sizeKb,
+        mime,
+        dataUrl: null
+      }));
+      sessionStorage.setItem("robeen_new_booking", JSON.stringify(payload));
+    }
+    router.push("/dashboard?booked=1");
+  }
+
+  return (
+    <RoleShell role="client" routeLabel="/book/details" requireClientAuth>
+      <main className="container">
+        <div className="stepper">
+          <div className="step-item done">
+            <span className="step-num">&#10003;</span>
+            <Link href="/book">Select Date &amp; Time</Link>
+          </div>
+          <div className="step-divider"></div>
+          <div className="step-item active">
+            <span className="step-num">2</span>
+            <span>Project Details</span>
+          </div>
+          <div className="step-divider"></div>
+          <div className="step-item">
+            <span className="step-num">3</span>
+            <span>Confirmation</span>
+          </div>
+        </div>
+
+        <div className="grid-sidebar">
+          <section className="panel">
+            <p className="eyebrow">Step 02 &middot; Pre-Consultation Intake</p>
+            <h2>Tell us about your space</h2>
+            <p style={{ color: "var(--ink-muted)", fontSize: 14, marginBottom: 24 }}>
+              Our architects review these requirements before your session so we can prepare relevant
+              material samples and layout ideas.
+            </p>
+
+            <form onSubmit={handleSubmit}>
+              <div className="grid-2">
+                <div>
+                  <div className="form-group">
+                    <label htmlFor="property_type">Property Type</label>
+                    <select
+                      id="property_type"
+                      value={propertyType}
+                      onChange={(e) => setPropertyType(e.target.value)}
+                      required
+                    >
+                      <option value="" disabled>
+                        Select property type...
+                      </option>
+                      <option value="House">House</option>
+                      <option value="Boutique / Retail Space">Boutique / Retail Space</option>
+                      <option value="Office / Studio">Office / Studio</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  {propertyType === "House" && (
+                    <div className="form-group">
+                      <label htmlFor="house_type">Type of House</label>
+                      <select
+                        id="house_type"
+                        value={houseType}
+                        onChange={(e) => setHouseType(e.target.value)}
+                        required
+                      >
+                        <option value="" disabled>
+                          Select type of house...
+                        </option>
+                        <option value="Terrace / Link House">Terrace / Link House</option>
+                        <option value="Semi-Detached House">Semi-Detached House</option>
+                        <option value="Condominium / Residence">Condominium / Residence</option>
+                        <option value="Bungalow / Detached">Bungalow / Detached</option>
+                        <option value="Townhouse">Townhouse</option>
+                        <option value="Cluster House">Cluster House</option>
+                      </select>
+                    </div>
+                  )}
+
+                  {propertyType === "Other" && (
+                    <div className="form-group">
+                      <label htmlFor="other_property">Specify Property Type</label>
+                      <input
+                        id="other_property"
+                        type="text"
+                        placeholder="e.g., Cafe, Gallery, Showroom"
+                        value={otherProperty}
+                        onChange={(e) => setOtherProperty(e.target.value)}
+                        required
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="estimated_budget">Estimated Budget (RM)</label>
+                  <select
+                    id="estimated_budget"
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                    required
+                  >
+                    <option value="" disabled>
+                      Select estimated budget...
+                    </option>
+                    <option value="Below RM 80,000">Below RM 80,000</option>
+                    <option value="RM 80,000 - RM 150,000">RM 80,000 - RM 150,000</option>
+                    <option value="RM 150,000 - RM 300,000">RM 150,000 - RM 300,000</option>
+                    <option value="RM 300,000 - RM 500,000">RM 300,000 - RM 500,000</option>
+                    <option value="Above RM 500,000">Above RM 500,000</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="renovation_scope">Renovation Scope</label>
+                <input
+                  id="renovation_scope"
+                  type="text"
+                  value={scope}
+                  onChange={(e) => setScope(e.target.value)}
+                  required
+                />
+                <p className="field-hint">
+                  Specify areas involved (e.g., kitchen extension, facade, interior fit-out).
+                </p>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="design_ideas">Design Ideas &amp; Specifics</label>
+                <textarea
+                  id="design_ideas"
+                  value={ideas}
+                  onChange={(e) => setIdeas(e.target.value)}
+                  required
+                />
+                <div style={{ marginTop: 12 }}>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    accept="image/*,.pdf,.dwg"
+                    onChange={handleFileChange}
+                    style={{ display: "none" }}
+                  />
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      + Add Photos, References, or Blueprints
+                    </button>
+                    <span className="field-hint" style={{ margin: 0 }}>
+                      Optional &middot; JPG, PNG, PDF, or DWG
+                    </span>
+                  </div>
+                  {attachedFiles.length > 0 && (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+                      {attachedFiles.map((file, idx) => (
+                        <span
+                          key={`${file.name}-${idx}`}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 8,
+                            padding: "5px 10px",
+                            border: "1px solid var(--border-strong)",
+                            background: "var(--bg)",
+                            borderRadius: 4,
+                            fontSize: 12.5
+                          }}
+                        >
+                          <span>
+                            {file.name}{" "}
+                            <span style={{ color: "var(--ink-faint)" }}>({file.sizeKb} KB)</span>
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`Remove ${file.name}`}
+                            onClick={() =>
+                              setAttachedFiles((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                            style={{
+                              border: "none",
+                              background: "none",
+                              color: "var(--ink-muted)",
+                              cursor: "pointer",
+                              fontSize: 15,
+                              lineHeight: 1,
+                              padding: "0 2px"
+                            }}
+                          >
+                            x
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 12,
+                  marginTop: 26
+                }}
+              >
+                <Link href="/book" className="btn btn-secondary">
+                  &larr; Change Date / Time
+                </Link>
+                <button type="submit" className="btn btn-primary">
+                  Confirm Booking &rarr;
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <aside className="panel-alt">
+            <p className="eyebrow">Locked Slot</p>
+            <h3>Appointment Summary</h3>
+            <div className="kv-list" style={{ margin: "18px 0" }}>
+              <div className="kv-label">Session Type</div>
+              <div>{chosenType}</div>
+              <div className="kv-label">Location</div>
+              <div>{chosenLocation}</div>
+              <div className="kv-label">Date</div>
+              <div style={{ fontWeight: 600 }}>{chosenDate}</div>
+              <div className="kv-label">Duration</div>
+              <div>{chosenDuration}</div>
+              <div className="kv-label">Time</div>
+              <div style={{ fontFamily: "var(--font-mono)", fontWeight: 600 }}>{chosenTime}</div>
+              <div className="kv-label">Status on Submit</div>
+              <div>
+                <span className="status status-pending">Pending</span>
+              </div>
+            </div>
+            <div className="divider"></div>
+            <p style={{ fontSize: 13, color: "var(--ink-muted)", margin: 0 }}>
+              Upon confirmation, an email/SMS notification will be queued and your appointment will
+              appear in your Client Dashboard.
+            </p>
+          </aside>
+        </div>
+      </main>
+    </RoleShell>
+  );
+}

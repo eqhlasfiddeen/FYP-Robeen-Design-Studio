@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Details - Robeen Design Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-inner">
+      <div class="proto-route">
+        <span class="proto-badge">Client View</span>
+        <span>Route: /book/details</span>
+      </div>
+      <div class="proto-links">
+        <a href="index.html">/</a>
+        <a href="login.html">/login</a>
+        <a href="book.html">/book</a>
+        <a href="book-details.html" class="active">/book/details</a>
+        <a href="dashboard.html">/dashboard</a>
+        <a href="staff-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF; margin-left:8px;">Staff View &rarr;</a>
+        <a href="admin-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF;">Admin View &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <img src="../logo/robeen_design_studio_logo.jpg" alt="Robeen Design Studio logo" class="brand-logo" />
+        <span class="brand-mark">Robeen Design Studio</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home Page</a>
+        <a href="book.html" class="active">Book Consultation</a>
+        <a href="dashboard.html">My Appointments</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-secondary btn-sm">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="stepper">
+      <div class="step-item done">
+        <span class="step-num">&#10003;</span>
+        <a href="book.html">Select Date &amp; Time</a>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step-item active">
+        <span class="step-num">2</span>
+        <span>Project Details</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step-item">
+        <span class="step-num">3</span>
+        <span>Confirmation</span>
+      </div>
+    </div>
+
+    <div class="grid-sidebar">
+      <section class="panel">
+        <p class="eyebrow">Step 02 &middot; Pre-Consultation Intake</p>
+        <h2>Tell us about your space</h2>
+        <p style="color:var(--ink-muted); font-size:14px; margin-bottom:24px;">
+          Our architects review these requirements before your session so we can prepare relevant material samples and layout ideas.
+        </p>
+
+        <form id="details-form">
+          <div class="grid-2">
+            <div>
+              <div class="form-group">
+                <label for="property_type">Property Type</label>
+                <select id="property_type" required>
+                  <option value="" selected disabled>Select property type...</option>
+                  <option value="House">House</option>
+                  <option value="Boutique / Retail Space">Boutique / Retail Space</option>
+                  <option value="Office / Studio">Office / Studio</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-group" id="house-type-group" style="display:none;">
+                <label for="house_type">Type of House</label>
+                <select id="house_type">
+                  <option value="" selected disabled>Select type of house...</option>
+                  <option value="Terrace / Link House">Terrace / Link House</option>
+                  <option value="Semi-Detached House">Semi-Detached House</option>
+                  <option value="Condominium / Residence">Condominium / Residence</option>
+                  <option value="Bungalow / Detached">Bungalow / Detached</option>
+                  <option value="Townhouse">Townhouse</option>
+                  <option value="Cluster House">Cluster House</option>
+                </select>
+              </div>
+
+              <div class="form-group" id="other-property-group" style="display:none;">
+                <label for="other_property">Specify Property Type</label>
+                <input id="other_property" type="text" placeholder="e.g., Cafe, Gallery, Showroom" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="estimated_budget">Estimated Budget (RM)</label>
+              <select id="estimated_budget" required>
+                <option value="" selected disabled>Select estimated budget...</option>
+                <option value="Below RM 80,000">Below RM 80,000</option>
+                <option value="RM 80,000 - RM 150,000">RM 80,000 - RM 150,000</option>
+                <option value="RM 150,000 - RM 300,000">RM 150,000 - RM 300,000</option>
+                <option value="RM 300,000 - RM 500,000">RM 300,000 - RM 500,000</option>
+                <option value="Above RM 500,000">Above RM 500,000</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="renovation_scope">Renovation Scope</label>
+            <input
+              id="renovation_scope"
+              type="text"
+              value="Full ground floor reconfiguration, dry/wet kitchen, and master suite carpentry"
+              required
+            />
+            <p class="field-hint">Specify areas involved (e.g., kitchen extension, facade, interior fit-out).</p>
+          </div>
+
+          <div class="form-group">
+            <label for="design_ideas">Design Ideas &amp; Specifics</label>
+            <textarea id="design_ideas" required>Warm minimalist palette with natural limewash walls, fluted oak cabinetry, and maximized natural daylight toward the courtyard.</textarea>
+            <div style="margin-top:12px;">
+              <input
+                id="reference_files"
+                type="file"
+                multiple
+                accept="image/*,.pdf,.dwg"
+                style="display:none;"
+              />
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+                <button type="button" id="add-files-btn" class="btn btn-secondary btn-sm">
+                  + Add Photos, References, or Blueprints
+                </button>
+                <span class="field-hint" style="margin:0;">Optional &middot; JPG, PNG, PDF, or DWG</span>
+              </div>
+              <div id="file-list" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:26px;">
+            <a href="book.html" class="btn btn-secondary">&larr; Change Date / Time</a>
+            <button type="submit" class="btn btn-primary">Confirm Booking &rarr;</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="panel-alt">
+        <p class="eyebrow">Locked Slot</p>
+        <h3>Appointment Summary</h3>
+        <div class="kv-list" style="margin:18px 0;">
+          <div class="kv-label">Session Type</div>
+          <div id="chosen-type">Face-to-Face</div>
+          <div class="kv-label">Location</div>
+          <div id="chosen-location">Robeen Design Studio, KL</div>
+          <div class="kv-label">Date</div>
+          <div id="chosen-date" style="font-weight:600;">Tue, 8 Dec 2026</div>
+          <div class="kv-label">Duration</div>
+          <div id="chosen-duration">1 hour</div>
+          <div class="kv-label">Time</div>
+          <div id="chosen-time" style="font-family:var(--font-mono); font-weight:600;">11:00 AM</div>
+          <div class="kv-label">Status on Submit</div>
+          <div><span class="status status-pending">Pending</span></div>
+        </div>
+        <div class="divider"></div>
+        <p style="font-size:13px; color:var(--ink-muted); margin:0;">
+          Upon confirmation, an email/SMS notification will be queued and your appointment will appear in your Client Dashboard.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Robeen Design Studio &middot; Static Prototype (`/book/details`)
+  </footer>
+
+  <script>
+    const savedDate = sessionStorage.getItem('robeen_date');
+    const savedDuration = sessionStorage.getItem('robeen_duration');
+    const savedTime = sessionStorage.getItem('robeen_time');
+    const savedType = sessionStorage.getItem('robeen_type');
+    const savedLocation = sessionStorage.getItem('robeen_location');
+    if (savedDate) document.getElementById('chosen-date').textContent = savedDate;
+    if (savedDuration) document.getElementById('chosen-duration').textContent = savedDuration;
+    if (savedTime) document.getElementById('chosen-time').textContent = savedTime;
+    if (savedType) document.getElementById('chosen-type').textContent = savedType;
+    if (savedLocation) document.getElementById('chosen-location').textContent = savedLocation;
+
+    const propertyTypeEl = document.getElementById('property_type');
+    const houseTypeGroup = document.getElementById('house-type-group');
+    const houseTypeEl = document.getElementById('house_type');
+    const otherPropertyGroup = document.getElementById('other-property-group');
+    const otherPropertyEl = document.getElementById('other_property');
+
+    function syncPropertyFields() {
+      const val = propertyTypeEl.value;
+      const isHouse = val === 'House';
+      const isOther = val === 'Other';
+
+      houseTypeGroup.style.display = isHouse ? 'block' : 'none';
+      houseTypeEl.required = isHouse;
+
+      otherPropertyGroup.style.display = isOther ? 'block' : 'none';
+      otherPropertyEl.required = isOther;
+    }
+
+    propertyTypeEl.addEventListener('change', syncPropertyFields);
+    syncPropertyFields();
+
+    const addFilesBtn = document.getElementById('add-files-btn');
+    const fileInput = document.getElementById('reference_files');
+    const fileListEl = document.getElementById('file-list');
+    let attachedFiles = [];
+
+    function renderFileList() {
+      fileListEl.innerHTML = '';
+      attachedFiles.forEach((file, idx) => {
+        const chip = document.createElement('span');
+        chip.style.cssText = 'display:inline-flex; align-items:center; gap:8px; padding:5px 10px; border:1px solid var(--border-strong); background:var(--bg); border-radius:4px; font-size:12.5px;';
+        chip.innerHTML = `<span>${file.name} <span style="color:var(--ink-faint);">(${file.sizeKb} KB)</span></span>`;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.textContent = 'x';
+        removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
+        removeBtn.style.cssText = 'border:none; background:none; color:var(--ink-muted); cursor:pointer; font-size:15px; line-height:1; padding:0 2px;';
+        removeBtn.addEventListener('click', () => {
+          attachedFiles.splice(idx, 1);
+          renderFileList();
+        });
+
+        chip.appendChild(removeBtn);
+        fileListEl.appendChild(chip);
+      });
+    }
+
+    addFilesBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length === 0) return;
+      Array.from(fileInput.files).forEach((rawFile) => {
+        const entry = {
+          name: rawFile.name,
+          sizeKb: Math.max(1, Math.round(rawFile.size / 1024)),
+          mime: rawFile.type || 'application/octet-stream',
+          dataUrl: null
+        };
+        if (rawFile.type.startsWith('image/') && rawFile.size <= 1500000) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            entry.dataUrl = reader.result;
+          };
+          reader.readAsDataURL(rawFile);
+        }
+        attachedFiles.push(entry);
+      });
+      fileInput.value = '';
+      renderFileList();
+    });
+
+    document.getElementById('details-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      let propertyLabel = propertyTypeEl.value;
+      if (propertyLabel === 'House') {
+        propertyLabel = `House - ${houseTypeEl.value}`;
+      } else if (propertyLabel === 'Other') {
+        propertyLabel = otherPropertyEl.value.trim() || 'Other';
+      }
+
+      sessionStorage.removeItem('robeen_rds209_status');
+      const payload = {
+        id: 'RDS-209',
+        date: document.getElementById('chosen-date').textContent,
+        duration: document.getElementById('chosen-duration').textContent,
+        time: document.getElementById('chosen-time').textContent,
+        type: document.getElementById('chosen-type').textContent,
+        location: document.getElementById('chosen-location').textContent,
+        property: propertyLabel,
+        scope: document.getElementById('renovation_scope').value,
+        budget: document.getElementById('estimated_budget').value,
+        ideas: document.getElementById('design_ideas').value,
+        files: attachedFiles,
+        status: 'Pending'
+      };
+      try {
+        sessionStorage.setItem('robeen_new_booking', JSON.stringify(payload));
+      } catch {
+        payload.files = attachedFiles.map(({ name, sizeKb, mime }) => ({ name, sizeKb, mime }));
+        sessionStorage.setItem('robeen_new_booking', JSON.stringify(payload));
+      }
+      window.location.href = 'dashboard.html?booked=1';
+    });
+  </script>
+</body>
+</html>

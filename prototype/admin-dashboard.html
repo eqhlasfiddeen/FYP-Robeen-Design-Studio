@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Overview &mdash; Robeen Design Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-inner">
+      <div class="proto-route">
+        <span class="proto-badge" style="background:var(--sage); border-color:var(--sage);">Admin View</span>
+        <span>Route: /admin/dashboard</span>
+      </div>
+      <div class="proto-links">
+        <a href="admin-dashboard.html" class="active">/admin/dashboard</a>
+        <a href="admin-availability.html">/admin/availability</a>
+        <a href="admin-users.html">/admin/users</a>
+        <a href="admin-portfolio.html">/admin/portfolio</a>
+        <a href="index.html" style="border-color:#5C5A52; color:#FFFFFF; margin-left:8px;">Client View &rarr;</a>
+        <a href="staff-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF;">Staff View &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="admin-dashboard.html" class="brand">
+        <img src="../logo/robeen_design_studio_logo.jpg" alt="Robeen Design Studio logo" class="brand-logo" />
+        <span class="brand-mark">Robeen Design Studio</span>
+        <span class="brand-sub">Admin Portal</span>
+      </a>
+      <nav class="nav-links">
+        <a href="admin-dashboard.html" class="active">Overview</a>
+        <a href="admin-availability.html">Staff Availability</a>
+        <a href="admin-users.html">Users &amp; Roles</a>
+        <a href="admin-portfolio.html">Past Projects</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-ghost btn-sm">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="staff-layout">
+      <aside class="staff-nav">
+        <div class="staff-nav-title">Admin Menu</div>
+        <a href="admin-dashboard.html" class="active">System Overview</a>
+        <a href="admin-availability.html">Staff Availability</a>
+        <a href="admin-users.html">Users &amp; Roles</a>
+        <a href="admin-portfolio.html">Past Projects</a>
+      </aside>
+
+      <div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:24px;">
+          <div>
+            <p class="eyebrow">System Oversight</p>
+            <h1 style="margin:0; font-size:36px;">Studio Overview</h1>
+          </div>
+          <a href="admin-users.html" class="btn btn-primary btn-sm">Manage Users &amp; Roles &rarr;</a>
+        </div>
+
+        <section class="grid-3" style="margin-bottom:24px;">
+          <div class="panel" style="padding:20px;">
+            <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); text-transform:uppercase;">Total Bookings (Dec)</div>
+            <div id="kpi-total" style="font-family:var(--font-serif); font-size:34px; font-weight:600; margin:6px 0 2px;">4</div>
+            <div style="font-size:12.5px; color:var(--ink-muted);">Includes client &amp; staff-assisted slots</div>
+          </div>
+          <div class="panel" style="padding:20px;">
+            <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); text-transform:uppercase;">Confirmed Sessions</div>
+            <div id="kpi-confirmed" style="font-family:var(--font-serif); font-size:34px; font-weight:600; margin:6px 0 2px; color:var(--sage);">2</div>
+            <div style="font-size:12.5px; color:var(--ink-muted);">Ready for studio consultation</div>
+          </div>
+          <div class="panel" style="padding:20px;">
+            <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); text-transform:uppercase;">Active Staff Accounts</div>
+            <div id="kpi-staff" style="font-family:var(--font-serif); font-size:34px; font-weight:600; margin:6px 0 2px;">3</div>
+            <div style="font-size:12.5px; color:var(--ink-muted);">Architects &amp; studio coordinators</div>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-bottom:24px;">
+          <h3 style="margin-bottom:14px;">Staff Assignment &amp; Workload</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Staff Member</th>
+                  <th>Role</th>
+                  <th>Assigned Sessions (This Week)</th>
+                  <th>Account Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>Ar. Hakim Razak</strong><br />
+                    <span style="font-size:12.5px; color:var(--ink-muted);">Principal Architect</span>
+                  </td>
+                  <td><span class="status status-confirmed">Staff</span></td>
+                  <td>2 consultations</td>
+                  <td><span class="status status-confirmed">Active</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Mei Lin Tan</strong><br />
+                    <span style="font-size:12.5px; color:var(--ink-muted);">Senior Interior Designer</span>
+                  </td>
+                  <td><span class="status status-confirmed">Staff</span></td>
+                  <td>2 consultations</td>
+                  <td><span class="status status-confirmed">Active</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Rina Sofea</strong><br />
+                    <span style="font-size:12.5px; color:var(--ink-muted);">Studio Coordinator</span>
+                  </td>
+                  <td><span class="status status-confirmed">Staff</span></td>
+                  <td>Schedule &amp; intake review</td>
+                  <td><span class="status status-confirmed">Active</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3 style="margin-bottom:14px;">Recent System Activity</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Actor</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-muted);">Today, 11:05 AM</td>
+                  <td>Client (Aisyah Rahman)</td>
+                  <td>Submitted consultation request #RDS-209</td>
+                </tr>
+                <tr>
+                  <td style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-muted);">Today, 09:40 AM</td>
+                  <td>Staff (Rina Sofea)</td>
+                  <td>Updated studio operational hours (Mon&ndash;Sun)</td>
+                </tr>
+                <tr>
+                  <td style="font-family:var(--font-mono); font-size:12.5px; color:var(--ink-muted);">Yesterday, 04:15 PM</td>
+                  <td>Staff (Ar. Hakim Razak)</td>
+                  <td>Confirmed booking #RDS-207 (Daniel Lim)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Robeen Design Studio &middot; Static Prototype (`/admin/dashboard`)
+  </footer>
+
+  <script>
+    const staffBookings = JSON.parse(localStorage.getItem('robeen_staff_bookings') || '[]');
+    const clientBooking = sessionStorage.getItem('robeen_new_booking');
+    const total = 3 + (clientBooking ? 1 : 0) + staffBookings.length;
+    document.getElementById('kpi-total').textContent = total;
+
+    const users = JSON.parse(localStorage.getItem('robeen_users') || 'null');
+    if (Array.isArray(users)) {
+      const activeStaff = users.filter((u) => u.role === 'staff' && u.active).length;
+      document.getElementById('kpi-staff').textContent = activeStaff;
+    }
+  </script>
+</body>
+</html>

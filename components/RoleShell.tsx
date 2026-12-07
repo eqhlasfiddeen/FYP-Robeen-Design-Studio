@@ -1,0 +1,274 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+type Role = "client" | "staff" | "admin";
+
+interface RoleShellProps {
+  role: Role;
+  routeLabel: string;
+  children: React.ReactNode;
+  sidebarTitle?: string;
+  sidebarLinks?: { href: string; label: string }[];
+  requireClientAuth?: boolean;
+}
+
+export function RoleShell({
+  role,
+  routeLabel,
+  children,
+  sidebarTitle,
+  sidebarLinks,
+  requireClientAuth = false
+}: RoleShellProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [dark, setDark] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [ready, setReady] = useState(!requireClientAuth);
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("robeen_theme");
+    if (savedTheme === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      setDark(true);
+    }
+
+    const clientAuthed = localStorage.getItem("robeen_client_signed_in") === "true";
+    setSignedIn(clientAuthed);
+
+    if (requireClientAuth && !clientAuthed) {
+      router.replace("/login?next=/book");
+      return;
+    }
+    setReady(true);
+  }, [requireClientAuth, router]);
+
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    if (next) {
+      document.documentElement.setAttribute("data-theme", "dark");
+      localStorage.setItem("robeen_theme", "dark");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      localStorage.setItem("robeen_theme", "light");
+    }
+  }
+
+  function handleClientBookClick(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
+    if (role === "client" && (href === "/book" || href.startsWith("/book?")) && !signedIn) {
+      e.preventDefault();
+      router.push("/login?next=/book");
+    }
+  }
+
+  function handleSignOut() {
+    localStorage.removeItem("robeen_client_signed_in");
+    setSignedIn(false);
+    router.push("/");
+  }
+
+  const badgeStyle =
+    role === "staff"
+      ? { background: "var(--accent)", borderColor: "var(--accent)" }
+      : role === "admin"
+        ? { background: "var(--sage)", borderColor: "var(--sage)" }
+        : undefined;
+
+  const roleBadgeText =
+    role === "staff" ? "Staff View" : role === "admin" ? "Admin View" : "Client View";
+
+  const protoLinks =
+    role === "client"
+      ? [
+          { href: "/", label: "/" },
+          { href: "/login", label: "/login" },
+          { href: "/book", label: "/book" },
+          { href: "/book/details", label: "/book/details" },
+          { href: "/dashboard", label: "/dashboard" }
+        ]
+      : role === "staff"
+        ? [
+            { href: "/staff/dashboard", label: "/staff/dashboard" },
+            { href: "/staff/book", label: "/staff/book" },
+            { href: "/staff/appointments/RDS-209", label: "/staff/appointments/[id]" },
+            { href: "/staff/settings", label: "/staff/settings" }
+          ]
+        : [
+            { href: "/admin/dashboard", label: "/admin/dashboard" },
+            { href: "/admin/availability", label: "/admin/availability" },
+            { href: "/admin/users", label: "/admin/users" },
+            { href: "/admin/portfolio", label: "/admin/portfolio" }
+          ];
+
+  const navLinks =
+    role === "client"
+      ? [
+          { href: "/", label: "Home Page" },
+          { href: "/book", label: "Book Consultation" },
+          { href: "/dashboard", label: "My Appointments" }
+        ]
+      : role === "staff"
+        ? [
+            { href: "/staff/dashboard", label: "Schedule" },
+            { href: "/staff/book", label: "Book for Client" },
+            { href: "/staff/settings", label: "Studio Settings" }
+          ]
+        : [
+            { href: "/admin/dashboard", label: "Overview" },
+            { href: "/admin/availability", label: "Staff Availability" },
+            { href: "/admin/users", label: "Users & Roles" },
+            { href: "/admin/portfolio", label: "Past Projects" }
+          ];
+
+  if (!ready) {
+    return null;
+  }
+
+  return (
+    <>
+      <div className="proto-bar">
+        <div className="proto-bar-inner">
+          <div className="proto-route">
+            <span className="proto-badge" style={badgeStyle}>
+              {roleBadgeText}
+            </span>
+            <span>Route: {routeLabel}</span>
+          </div>
+          <div className="proto-links">
+            {protoLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={(e) => handleClientBookClick(e, item.href)}
+                className={pathname === item.href || routeLabel === item.label ? "active" : ""}
+              >
+                {item.label}
+              </Link>
+            ))}
+            {role !== "client" && (
+              <Link href="/" style={{ borderColor: "#5C5A52", color: "#FFFFFF", marginLeft: 8 }}>
+                Client View &rarr;
+              </Link>
+            )}
+            {role !== "staff" && (
+              <Link
+                href="/staff/dashboard"
+                style={{
+                  borderColor: "#5C5A52",
+                  color: "#FFFFFF",
+                  marginLeft: role === "client" ? 8 : 0
+                }}
+              >
+                Staff View &rarr;
+              </Link>
+            )}
+            {role !== "admin" && (
+              <Link href="/admin/dashboard" style={{ borderColor: "#5C5A52", color: "#FFFFFF" }}>
+                Admin View &rarr;
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <header className="site-header">
+        <div className="header-inner">
+          <Link
+            href={role === "client" ? "/" : role === "staff" ? "/staff/dashboard" : "/admin/dashboard"}
+            className="brand"
+          >
+            <img
+              src="/logo/robeen_design_studio_logo.jpg"
+              alt="Robeen Design Studio logo"
+              className="brand-logo"
+            />
+            <span className="brand-mark">Robeen Design Studio</span>
+            {role === "staff" && <span className="brand-sub">Staff Portal</span>}
+            {role === "admin" && <span className="brand-sub">Admin Portal</span>}
+          </Link>
+
+          <nav className="nav-links">
+            {navLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={(e) => handleClientBookClick(e, item.href)}
+                className={pathname === item.href ? "active" : ""}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="nav-actions">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="btn btn-ghost btn-sm"
+              aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            >
+              <span>{dark ? "Light" : "Dark"}</span>
+            </button>
+
+            {role === "client" ? (
+              <>
+                {signedIn ? (
+                  <button type="button" onClick={handleSignOut} className="btn btn-ghost btn-sm">
+                    Sign Out
+                  </button>
+                ) : (
+                  <Link href="/login" className="btn btn-secondary btn-sm">
+                    Sign In
+                  </Link>
+                )}
+                {pathname === "/" && (
+                  <Link
+                    href="/book"
+                    onClick={(e) => handleClientBookClick(e, "/book")}
+                    className="btn btn-primary btn-sm"
+                  >
+                    Book Session
+                  </Link>
+                )}
+              </>
+            ) : (
+              <Link href="/login" className="btn btn-ghost btn-sm">
+                Sign Out
+              </Link>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {sidebarLinks ? (
+        <main className="container">
+          <div className="staff-layout">
+            <aside className="staff-nav">
+              <div className="staff-nav-title">{sidebarTitle || "Menu"}</div>
+              {sidebarLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={pathname === link.href ? "active" : ""}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </aside>
+            <div>{children}</div>
+          </div>
+        </main>
+      ) : (
+        children
+      )}
+
+      <footer className="footer">
+        Robeen Design Studio &middot; Kuala Lumpur &middot; Mon&ndash;Sun
+      </footer>
+    </>
+  );
+}

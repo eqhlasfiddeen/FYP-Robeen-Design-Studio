@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appointment #RDS-209 - Robeen Design Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-bar-inner">
+      <div class="proto-route">
+        <span class="proto-badge" style="background:var(--accent); border-color:var(--accent);">Staff View</span>
+        <span>Route: /staff/appointments/[id]</span>
+      </div>
+      <div class="proto-links">
+        <a href="staff-dashboard.html">/staff/dashboard</a>
+        <a href="staff-book.html">/staff/book</a>
+        <a href="staff-appointment-detail.html" class="active">/staff/appointments/[id]</a>
+        <a href="staff-settings.html">/staff/settings</a>
+        <a href="index.html" style="border-color:#5C5A52; color:#FFFFFF; margin-left:8px;">Client View &rarr;</a>
+        <a href="admin-dashboard.html" style="border-color:#5C5A52; color:#FFFFFF;">Admin View &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="staff-dashboard.html" class="brand">
+        <img src="../logo/robeen_design_studio_logo.jpg" alt="Robeen Design Studio logo" class="brand-logo" />
+        <span class="brand-mark">Robeen Design Studio</span>
+        <span class="brand-sub">Staff Portal</span>
+      </a>
+      <nav class="nav-links">
+        <a href="staff-dashboard.html" class="active">Schedule</a>
+        <a href="staff-book.html">Book for Client</a>
+        <a href="staff-settings.html">Studio Settings</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="staff-dashboard.html" class="btn btn-secondary btn-sm">&larr; Back to Schedule</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="staff-layout">
+      <aside class="staff-nav">
+        <div class="staff-nav-title">Staff Menu</div>
+        <a href="staff-dashboard.html" class="active">Calendar &amp; Bookings</a>
+        <a href="staff-book.html">Book for Client</a>
+        <a href="staff-settings.html">Availability &amp; Hours</a>
+      </aside>
+
+      <div>
+        <div id="action-notice" class="notice notice-sage" style="display:none;"></div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:24px;">
+          <div>
+            <p class="eyebrow">Appointment #RDS-209 &middot; Pre-Consultation Brief</p>
+            <h1 style="margin:0 0 8px; font-size:36px;">Aisyah Rahman</h1>
+            <span id="status-badge" class="status status-pending">Pending</span>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button type="button" class="btn btn-sage btn-sm" onclick="updateStatus('Confirmed', 'status-confirmed', 'Appointment confirmed. Email/SMS confirmation sent to client.')">
+              Confirm Booking
+            </button>
+            <a href="book.html" class="btn btn-secondary btn-sm">Reschedule Slot</a>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="updateStatus('Cancelled', 'status-cancelled', 'Appointment cancelled and slot unlocked.')">
+              Cancel Booking
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:24px;">
+          <section class="panel">
+            <p class="eyebrow">Schedule &amp; Client Contact</p>
+            <h3 style="margin-bottom:16px;">Appointment Details</h3>
+            <div class="kv-list">
+              <div class="kv-label">Date</div>
+              <div id="detail-date"><strong>Tue, 8 Dec 2026</strong></div>
+              <div class="kv-label">Duration</div>
+              <div id="detail-duration">1 hour</div>
+              <div class="kv-label">Time Slot</div>
+              <div id="detail-time" style="font-family:var(--font-mono);">11:00 AM</div>
+              <div class="kv-label">Session Type</div>
+              <div id="detail-type">Face-to-Face</div>
+              <div class="kv-label">Location</div>
+              <div id="detail-location">Robeen Design Studio, KL</div>
+              <div class="kv-label">Client Email</div>
+              <div>aisyah.rahman@example.com</div>
+              <div class="kv-label">Phone Number</div>
+              <div>+60 12-345 6789</div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <p class="eyebrow">Client Brief</p>
+            <h3 style="margin-bottom:16px;">Project Specifications</h3>
+            <div class="kv-list">
+              <div class="kv-label">Property Type</div>
+              <div id="detail-property"><strong>Semi-Detached House</strong></div>
+              <div class="kv-label">Estimated Budget</div>
+              <div id="detail-budget">RM 150,000 - RM 300,000</div>
+              <div class="kv-label">Renovation Scope</div>
+              <div id="detail-scope">Full ground floor reconfiguration, dry/wet kitchen, and master suite carpentry</div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <p class="eyebrow">Client Notes</p>
+          <h3 style="margin-bottom:10px;">Design Ideas &amp; Specifics</h3>
+          <p id="detail-ideas" style="color:var(--ink-muted); margin:0;">
+            Warm minimalist palette with natural limewash walls, fluted oak cabinetry, and maximized natural daylight toward the courtyard. Looking for durable stone countertops suitable for heavy daily cooking.
+          </p>
+
+          <div class="divider" style="margin:20px 0;"></div>
+
+          <p class="eyebrow">Attached Files</p>
+          <h3 style="margin-bottom:10px; font-size:18px;">Photos, References &amp; Blueprints</h3>
+          <div id="detail-files" style="display:flex; flex-wrap:wrap; gap:12px;">
+            <span style="font-size:13.5px; color:var(--ink-faint);">No reference files attached.</span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Robeen Design Studio &middot; Static Prototype (`/staff/appointments/[id]`)
+  </footer>
+
+  <script>
+    const STATUS_CLASS = {
+      Pending: 'status-pending',
+      Confirmed: 'status-confirmed',
+      Cancelled: 'status-cancelled'
+    };
+
+    const rawBooking = sessionStorage.getItem('robeen_new_booking');
+    if (rawBooking) {
+      const b = JSON.parse(rawBooking);
+      document.getElementById('detail-date').innerHTML = `<strong>${b.date}</strong>`;
+      if (b.duration) document.getElementById('detail-duration').textContent = b.duration;
+      document.getElementById('detail-time').textContent = b.time;
+      if (b.type) document.getElementById('detail-type').textContent = b.type;
+      if (b.location) document.getElementById('detail-location').textContent = b.location;
+      document.getElementById('detail-property').innerHTML = `<strong>${b.property}</strong>`;
+      document.getElementById('detail-budget').textContent = b.budget;
+      document.getElementById('detail-scope').textContent = b.scope;
+      if (b.ideas) document.getElementById('detail-ideas').textContent = b.ideas;
+
+      const filesWrap = document.getElementById('detail-files');
+      if (Array.isArray(b.files) && b.files.length > 0) {
+        filesWrap.innerHTML = '';
+        b.files.forEach((f) => {
+          const item = typeof f === 'string' ? { name: f, sizeKb: null, dataUrl: null } : f;
+          const card = document.createElement('div');
+          card.style.cssText = 'border:1px solid var(--border); background:var(--bg); border-radius:4px; padding:10px 12px; display:flex; align-items:center; gap:10px; max-width:260px;';
+
+          if (item.dataUrl) {
+            const img = document.createElement('img');
+            img.src = item.dataUrl;
+            img.alt = item.name;
+            img.style.cssText = 'width:48px; height:48px; object-fit:cover; border-radius:3px; border:1px solid var(--border); flex-shrink:0;';
+            card.appendChild(img);
+          }
+
+          const info = document.createElement('div');
+          info.style.cssText = 'min-width:0; font-size:13px;';
+          info.innerHTML = `<div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.name}</div>` +
+            (item.sizeKb ? `<div style="font-size:11.5px; color:var(--ink-faint); font-family:var(--font-mono);">${item.sizeKb} KB</div>` : '');
+          card.appendChild(info);
+          filesWrap.appendChild(card);
+        });
+      }
+    }
+
+    const savedStatus = sessionStorage.getItem('robeen_rds209_status');
+    if (savedStatus && STATUS_CLASS[savedStatus]) {
+      const badge = document.getElementById('status-badge');
+      badge.className = 'status ' + STATUS_CLASS[savedStatus];
+      badge.textContent = savedStatus;
+    }
+
+    function updateStatus(label, cls, message) {
+      const badge = document.getElementById('status-badge');
+      badge.className = 'status ' + cls;
+      badge.textContent = label;
+
+      sessionStorage.setItem('robeen_rds209_status', label);
+
+      const notice = document.getElementById('action-notice');
+      notice.className = 'notice ' + (cls === 'status-cancelled' ? 'notice-crimson' : 'notice-sage');
+      notice.textContent = message;
+      notice.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
