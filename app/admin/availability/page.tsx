@@ -12,9 +12,12 @@ import {
   WEEKDAYS,
   formatMinutes,
   getBlockedList,
+  getPendingBlockedList,
   getStaffHours,
   getUsersList,
-  isDayOpenBySchedule
+  isDayOpenBySchedule,
+  saveBlockedList,
+  savePendingBlockedList
 } from "@/lib/studio-data";
 
 const ADMIN_SIDEBAR = [
@@ -48,18 +51,47 @@ export default function AdminAvailabilityPage() {
 
   const [staff, setStaff] = useState<StudioUser[]>([]);
   const [blockedSet, setBlockedSet] = useState<Set<string>>(new Set(DEFAULT_BLOCKED));
+  const [pendingBlocked, setPendingBlocked] = useState<string[]>([]);
   const [hours, setHours] = useState<StaffHours>(DEFAULT_HOURS);
   const [leaveMap, setLeaveMap] = useState<Record<string, string[]>>(DEFAULT_LEAVE);
+  const [actionNotice, setActionNotice] = useState("");
 
   useEffect(() => {
     setStaff(getUsersList().filter((u) => u.role === "staff" && u.active));
     setBlockedSet(new Set(getBlockedList()));
+    setPendingBlocked(getPendingBlockedList());
     setHours(getStaffHours());
     try {
       const raw = localStorage.getItem("robeen_staff_leave");
       if (raw) setLeaveMap(JSON.parse(raw));
     } catch {}
   }, []);
+
+  function approveBlock(key: string) {
+    const nextPending = pendingBlocked.filter((k) => k !== key);
+    const nextBlocked = Array.from(new Set([...Array.from(blockedSet), key])).sort();
+    setPendingBlocked(nextPending);
+    setBlockedSet(new Set(nextBlocked));
+    savePendingBlockedList(nextPending);
+    saveBlockedList(nextBlocked);
+    setActionNotice(`Approved block-out for ${formatKeyLabel(key)}. Date is now blocked.`);
+  }
+
+  function rejectBlock(key: string) {
+    const nextPending = pendingBlocked.filter((k) => k !== key);
+    setPendingBlocked(nextPending);
+    savePendingBlockedList(nextPending);
+    setActionNotice(`Rejected block-out request for ${formatKeyLabel(key)}. Date remains open.`);
+  }
+
+  function unblockDate(key: string) {
+    const nextBlocked = Array.from(blockedSet).filter((k) => k !== key);
+    setBlockedSet(new Set(nextBlocked));
+    saveBlockedList(nextBlocked);
+    setActionNotice(`Unblocked ${formatKeyLabel(key)}.`);
+  }
+
+  const pendingSet = new Set(pendingBlocked);
 
   function toggleLeave(staffId: string) {
     const current = leaveMap[selectedKey] || [];
@@ -119,6 +151,84 @@ export default function AdminAvailabilityPage() {
           </select>
         </div>
       </div>
+
+      {actionNotice && (
+        <div className="notice notice-sage" style={{ marginBottom: 18 }}>
+          {actionNotice}
+        </div>
+      )}
+
+      {pendingBlocked.length > 0 && (
+        <section
+          className="panel"
+          style={{
+            marginBottom: 22,
+            borderColor: "var(--ochre)",
+            background: "var(--ochre-soft)"
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 10,
+              marginBottom: 12
+            }}
+          >
+            <div>
+              <p className="eyebrow" style={{ marginBottom: 2, color: "var(--ochre)" }}>
+                Action Required
+              </p>
+              <h3 style={{ margin: 0 }}>
+                Pending Block-Out Requests ({pendingBlocked.length})
+              </h3>
+            </div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {pendingBlocked.map((key) => (
+              <div
+                key={key}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 10,
+                  padding: "10px 12px",
+                  borderRadius: 6,
+                  background: "var(--surface)",
+                  border: "1px solid var(--border)"
+                }}
+              >
+                <div>
+                  <strong style={{ fontSize: 13.5 }}>{formatKeyLabel(key)}</strong>
+                  <div style={{ fontSize: 12, color: "var(--ink-muted)" }}>
+                    Requested by staff &middot; Date remains open until approved
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => rejectBlock(key)}
+                  >
+                    Reject
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => approveBlock(key)}
+                  >
+                    Approve Block
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="grid-sidebar">
         <section className="panel">
@@ -189,6 +299,8 @@ export default function AdminAvailabilityPage() {
               let dotColor = "var(--sage)";
               if (isStudioClosed) {
                 dotColor = "var(--crimson)";
+              } else if (pendingSet.has(key)) {
+                dotColor = "var(--ochre)";
               } else if (filterId !== "all") {
                 if (onLeave.includes(filterId)) dotColor = "var(--crimson)";
                 else if (bookings[filterId]) dotColor = "var(--ochre)";
@@ -280,6 +392,49 @@ export default function AdminAvailabilityPage() {
               ? "Studio closed / blocked on this date."
               : `Studio open (${formatMinutes(hours.startMinutes)} - ${formatMinutes(hours.endMinutes)})`}
           </p>
+
+          {pendingSet.has(selectedKey) && (
+            <div
+              className="notice"
+              style={{
+                marginBottom: 14,
+                padding: "10px 12px",
+                fontSize: 12.5,
+                borderColor: "var(--ochre)",
+                background: "var(--ochre-soft)"
+              }}
+            >
+              <strong>Pending block-out request</strong>
+              <div style={{ marginTop: 8, display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => approveBlock(selectedKey)}
+                >
+                  Approve
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => rejectBlock(selectedKey)}
+                >
+                  Reject
+                </button>
+              </div>
+            </div>
+          )}
+
+          {blockedSet.has(selectedKey) && (
+            <div style={{ marginBottom: 14 }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => unblockDate(selectedKey)}
+              >
+                Unblock Date
+              </button>
+            </div>
+          )}
 
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {visibleStaff.map((member) => {

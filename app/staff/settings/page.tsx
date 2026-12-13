@@ -9,7 +9,10 @@ import {
   MONTHS,
   StaffHours,
   getBlockedList,
-  getStaffHours
+  getPendingBlockedList,
+  getStaffHours,
+  saveBlockedList,
+  savePendingBlockedList
 } from "@/lib/studio-data";
 
 const STAFF_SIDEBAR = [
@@ -30,8 +33,9 @@ export default function StaffSettingsPage() {
   const [startMinutes, setStartMinutes] = useState(String(DEFAULT_HOURS.startMinutes));
   const [endMinutes, setEndMinutes] = useState(String(DEFAULT_HOURS.endMinutes));
   const [blockedList, setBlockedList] = useState<string[]>(DEFAULT_BLOCKED);
+  const [pendingList, setPendingList] = useState<string[]>([]);
   const [activeMonthIndex, setActiveMonthIndex] = useState(0);
-  const [savedNotice, setSavedNotice] = useState(false);
+  const [noticeMsg, setNoticeMsg] = useState("");
 
   useEffect(() => {
     const h = getStaffHours();
@@ -40,6 +44,7 @@ export default function StaffSettingsPage() {
     setStartMinutes(String(h.startMinutes));
     setEndMinutes(String(h.endMinutes));
     setBlockedList(getBlockedList());
+    setPendingList(getPendingBlockedList());
   }, []);
 
   function handleSaveHours(e: React.FormEvent) {
@@ -53,20 +58,37 @@ export default function StaffSettingsPage() {
         endMinutes: Number(endMinutes)
       })
     );
-    setSavedNotice(true);
+    setNoticeMsg("Studio availability hours updated.");
   }
 
   function toggleDate(key: string) {
-    const next = blockedList.includes(key)
-      ? blockedList.filter((k) => k !== key)
-      : [...blockedList, key].sort();
-    setBlockedList(next);
-    localStorage.setItem("robeen_blocked_dates", JSON.stringify(next));
-    setSavedNotice(true);
+    if (blockedList.includes(key)) {
+      const nextBlocked = blockedList.filter((k) => k !== key);
+      setBlockedList(nextBlocked);
+      saveBlockedList(nextBlocked);
+      setNoticeMsg(`Unblocked ${formatKey(key)}.`);
+      return;
+    }
+
+    if (pendingList.includes(key)) {
+      const nextPending = pendingList.filter((k) => k !== key);
+      setPendingList(nextPending);
+      savePendingBlockedList(nextPending);
+      setNoticeMsg(`Cancelled block-out request for ${formatKey(key)}.`);
+      return;
+    }
+
+    const nextPending = [...pendingList, key].sort();
+    setPendingList(nextPending);
+    savePendingBlockedList(nextPending);
+    setNoticeMsg(
+      `Block-out request submitted for ${formatKey(key)}. It will take effect once approved by an Admin.`
+    );
   }
 
   const cfg = MONTHS[activeMonthIndex];
   const blockedSet = new Set(blockedList);
+  const pendingSet = new Set(pendingList);
   const firstDay = new Date(cfg.year, cfg.month, 1).getDay();
   const daysInMonth = new Date(cfg.year, cfg.month + 1, 0).getDate();
   const prevMonthDays = new Date(cfg.year, cfg.month, 0).getDate();
@@ -78,12 +100,7 @@ export default function StaffSettingsPage() {
       sidebarTitle="Staff Menu"
       sidebarLinks={STAFF_SIDEBAR}
     >
-      {savedNotice && (
-        <div className="notice notice-sage">
-          Studio availability settings updated. Changes apply immediately to the client booking
-          calendar.
-        </div>
-      )}
+      {noticeMsg && <div className="notice notice-sage">{noticeMsg}</div>}
 
       <p className="eyebrow">Operations Configuration</p>
       <h1 style={{ marginBottom: 24, fontSize: 36 }}>Staff Availability &amp; Studio Hours</h1>
@@ -190,8 +207,9 @@ export default function StaffSettingsPage() {
           </div>
         </div>
         <p style={{ fontSize: 13.5, color: "var(--ink-muted)", margin: "0 0 18px" }}>
-          Weekends are open by default. Click any date below to block or unblock it from the client
-          booking calendar (<code>/book</code>).
+          Click any open date to request a block-out. Requests require{" "}
+          <strong>Admin approval</strong> before the date is blocked from the booking calendar (
+          <code>/book</code>).
         </p>
 
         <div className="ios-cal-weekdays">
@@ -219,6 +237,7 @@ export default function StaffSettingsPage() {
             const key = `${cfg.year}-${cfg.month + 1}-${day}`;
             const isPast = cfg.year === 2026 && cfg.month === 11 && day < 7;
             const isBlocked = blockedSet.has(key);
+            const isPending = pendingSet.has(key);
 
             return (
               <div
@@ -229,6 +248,15 @@ export default function StaffSettingsPage() {
                   type="button"
                   disabled={isPast}
                   className={`cal-day${isPast ? " disabled" : ""}${isBlocked ? " blocked" : ""}`}
+                  style={
+                    isPending && !isBlocked
+                      ? {
+                          background: "var(--ochre-soft)",
+                          color: "var(--ochre)",
+                          borderColor: "var(--ochre)"
+                        }
+                      : undefined
+                  }
                   onClick={() => toggleDate(key)}
                 >
                   {day}
@@ -239,7 +267,92 @@ export default function StaffSettingsPage() {
           })}
         </div>
 
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 16,
+            marginTop: 14,
+            fontSize: 12,
+            color: "var(--ink-muted)"
+          }}
+        >
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: "50%",
+                background: "var(--ochre)",
+                display: "inline-block"
+              }}
+            ></span>
+            Pending Admin approval
+          </span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: "50%",
+                background: "var(--crimson)",
+                display: "inline-block"
+              }}
+            ></span>
+            Blocked (Approved)
+          </span>
+        </div>
+
         <div className="divider"></div>
+
+        <div style={{ marginBottom: 18 }}>
+          <strong style={{ fontSize: 13.5, display: "block", marginBottom: 10 }}>
+            Pending Admin Approval
+          </strong>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {pendingList.length === 0 ? (
+              <span style={{ fontSize: 13, color: "var(--ink-faint)" }}>
+                No pending block-out requests.
+              </span>
+            ) : (
+              pendingList.map((key) => (
+                <span
+                  key={key}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 8,
+                    padding: "5px 10px",
+                    border: "1px solid var(--ochre)",
+                    background: "var(--ochre-soft)",
+                    color: "var(--ochre)",
+                    borderRadius: 4,
+                    fontSize: 12.5,
+                    fontFamily: "var(--font-mono)"
+                  }}
+                >
+                  <span>{formatKey(key)} (Pending)</span>
+                  <button
+                    type="button"
+                    aria-label={`Cancel request ${formatKey(key)}`}
+                    onClick={() => toggleDate(key)}
+                    style={{
+                      border: "none",
+                      background: "none",
+                      color: "var(--ochre)",
+                      cursor: "pointer",
+                      fontSize: 13,
+                      fontWeight: 700,
+                      padding: "0 2px"
+                    }}
+                  >
+                    x
+                  </button>
+                </span>
+              ))
+            )}
+          </div>
+        </div>
 
         <div
           style={{
@@ -251,7 +364,7 @@ export default function StaffSettingsPage() {
             marginBottom: 10
           }}
         >
-          <strong style={{ fontSize: 13.5 }}>Currently Blocked Dates</strong>
+          <strong style={{ fontSize: 13.5 }}>Approved Blocked Dates</strong>
           <Link href="/book" style={{ fontSize: 13, color: "var(--accent)", fontWeight: 600 }}>
             Preview Client Calendar (/book) &rarr;
           </Link>

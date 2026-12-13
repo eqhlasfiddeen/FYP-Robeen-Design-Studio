@@ -5,6 +5,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
 import {
+  ConsultationMapPicker,
+  LatLng,
+  STUDIO_COORDS
+} from "@/components/ConsultationMapPicker";
+import {
   DEFAULT_HOURS,
   DURATION_OPTIONS,
   MONTHS,
@@ -36,6 +41,7 @@ export default function BookPage() {
   const [consultType, setConsultType] = useState("");
   const [consultLocation, setConsultLocation] = useState("");
   const [customLocation, setCustomLocation] = useState("");
+  const [locationCoords, setLocationCoords] = useState<LatLng | null>(null);
   const [virtualPlatform, setVirtualPlatform] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -73,6 +79,17 @@ export default function BookPage() {
     sessionStorage.setItem("robeen_time", timeText || "Not selected");
     sessionStorage.setItem("robeen_type", consultType || "Not selected");
     sessionStorage.setItem("robeen_location", locationSummary);
+    const coordsToSave =
+      isFaceToFace && consultLocation === "Robeen Design Studio, KL"
+        ? STUDIO_COORDS
+        : isFaceToFace && needsCustomAddress
+          ? locationCoords
+          : null;
+    if (coordsToSave) {
+      sessionStorage.setItem("robeen_location_coords", JSON.stringify(coordsToSave));
+    } else {
+      sessionStorage.removeItem("robeen_location_coords");
+    }
   }
 
   const cfg = MONTHS[activeMonthIndex];
@@ -382,7 +399,13 @@ export default function BookPage() {
                   id="consult_location"
                   value={consultLocation}
                   onChange={(e) => {
-                    setConsultLocation(e.target.value);
+                    const next = e.target.value;
+                    setConsultLocation(next);
+                    if (next === "Robeen Design Studio, KL") {
+                      setLocationCoords(STUDIO_COORDS);
+                    } else {
+                      setLocationCoords(null);
+                    }
                     setErrorMsg("");
                   }}
                 >
@@ -398,20 +421,30 @@ export default function BookPage() {
               </div>
             )}
 
+            {isFaceToFace && consultLocation === "Robeen Design Studio, KL" && (
+              <ConsultationMapPicker
+                mode="studio"
+                address={consultLocation}
+                coords={STUDIO_COORDS}
+                onAddressChange={() => {}}
+                onCoordsChange={() => {}}
+              />
+            )}
+
             {needsCustomAddress && (
-              <div className="form-group">
-                <label htmlFor="custom_location">Address / Meeting Point</label>
-                <input
-                  id="custom_location"
-                  type="text"
-                  placeholder="e.g., Bangsar South / Property address"
-                  value={customLocation}
-                  onChange={(e) => {
-                    setCustomLocation(e.target.value);
-                    setErrorMsg("");
-                  }}
-                />
-              </div>
+              <ConsultationMapPicker
+                mode="custom"
+                address={customLocation}
+                coords={locationCoords}
+                onAddressChange={(val) => {
+                  setCustomLocation(val);
+                  setErrorMsg("");
+                }}
+                onCoordsChange={(pos) => {
+                  setLocationCoords(pos);
+                  setErrorMsg("");
+                }}
+              />
             )}
 
             {isVirtual && (

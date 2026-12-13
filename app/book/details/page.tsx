@@ -15,6 +15,7 @@ export default function BookDetailsPage() {
   const [chosenTime, setChosenTime] = useState("11:00 AM");
   const [chosenType, setChosenType] = useState("Face-to-Face");
   const [chosenLocation, setChosenLocation] = useState("Robeen Design Studio, KL");
+  const [chosenCoords, setChosenCoords] = useState<{ lat: number; lng: number } | null>(null);
 
   const [propertyType, setPropertyType] = useState("");
   const [houseType, setHouseType] = useState("");
@@ -34,11 +35,22 @@ export default function BookDetailsPage() {
     const t = sessionStorage.getItem("robeen_time");
     const tp = sessionStorage.getItem("robeen_type");
     const loc = sessionStorage.getItem("robeen_location");
+    const rawCoords = sessionStorage.getItem("robeen_location_coords");
     if (d) setChosenDate(d);
     if (dur) setChosenDuration(dur);
     if (t && t !== "Not selected") setChosenTime(t);
     if (tp && tp !== "Not selected") setChosenType(tp);
     if (loc && loc !== "Not selected") setChosenLocation(loc);
+    if (rawCoords) {
+      try {
+        const parsed = JSON.parse(rawCoords) as { lat?: number; lng?: number };
+        if (typeof parsed.lat === "number" && typeof parsed.lng === "number") {
+          setChosenCoords({ lat: parsed.lat, lng: parsed.lng });
+        }
+      } catch {
+        // ignore malformed stored coords
+      }
+    }
   }, []);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -81,6 +93,7 @@ export default function BookDetailsPage() {
       time: chosenTime,
       type: chosenType,
       location: chosenLocation,
+      locationCoords: chosenCoords,
       property: propertyLabel,
       scope,
       budget,
@@ -323,7 +336,25 @@ export default function BookDetailsPage() {
               <div className="kv-label">Session Type</div>
               <div>{chosenType}</div>
               <div className="kv-label">Location</div>
-              <div>{chosenLocation}</div>
+              <div>
+                <div>{chosenLocation}</div>
+                {chosenCoords && (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${chosenCoords.lat},${chosenCoords.lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "inline-block",
+                      marginTop: 4,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      textDecoration: "underline"
+                    }}
+                  >
+                    View pin on Google Maps &rarr;
+                  </a>
+                )}
+              </div>
               <div className="kv-label">Date</div>
               <div style={{ fontWeight: 600 }}>{chosenDate}</div>
               <div className="kv-label">Duration</div>

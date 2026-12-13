@@ -5,15 +5,25 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
 import {
+  ConsultationMapPicker,
+  LatLng,
+  STUDIO_COORDS
+} from "@/components/ConsultationMapPicker";
+import {
   BookingRecord,
   DEFAULT_HOURS,
   DURATION_OPTIONS,
+  MONTHS,
+  SAMPLE_STAFF_APPOINTMENTS,
   StaffHours,
-  WEEKDAYS,
+  TODAY_KEY,
+  formatDateLabel,
   formatMinutes,
   getBlockedList,
+  getRescheduledMap,
   getStaffHours,
-  isDayOpenBySchedule
+  isDayOpenBySchedule,
+  saveRescheduledRecord
 } from "@/lib/studio-data";
 
 const STAFF_SIDEBAR = [
@@ -22,53 +32,117 @@ const STAFF_SIDEBAR = [
   { href: "/staff/settings", label: "Availability & Hours" }
 ];
 
-const MONTHS_SHORT: Record<number, string> = { 11: "Dec", 0: "Jan" };
-
 export default function StaffBookPage() {
   const router = useRouter();
   const [staffHours, setStaffHours] = useState<StaffHours>(DEFAULT_HOURS);
-  const [availableDates, setAvailableDates] = useState<string[]>([]);
+  const [blockedSet, setBlockedSet] = useState<Set<string>>(new Set(["2026-12-25", "2027-1-1"]));
+  const [activeMonthIndex, setActiveMonthIndex] = useState(0);
+  const [selectedKey, setSelectedKey] = useState("");
 
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
   const [clientEmail, setClientEmail] = useState("");
   const [date, setDate] = useState("");
-  const [duration, setDuration] = useState("1 hour");
+  const [duration, setDuration] = useState("");
   const [time, setTime] = useState("");
-  const [status, setStatus] = useState<"Confirmed" | "Pending">("Confirmed");
-  const [type, setType] = useState("Face-to-Face");
-  const [location, setLocation] = useState("Robeen Design Studio, KL");
+  const [status, setStatus] = useState<"" | "Confirmed" | "Pending">("");
+  const [type, setType] = useState("");
+  const [location, setLocation] = useState("");
   const [customLocation, setCustomLocation] = useState("");
-  const [platform, setPlatform] = useState("Google Meet");
-  const [property, setProperty] = useState("House");
-  const [houseType, setHouseType] = useState("Semi-Detached House");
+  const [locationCoords, setLocationCoords] = useState<LatLng | null>(null);
+  const [platform, setPlatform] = useState("");
+  const [property, setProperty] = useState("");
+  const [houseType, setHouseType] = useState("");
   const [otherProperty, setOtherProperty] = useState("");
-  const [budget, setBudget] = useState("RM 150,000 - RM 300,000");
+  const [budget, setBudget] = useState("");
   const [scope, setScope] = useState("");
   const [ideas, setIdeas] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [rescheduleId, setRescheduleId] = useState<string | null>(null);
+  const [previousSlotLabel, setPreviousSlotLabel] = useState("");
 
   useEffect(() => {
-    const hours = getStaffHours();
-    const blocked = new Set(getBlockedList());
-    setStaffHours(hours);
+    setStaffHours(getStaffHours());
+    setBlockedSet(new Set(getBlockedList()));
 
-    const dates: string[] = [];
-    const ranges = [
-      { year: 2026, month: 11, start: 7, end: 31 },
-      { year: 2027, month: 0, start: 1, end: 31 }
-    ];
-    ranges.forEach((r) => {
-      for (let d = r.start; d <= r.end; d++) {
-        const dt = new Date(r.year, r.month, d);
-        const key = `${r.year}-${r.month + 1}-${d}`;
-        if (!blocked.has(key) && isDayOpenBySchedule(dt, hours.openDays)) {
-          dates.push(`${WEEKDAYS[dt.getDay()]}, ${d} ${MONTHS_SHORT[r.month]} ${r.year}`);
+    const params = new URLSearchParams(window.location.search);
+    const targetId = params.get("reschedule");
+    if (!targetId) return;
+
+    let record: BookingRecord | undefined = SAMPLE_STAFF_APPOINTMENTS[targetId];
+    if (targetId === "RDS-209") {
+      try {
+        const raw209 = sessionStorage.getItem("robeen_new_booking");
+        if (raw209) {
+          record = { ...(record || {}), ...JSON.parse(raw209) };
         }
-      }
-    });
-    setAvailableDates(dates);
-    if (dates.length > 0) setDate(dates[0]);
+      } catch {}
+    } else {
+      try {
+        const staffList: BookingRecord[] = JSON.parse(
+          localStorage.getItem("robeen_staff_bookings") || "[]"
+        );
+        const found = staffList.find((x) => x.id === targetId);
+        if (found) record = found;
+      } catch {}
+    }
+
+    const override = getRescheduledMap()[targetId];
+    if (override) {
+      record = { ...(record || ({} as BookingRecord)), ...override };
+    }
+
+    if (!record) return;
+
+    setRescheduleId(targetId);
+    setPreviousSlotLabel(`${record.date} · ${record.time}`);
+    setClientName(record.clientName || "");
+    setClientPhone(record.clientPhone || "");
+    setClientEmail(record.clientEmail || "");
+    setStatus(
+      record.status === "Confirmed" || record.status === "Pending" ? record.status : "Confirmed"
+    );
+    setType(record.type || "");
+
+    if (record.type === "Virtual (Video Call)") {
+      const match = record.location.match(/^Online \((.+)\)$/);
+      setPlatform(match ? match[1] : "Google Meet");
+    } else if (record.location === "Robeen Design Studio, KL") {
+      setLocation("Robeen Design Studio, KL");
+      setLocationCoords(record.locationCoords || STUDIO_COORDS);
+    } else if (record.location.startsWith("Client's Property / Site Visit")) {
+      setLocation("Client's Property / Site Visit");
+      setCustomLocation(record.location.replace(/^Client's Property \/ Site Visit\s*-\s*/, ""));
+      setLocationCoords(record.locationCoords || null);
+    } else if (record.location.startsWith("Other Meeting Point")) {
+      setLocation("Other Meeting Point");
+      setCustomLocation(record.location.replace(/^Other Meeting Point\s*-\s*/, ""));
+      setLocationCoords(record.locationCoords || null);
+    }
+
+    if (record.property.startsWith("House - ")) {
+      setProperty("House");
+      setHouseType(record.property.replace("House - ", ""));
+    } else if (
+      record.property === "Boutique / Retail Space" ||
+      record.property === "Office / Studio" ||
+      record.property === "House"
+    ) {
+      setProperty(record.property);
+    } else if (record.property) {
+      setProperty("Other");
+      setOtherProperty(record.property);
+    }
+
+    setBudget(record.budget || "");
+    setScope(record.scope || "");
+    setIdeas(record.ideas || "");
   }, []);
+
+  const cfg = MONTHS[activeMonthIndex];
+  const firstDay = new Date(cfg.year, cfg.month, 1).getDay();
+  const daysInMonth = new Date(cfg.year, cfg.month + 1, 0).getDate();
+  const prevMonthDays = new Date(cfg.year, cfg.month, 0).getDate();
 
   const maxMins =
     staffHours.allowedDurations === "both" ? 90 : Number(staffHours.allowedDurations || 180);
@@ -78,27 +152,40 @@ export default function StaffBookPage() {
   const durMins = durObj ? durObj.mins : 60;
   const cutoff = staffHours.endMinutes + 60;
   const timeSlots: string[] = [];
-  for (
-    let t = staffHours.startMinutes;
-    t <= staffHours.endMinutes && t + durMins <= cutoff;
-    t += durMins
-  ) {
-    timeSlots.push(`${formatMinutes(t)} - ${formatMinutes(t + durMins)}`);
+  if (duration) {
+    for (
+      let t = staffHours.startMinutes;
+      t <= staffHours.endMinutes && t + durMins <= cutoff;
+      t += durMins
+    ) {
+      timeSlots.push(`${formatMinutes(t)} - ${formatMinutes(t + durMins)}`);
+    }
   }
 
   useEffect(() => {
-    if (timeSlots.length > 0 && !timeSlots.includes(time)) {
-      setTime(timeSlots[0]);
+    if (time && !timeSlots.includes(time)) {
+      setTime("");
     }
-  }, [duration, staffHours]);
+  }, [duration, staffHours, time, timeSlots]);
 
+  const isFaceToFace = type === "Face-to-Face";
   const isVirtual = type === "Virtual (Video Call)";
   const needsCustom =
-    !isVirtual &&
+    isFaceToFace &&
     (location === "Client's Property / Site Visit" || location === "Other Meeting Point");
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!date) {
+      setErrorMsg("Please select a Consultation Date from the calendar.");
+      return;
+    }
+    if (needsCustom && !customLocation.trim()) {
+      setErrorMsg("Please enter or pin an Address / Meeting Point.");
+      return;
+    }
+    setErrorMsg("");
+
     let propertyLabel = property;
     if (propertyLabel === "House") propertyLabel = `House - ${houseType}`;
     if (propertyLabel === "Other") propertyLabel = otherProperty.trim() || "Other";
@@ -109,25 +196,64 @@ export default function StaffBookPage() {
         ? `${location} - ${customLocation.trim()}`
         : location;
 
+    const updatedFields = {
+      clientName: clientName.trim(),
+      clientPhone: clientPhone.trim(),
+      clientEmail: clientEmail.trim(),
+      date,
+      duration,
+      time,
+      type,
+      location: locationLabel,
+      locationCoords: isVirtual
+        ? null
+        : location === "Robeen Design Studio, KL"
+          ? STUDIO_COORDS
+          : locationCoords,
+      property: propertyLabel,
+      budget,
+      scope: scope.trim(),
+      ideas: ideas.trim(),
+      status: status as "Confirmed" | "Pending"
+    };
+
+    if (rescheduleId) {
+      if (rescheduleId === "RDS-209") {
+        try {
+          const raw209 = sessionStorage.getItem("robeen_new_booking");
+          const base209 = raw209
+            ? JSON.parse(raw209)
+            : SAMPLE_STAFF_APPOINTMENTS["RDS-209"];
+          sessionStorage.setItem(
+            "robeen_new_booking",
+            JSON.stringify({ ...base209, ...updatedFields, id: "RDS-209" })
+          );
+          sessionStorage.setItem("robeen_rds209_status", updatedFields.status);
+        } catch {}
+      } else {
+        try {
+          const existing: BookingRecord[] = JSON.parse(
+            localStorage.getItem("robeen_staff_bookings") || "[]"
+          );
+          const idx = existing.findIndex((x) => x.id === rescheduleId);
+          if (idx >= 0) {
+            existing[idx] = { ...existing[idx], ...updatedFields };
+            localStorage.setItem("robeen_staff_bookings", JSON.stringify(existing));
+          }
+        } catch {}
+      }
+      saveRescheduledRecord(rescheduleId, updatedFields);
+      router.push(`/staff/appointments/${encodeURIComponent(rescheduleId)}?rescheduled=1`);
+      return;
+    }
+
     const existing: BookingRecord[] = JSON.parse(
       localStorage.getItem("robeen_staff_bookings") || "[]"
     );
     const nextNum = 210 + existing.length;
     existing.unshift({
       id: `RDS-${nextNum}`,
-      clientName: clientName.trim(),
-      clientPhone: clientPhone.trim(),
-      clientEmail: clientEmail.trim(),
-      date,
-      duration,
-      time: time || timeSlots[0] || "09:30 AM - 10:30 AM",
-      type,
-      location: locationLabel,
-      property: propertyLabel,
-      budget,
-      scope: scope.trim(),
-      ideas: ideas.trim(),
-      status
+      ...updatedFields
     });
     localStorage.setItem("robeen_staff_bookings", JSON.stringify(existing));
     router.push("/staff/dashboard?created=1");
@@ -140,11 +266,42 @@ export default function StaffBookPage() {
       sidebarTitle="Staff Menu"
       sidebarLinks={STAFF_SIDEBAR}
     >
-      <p className="eyebrow">Manual Reservation</p>
-      <h1 style={{ marginBottom: 8, fontSize: 36 }}>Book a Slot for Client</h1>
+      {rescheduleId && (
+        <div
+          className="notice"
+          style={{
+            marginBottom: 18,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 10,
+            borderColor: "var(--ochre)",
+            background: "var(--ochre-soft)"
+          }}
+        >
+          <div>
+            <strong>Rescheduling Appointment #{rescheduleId}</strong>
+            {clientName ? ` for ${clientName}` : ""}
+            {previousSlotLabel ? ` · Current slot: ${previousSlotLabel}` : ""}
+          </div>
+          <Link
+            href={`/staff/appointments/${encodeURIComponent(rescheduleId)}`}
+            className="btn btn-secondary btn-sm"
+          >
+            &larr; Back to Appointment
+          </Link>
+        </div>
+      )}
+
+      <p className="eyebrow">{rescheduleId ? `Reschedule · #${rescheduleId}` : "Manual Reservation"}</p>
+      <h1 style={{ marginBottom: 8, fontSize: 36 }}>
+        {rescheduleId ? `Reschedule Appointment #${rescheduleId}` : "Book a Slot for Client"}
+      </h1>
       <p style={{ color: "var(--ink-muted)", fontSize: 14, marginBottom: 24 }}>
-        Create a consultation booking on behalf of a walk-in, phone, or WhatsApp client. Available
-        dates and slots follow Studio Settings.
+        {rescheduleId
+          ? "Client details are pre-filled from the selected appointment. Choose a new date, duration, and time slot below."
+          : "Create a consultation booking on behalf of a walk-in, phone, or WhatsApp client. Available dates and slots follow Studio Settings."}
       </p>
 
       <form onSubmit={handleSubmit} className="panel">
@@ -190,37 +347,166 @@ export default function StaffBookPage() {
         <p className="eyebrow">2. Schedule &amp; Format</p>
         <div className="grid-2">
           <div className="form-group">
-            <label htmlFor="sb_date">Consultation Date</label>
-            <select id="sb_date" value={date} onChange={(e) => setDate(e.target.value)} required>
-              {availableDates.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-            <p className="field-hint">Only open dates (excluding blocked dates) are listed.</p>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "baseline",
+                gap: 8,
+                marginBottom: 6
+              }}
+            >
+              <label style={{ marginBottom: 0 }}>Consultation Date</label>
+              <span
+                style={{
+                  fontSize: 12,
+                  fontWeight: date ? 600 : 400,
+                  color: date ? "var(--ink)" : "var(--ink-faint)"
+                }}
+              >
+                {date || "Not selected"}
+              </span>
+            </div>
+
+            <div
+              style={{
+                border: "1px solid var(--line)",
+                borderRadius: 10,
+                padding: "10px 12px",
+                background: "var(--surface)"
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 8
+                }}
+              >
+                <span style={{ fontSize: 13.5, fontWeight: 600 }}>{cfg.label}</span>
+                <div className="ios-cal-controls" style={{ gap: 4 }}>
+                  <button
+                    type="button"
+                    className="ios-cal-btn"
+                    style={{ fontSize: 11.5, padding: "3px 8px" }}
+                    onClick={() => {
+                      setActiveMonthIndex(0);
+                      setSelectedKey(TODAY_KEY);
+                      setDate(formatDateLabel(2026, 11, 7));
+                    }}
+                  >
+                    Today
+                  </button>
+                  <button
+                    type="button"
+                    className="ios-cal-btn"
+                    style={{ padding: "3px 8px" }}
+                    disabled={activeMonthIndex === 0}
+                    onClick={() => setActiveMonthIndex((i) => Math.max(0, i - 1))}
+                    aria-label="Previous month"
+                  >
+                    &lsaquo;
+                  </button>
+                  <button
+                    type="button"
+                    className="ios-cal-btn"
+                    style={{ padding: "3px 8px" }}
+                    disabled={activeMonthIndex === MONTHS.length - 1}
+                    onClick={() => setActiveMonthIndex((i) => Math.min(MONTHS.length - 1, i + 1))}
+                    aria-label="Next month"
+                  >
+                    &rsaquo;
+                  </button>
+                </div>
+              </div>
+
+              <div className="ios-cal-weekdays" style={{ marginBottom: 4 }}>
+                <div className="cal-weekday weekend">S</div>
+                <div className="cal-weekday">M</div>
+                <div className="cal-weekday">T</div>
+                <div className="cal-weekday">W</div>
+                <div className="cal-weekday">T</div>
+                <div className="cal-weekday">F</div>
+                <div className="cal-weekday">S</div>
+              </div>
+
+              <div className="calendar-grid">
+                {Array.from({ length: firstDay }).map((_, idx) => (
+                  <div key={`prev-${idx}`} className="cal-cell is-disabled">
+                    <button type="button" className="cal-day outside" disabled>
+                      {prevMonthDays - firstDay + 1 + idx}
+                    </button>
+                  </div>
+                ))}
+
+                {Array.from({ length: daysInMonth }).map((_, idx) => {
+                  const day = idx + 1;
+                  const d = new Date(cfg.year, cfg.month, day);
+                  const key = `${cfg.year}-${cfg.month + 1}-${day}`;
+                  const isPast = cfg.year === 2026 && cfg.month === 11 && day < 7;
+                  const isClosed =
+                    blockedSet.has(key) || !isDayOpenBySchedule(d, staffHours.openDays);
+                  const isDisabled = isPast || isClosed;
+                  const isSelected = key === selectedKey && !isDisabled;
+                  const isToday = key === TODAY_KEY;
+
+                  return (
+                    <div
+                      key={key}
+                      className={`cal-cell${isDisabled ? " is-disabled" : ""}${isSelected ? " is-selected" : ""}`}
+                    >
+                      <button
+                        type="button"
+                        disabled={isDisabled}
+                        className={`cal-day${isDisabled ? " disabled" : ""}${isToday ? " today" : ""}${isSelected ? " selected" : ""}`}
+                        onClick={() => {
+                          setSelectedKey(key);
+                          setDate(formatDateLabel(cfg.year, cfg.month, day));
+                        }}
+                      >
+                        {day}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <p className="field-hint">Only open dates (excluding blocked dates) are selectable.</p>
           </div>
           <div className="form-group">
             <label htmlFor="sb_duration">Session Duration</label>
-            <select
-              id="sb_duration"
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-              required
-            >
-              {allowedDurations.map((o) => (
-                <option key={o.label} value={o.label}>
-                  {o.label}
+              <select
+                id="sb_duration"
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+                required
+              >
+                <option value="" disabled>
+                  Select duration...
                 </option>
-              ))}
-            </select>
+                {allowedDurations.map((o) => (
+                  <option key={o.label} value={o.label}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
           </div>
         </div>
 
         <div className="grid-2">
           <div className="form-group">
             <label htmlFor="sb_time">Time Slot</label>
-            <select id="sb_time" value={time} onChange={(e) => setTime(e.target.value)} required>
+            <select
+              id="sb_time"
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+              disabled={!duration}
+              required
+            >
+              <option value="" disabled>
+                {duration ? "Select time slot..." : "Select duration first..."}
+              </option>
               {timeSlots.map((slot) => (
                 <option key={slot} value={slot}>
                   {slot}
@@ -233,9 +519,12 @@ export default function StaffBookPage() {
             <select
               id="sb_status"
               value={status}
-              onChange={(e) => setStatus(e.target.value as "Confirmed" | "Pending")}
+              onChange={(e) => setStatus(e.target.value as "" | "Confirmed" | "Pending")}
               required
             >
+              <option value="" disabled>
+                Select status...
+              </option>
               <option value="Confirmed">Confirmed (Direct Lock)</option>
               <option value="Pending">Pending Confirmation</option>
             </select>
@@ -246,18 +535,33 @@ export default function StaffBookPage() {
           <div className="form-group">
             <label htmlFor="sb_type">Consultation Type</label>
             <select id="sb_type" value={type} onChange={(e) => setType(e.target.value)} required>
+              <option value="" disabled>
+                Select consultation type...
+              </option>
               <option value="Face-to-Face">Face-to-Face</option>
               <option value="Virtual (Video Call)">Virtual (Video Call)</option>
             </select>
           </div>
-          {!isVirtual ? (
+          {isFaceToFace && (
             <div className="form-group">
               <label htmlFor="sb_location">Location</label>
               <select
                 id="sb_location"
                 value={location}
-                onChange={(e) => setLocation(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setLocation(next);
+                  if (next === "Robeen Design Studio, KL") {
+                    setLocationCoords(STUDIO_COORDS);
+                  } else {
+                    setLocationCoords(null);
+                  }
+                }}
+                required
               >
+                <option value="" disabled>
+                  Select location...
+                </option>
                 <option value="Robeen Design Studio, KL">Robeen Design Studio, KL</option>
                 <option value="Client's Property / Site Visit">
                   Client&apos;s Property / Site Visit
@@ -265,14 +569,19 @@ export default function StaffBookPage() {
                 <option value="Other Meeting Point">Other Meeting Point</option>
               </select>
             </div>
-          ) : (
+          )}
+          {isVirtual && (
             <div className="form-group">
               <label htmlFor="sb_platform">Preferred Platform</label>
               <select
                 id="sb_platform"
                 value={platform}
                 onChange={(e) => setPlatform(e.target.value)}
+                required
               >
+                <option value="" disabled>
+                  Select platform...
+                </option>
                 <option value="Google Meet">Google Meet</option>
                 <option value="Zoom">Zoom</option>
               </select>
@@ -280,17 +589,24 @@ export default function StaffBookPage() {
           )}
         </div>
 
+        {isFaceToFace && location === "Robeen Design Studio, KL" && (
+          <ConsultationMapPicker
+            mode="studio"
+            address={location}
+            coords={STUDIO_COORDS}
+            onAddressChange={() => {}}
+            onCoordsChange={() => {}}
+          />
+        )}
+
         {needsCustom && (
-          <div className="form-group">
-            <label htmlFor="sb_custom_location">Address / Meeting Point</label>
-            <input
-              id="sb_custom_location"
-              type="text"
-              placeholder="Enter client site address or meeting venue"
-              value={customLocation}
-              onChange={(e) => setCustomLocation(e.target.value)}
-            />
-          </div>
+          <ConsultationMapPicker
+            mode="custom"
+            address={customLocation}
+            coords={locationCoords}
+            onAddressChange={setCustomLocation}
+            onCoordsChange={setLocationCoords}
+          />
         )}
 
         <div className="divider"></div>
@@ -306,6 +622,9 @@ export default function StaffBookPage() {
                 onChange={(e) => setProperty(e.target.value)}
                 required
               >
+                <option value="" disabled>
+                  Select property type...
+                </option>
                 <option value="House">House</option>
                 <option value="Boutique / Retail Space">Boutique / Retail Space</option>
                 <option value="Office / Studio">Office / Studio</option>
@@ -319,7 +638,11 @@ export default function StaffBookPage() {
                   id="sb_house_type"
                   value={houseType}
                   onChange={(e) => setHouseType(e.target.value)}
+                  required
                 >
+                  <option value="" disabled>
+                    Select house type...
+                  </option>
                   <option value="Terrace / Link House">Terrace / Link House</option>
                   <option value="Semi-Detached House">Semi-Detached House</option>
                   <option value="Condominium / Residence">Condominium / Residence</option>
@@ -351,6 +674,9 @@ export default function StaffBookPage() {
               onChange={(e) => setBudget(e.target.value)}
               required
             >
+              <option value="" disabled>
+                Select estimated budget...
+              </option>
               <option value="Below RM 80,000">Below RM 80,000</option>
               <option value="RM 80,000 - RM 150,000">RM 80,000 - RM 150,000</option>
               <option value="RM 150,000 - RM 300,000">RM 150,000 - RM 300,000</option>
@@ -382,12 +708,28 @@ export default function StaffBookPage() {
           />
         </div>
 
+        {errorMsg && (
+          <div
+            className="notice notice-crimson"
+            style={{ marginTop: 14, padding: "10px 12px", fontSize: 12.5 }}
+          >
+            {errorMsg}
+          </div>
+        )}
+
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 22 }}>
-          <Link href="/staff/dashboard" className="btn btn-secondary">
+          <Link
+            href={
+              rescheduleId
+                ? `/staff/appointments/${encodeURIComponent(rescheduleId)}`
+                : "/staff/dashboard"
+            }
+            className="btn btn-secondary"
+          >
             Cancel
           </Link>
           <button type="submit" className="btn btn-primary">
-            Create Client Booking &rarr;
+            {rescheduleId ? "Save Rescheduled Slot →" : "Create Client Booking →"}
           </button>
         </div>
       </form>

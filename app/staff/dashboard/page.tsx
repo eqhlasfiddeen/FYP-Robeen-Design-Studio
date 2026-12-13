@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
-import { BookingRecord, STATUS_CLASS } from "@/lib/studio-data";
+import {
+  BookingRecord,
+  SAMPLE_STAFF_APPOINTMENTS,
+  STATUS_CLASS,
+  getRescheduledMap
+} from "@/lib/studio-data";
 
 const STAFF_SIDEBAR = [
   { href: "/staff/dashboard", label: "Calendar & Bookings" },
@@ -20,10 +25,14 @@ export default function StaffDashboardPage() {
     status: "Pending"
   });
   const [staffBookings, setStaffBookings] = useState<BookingRecord[]>([]);
+  const [rescheduledMap, setRescheduledMap] = useState<Record<string, Partial<BookingRecord>>>({});
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("created") === "1") setCreatedBanner(true);
+
+    const overrides = getRescheduledMap();
+    setRescheduledMap(overrides);
 
     let nextDate = "Tue, 8 Dec 2026";
     let nextTime = "11:00 AM";
@@ -41,6 +50,13 @@ export default function StaffDashboardPage() {
       } catch {}
     }
 
+    if (overrides["RDS-209"]) {
+      nextDate = overrides["RDS-209"].date || nextDate;
+      nextTime = overrides["RDS-209"].time || nextTime;
+      nextProp = overrides["RDS-209"].property || nextProp;
+      nextStatus = overrides["RDS-209"].status || nextStatus;
+    }
+
     const savedStatus = sessionStorage.getItem("robeen_rds209_status");
     if (savedStatus && STATUS_CLASS[savedStatus]) {
       nextStatus = savedStatus;
@@ -55,6 +71,9 @@ export default function StaffDashboardPage() {
   }, []);
 
   const rds209Class = STATUS_CLASS[rds209.status] || "status-pending";
+  const rds207 = { ...SAMPLE_STAFF_APPOINTMENTS["RDS-207"], ...(rescheduledMap["RDS-207"] || {}) };
+  const rds204 = { ...SAMPLE_STAFF_APPOINTMENTS["RDS-204"], ...(rescheduledMap["RDS-204"] || {}) };
+  const rds198 = { ...SAMPLE_STAFF_APPOINTMENTS["RDS-198"], ...(rescheduledMap["RDS-198"] || {}) };
 
   return (
     <RoleShell
@@ -118,29 +137,37 @@ export default function StaffDashboardPage() {
 
           <div className="panel-alt" style={{ padding: 14 }}>
             <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--ink-faint)" }}>
-              TUE, 8 DEC
+              {rds207.date.toUpperCase()}
             </div>
-            <div style={{ fontWeight: 600, margin: "6px 0 4px" }}>02:00 PM &middot; Daniel Lim</div>
+            <div style={{ fontWeight: 600, margin: "6px 0 4px" }}>
+              {rds207.time} &middot; Daniel Lim
+            </div>
             <div style={{ fontSize: 12.5, color: "var(--ink-muted)", marginBottom: 8 }}>
               Condominium Fit-out
             </div>
-            <Link href="/staff/appointments/RDS-207" className="status status-confirmed">
-              Confirmed &middot; View &rarr;
+            <Link
+              href="/staff/appointments/RDS-207"
+              className={`status ${STATUS_CLASS[rds207.status] || "status-confirmed"}`}
+            >
+              {rds207.status} &middot; View &rarr;
             </Link>
           </div>
 
           <div className="panel-alt" style={{ padding: 14 }}>
             <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--ink-faint)" }}>
-              FRI, 11 DEC
+              {rds204.date.toUpperCase()}
             </div>
             <div style={{ fontWeight: 600, margin: "6px 0 4px" }}>
-              03:30 PM &middot; Farah Studio
+              {rds204.time} &middot; Farah Studio
             </div>
             <div style={{ fontSize: 12.5, color: "var(--ink-muted)", marginBottom: 8 }}>
               Boutique Showroom
             </div>
-            <Link href="/staff/appointments/RDS-204" className="status status-confirmed">
-              Confirmed &middot; View &rarr;
+            <Link
+              href="/staff/appointments/RDS-204"
+              className={`status ${STATUS_CLASS[rds204.status] || "status-confirmed"}`}
+            >
+              {rds204.status} &middot; View &rarr;
             </Link>
           </div>
         </div>
@@ -240,7 +267,7 @@ export default function StaffDashboardPage() {
                   <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>+60 17-890 1122</span>
                 </td>
                 <td>
-                  <strong>Tue, 8 Dec 2026</strong>
+                  <strong>{rds207.date}</strong>
                   <br />
                   <span
                     style={{
@@ -249,12 +276,14 @@ export default function StaffDashboardPage() {
                       color: "var(--ink-muted)"
                     }}
                   >
-                    02:00 PM
+                    {rds207.time}
                   </span>
                 </td>
-                <td>Condominium / Residence</td>
+                <td>{rds207.property.replace("House - ", "")}</td>
                 <td>
-                  <span className="status status-confirmed">Confirmed</span>
+                  <span className={`status ${STATUS_CLASS[rds207.status] || "status-confirmed"}`}>
+                    {rds207.status}
+                  </span>
                 </td>
                 <td>
                   <Link href="/staff/appointments/RDS-207" className="btn btn-secondary btn-sm">
@@ -271,7 +300,7 @@ export default function StaffDashboardPage() {
                   <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>+60 19-221 4400</span>
                 </td>
                 <td>
-                  <strong>Fri, 11 Dec 2026</strong>
+                  <strong>{rds204.date}</strong>
                   <br />
                   <span
                     style={{
@@ -280,12 +309,14 @@ export default function StaffDashboardPage() {
                       color: "var(--ink-muted)"
                     }}
                   >
-                    03:30 PM
+                    {rds204.time}
                   </span>
                 </td>
-                <td>Boutique / Retail Space</td>
+                <td>{rds204.property}</td>
                 <td>
-                  <span className="status status-confirmed">Confirmed</span>
+                  <span className={`status ${STATUS_CLASS[rds204.status] || "status-confirmed"}`}>
+                    {rds204.status}
+                  </span>
                 </td>
                 <td>
                   <Link href="/staff/appointments/RDS-204" className="btn btn-secondary btn-sm">
@@ -302,7 +333,7 @@ export default function StaffDashboardPage() {
                   <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>+60 13-774 9081</span>
                 </td>
                 <td>
-                  <strong>Thu, 3 Dec 2026</strong>
+                  <strong>{rds198.date}</strong>
                   <br />
                   <span
                     style={{
@@ -311,12 +342,14 @@ export default function StaffDashboardPage() {
                       color: "var(--ink-muted)"
                     }}
                   >
-                    09:30 AM
+                    {rds198.time}
                   </span>
                 </td>
-                <td>Terrace / Link House</td>
+                <td>{rds198.property.replace("House - ", "")}</td>
                 <td>
-                  <span className="status status-completed">Completed</span>
+                  <span className={`status ${STATUS_CLASS[rds198.status] || "status-completed"}`}>
+                    {rds198.status}
+                  </span>
                 </td>
                 <td>
                   <Link href="/staff/appointments/RDS-198" className="btn btn-ghost btn-sm">

@@ -15,6 +15,7 @@ export interface BookingRecord {
   time: string;
   type: string;
   location: string;
+  locationCoords?: { lat: number; lng: number } | null;
   property: string;
   budget: string;
   scope: string;
@@ -175,6 +176,26 @@ export function getBlockedList(): string[] {
   }
 }
 
+export function saveBlockedList(list: string[]): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem("robeen_blocked_dates", JSON.stringify(list));
+}
+
+export function getPendingBlockedList(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem("robeen_pending_blocked_dates");
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function savePendingBlockedList(list: string[]): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem("robeen_pending_blocked_dates", JSON.stringify(list));
+}
+
 export function isDayOpenBySchedule(dateObj: Date, openDays: StaffHours["openDays"]): boolean {
   const dow = dateObj.getDay();
   if (openDays === "mon-fri") return dow >= 1 && dow <= 5;
@@ -221,4 +242,94 @@ export function getUsersList(): StudioUser[] {
   } catch {
     return [...DEFAULT_USERS];
   }
+}
+
+export const SAMPLE_STAFF_APPOINTMENTS: Record<string, BookingRecord> = {
+  "RDS-209": {
+    id: "RDS-209",
+    clientName: "Aisyah Rahman",
+    clientEmail: "aisyah.rahman@example.com",
+    clientPhone: "+60 12-345 6789",
+    date: "Tue, 8 Dec 2026",
+    duration: "1 hour",
+    time: "11:00 AM",
+    type: "Face-to-Face",
+    location: "Robeen Design Studio, KL",
+    property: "House - Semi-Detached House",
+    budget: "RM 150,000 - RM 300,000",
+    scope: "Full ground floor reconfiguration, dry/wet kitchen, and master suite carpentry",
+    ideas:
+      "Warm minimalist palette with natural limewash walls, fluted oak cabinetry, and maximized natural daylight toward the courtyard. Looking for durable stone countertops suitable for heavy daily cooking.",
+    files: [],
+    status: "Pending"
+  },
+  "RDS-207": {
+    id: "RDS-207",
+    clientName: "Daniel Lim",
+    clientEmail: "daniel.lim@example.com",
+    clientPhone: "+60 17-890 1122",
+    date: "Tue, 8 Dec 2026",
+    duration: "1 hour",
+    time: "02:00 PM",
+    type: "Face-to-Face",
+    location: "Robeen Design Studio, KL",
+    property: "House - Condominium / Residence",
+    budget: "RM 80,000 - RM 150,000",
+    scope: "Condominium interior fit-out, built-in wardrobes, and acoustic study nook",
+    ideas: "Clean contemporary layout with muted walnut accents and hidden storage.",
+    files: [],
+    status: "Confirmed"
+  },
+  "RDS-204": {
+    id: "RDS-204",
+    clientName: "Farah Nadia (Nadia Co.)",
+    clientEmail: "farah@nadiaco.my",
+    clientPhone: "+60 19-221 4400",
+    date: "Fri, 11 Dec 2026",
+    duration: "1 hour",
+    time: "03:30 PM",
+    type: "Face-to-Face",
+    location: "Robeen Design Studio, KL",
+    property: "Boutique / Retail Space",
+    budget: "RM 150,000 - RM 300,000",
+    scope: "Flagship showroom interior fit-out & display lighting",
+    ideas:
+      "Warm neutral retail interior with microcement flooring, recessed architectural track lighting, and a custom stone display counter.",
+    files: [],
+    status: "Confirmed"
+  },
+  "RDS-198": {
+    id: "RDS-198",
+    clientName: "Hafizuddin Ali",
+    clientEmail: "hafiz.ali@example.com",
+    clientPhone: "+60 13-774 9081",
+    date: "Thu, 3 Dec 2026",
+    duration: "1 hour",
+    time: "09:30 AM",
+    type: "Face-to-Face",
+    location: "Robeen Design Studio, KL",
+    property: "House - Terrace / Link House",
+    budget: "RM 80,000 - RM 150,000",
+    scope: "Kitchen extension and dining area reconfiguration",
+    ideas: "Bright open-plan kitchen with terrazzo island and natural ventilation.",
+    files: [],
+    status: "Completed"
+  }
+};
+
+export function getRescheduledMap(): Record<string, Partial<BookingRecord>> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem("robeen_rescheduled_appointments");
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveRescheduledRecord(id: string, record: Partial<BookingRecord>): void {
+  if (typeof window === "undefined") return;
+  const current = getRescheduledMap();
+  current[id] = { ...(current[id] || {}), ...record };
+  localStorage.setItem("robeen_rescheduled_appointments", JSON.stringify(current));
 }

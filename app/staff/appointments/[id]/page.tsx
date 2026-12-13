@@ -4,7 +4,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
-import { BookingRecord, STATUS_CLASS } from "@/lib/studio-data";
+import {
+  BookingRecord,
+  SAMPLE_STAFF_APPOINTMENTS,
+  STATUS_CLASS,
+  getRescheduledMap,
+  saveRescheduledRecord
+} from "@/lib/studio-data";
 
 const STAFF_SIDEBAR = [
   { href: "/staff/dashboard", label: "Calendar & Bookings" },
@@ -16,28 +22,26 @@ export default function StaffAppointmentDetailPage() {
   const params = useParams<{ id: string }>();
   const id = params?.id || "RDS-209";
 
-  const [detail, setDetail] = useState<BookingRecord>({
-    id,
-    clientName: "Aisyah Rahman",
-    clientEmail: "aisyah.rahman@example.com",
-    clientPhone: "+60 12-345 6789",
-    date: "Tue, 8 Dec 2026",
-    duration: "1 hour",
-    time: "11:00 AM",
-    type: "Face-to-Face",
-    location: "Robeen Design Studio, KL",
-    property: "Semi-Detached House",
-    budget: "RM 150,000 - RM 300,000",
-    scope: "Full ground floor reconfiguration, dry/wet kitchen, and master suite carpentry",
-    ideas:
-      "Warm minimalist palette with natural limewash walls, fluted oak cabinetry, and maximized natural daylight toward the courtyard. Looking for durable stone countertops suitable for heavy daily cooking.",
-    files: [],
-    status: "Pending"
-  });
+  const [detail, setDetail] = useState<BookingRecord>(
+    SAMPLE_STAFF_APPOINTMENTS[id] || {
+      ...SAMPLE_STAFF_APPOINTMENTS["RDS-209"],
+      id
+    }
+  );
 
   const [notice, setNotice] = useState<{ msg: string; kind: "sage" | "crimson" } | null>(null);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("rescheduled") === "1") {
+      setNotice({
+        msg: `Appointment #${id} has been rescheduled. Updated slot saved.`,
+        kind: "sage"
+      });
+    }
+
+    const rescheduledOverride = getRescheduledMap()[id];
+
     if (id === "RDS-209") {
       const raw = sessionStorage.getItem("robeen_new_booking");
       const savedStatus = sessionStorage.getItem("robeen_rds209_status") as
@@ -49,20 +53,34 @@ export default function StaffAppointmentDetailPage() {
           setDetail((prev) => ({
             ...prev,
             ...b,
-            status: savedStatus || b.status || "Pending"
+            ...(rescheduledOverride || {}),
+            status: savedStatus || rescheduledOverride?.status || b.status || "Pending"
           }));
+          return;
         } catch {}
-      } else if (savedStatus) {
-        setDetail((prev) => ({ ...prev, status: savedStatus }));
       }
+      setDetail((prev) => ({
+        ...prev,
+        ...(rescheduledOverride || {}),
+        status: savedStatus || rescheduledOverride?.status || prev.status
+      }));
     } else {
+      let base: BookingRecord | undefined = SAMPLE_STAFF_APPOINTMENTS[id];
       try {
         const staffList: BookingRecord[] = JSON.parse(
           localStorage.getItem("robeen_staff_bookings") || "[]"
         );
         const found = staffList.find((x) => x.id === id);
-        if (found) setDetail(found);
+        if (found) base = found;
       } catch {}
+
+      if (base || rescheduledOverride) {
+        setDetail((prev) => ({
+          ...prev,
+          ...(base || {}),
+          ...(rescheduledOverride || {})
+        }));
+      }
     }
   }, [id]);
 
@@ -79,6 +97,7 @@ export default function StaffAppointmentDetailPage() {
         localStorage.setItem("robeen_staff_bookings", JSON.stringify(updated));
       } catch {}
     }
+    saveRescheduledRecord(id, { status: nextStatus });
     setNotice({ msg, kind: nextStatus === "Cancelled" ? "crimson" : "sage" });
   }
 
@@ -128,7 +147,10 @@ export default function StaffAppointmentDetailPage() {
           >
             Confirm Booking
           </button>
-          <Link href="/staff/book" className="btn btn-secondary btn-sm">
+          <Link
+            href={`/staff/book?reschedule=${encodeURIComponent(detail.id)}`}
+            className="btn btn-secondary btn-sm"
+          >
             Reschedule Slot
           </Link>
           <button
