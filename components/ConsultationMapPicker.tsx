@@ -16,7 +16,30 @@ export const STUDIO_COORDS: LatLng = {
 
 export const STUDIO_LABEL = "Robeen Design Studio, KL";
 
-const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+const FAST_RASTER_STYLE: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    "carto-voyager": {
+      type: "raster",
+      tiles: [
+        "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",
+        "https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",
+        "https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png"
+      ],
+      tileSize: 256,
+      attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
+    }
+  },
+  layers: [
+    {
+      id: "carto-voyager-layer",
+      type: "raster",
+      source: "carto-voyager",
+      minzoom: 0,
+      maxzoom: 19
+    }
+  ]
+};
 
 interface PhotonProperties {
   osm_id?: number;
@@ -99,6 +122,10 @@ export function ConsultationMapPicker({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
+  const popupRef = useRef<maplibregl.Popup | null>(null);
+
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
 
   const onAddressChangeRef = useRef(onAddressChange);
   const onCoordsChangeRef = useRef(onCoordsChange);
@@ -158,12 +185,13 @@ export function ConsultationMapPicker({
       const maplibreglModule = await import("maplibre-gl");
       if (cancelled || !mapContainerRef.current) return;
 
-      const initialPos = mode === "studio" ? STUDIO_COORDS : coords || STUDIO_COORDS;
-      const initialZoom = mode === "studio" ? 15 : coords ? 16 : 12;
+      const currentMode = modeRef.current;
+      const initialPos = currentMode === "studio" ? STUDIO_COORDS : coords || STUDIO_COORDS;
+      const initialZoom = currentMode === "studio" ? 15 : coords ? 16 : 12;
 
       mapInstance = new maplibreglModule.Map({
         container: mapContainerRef.current,
-        style: OPENFREEMAP_STYLE,
+        style: FAST_RASTER_STYLE,
         center: [initialPos.lng, initialPos.lat],
         zoom: initialZoom,
         attributionControl: { compact: true }
@@ -174,39 +202,39 @@ export function ConsultationMapPicker({
         "top-right"
       );
 
+      const popup = new maplibreglModule.Popup({ offset: 32 }).setText(STUDIO_LABEL);
+      popupRef.current = popup;
+
       const marker = new maplibreglModule.Marker({
         element: createPinElement(),
-        draggable: mode === "custom",
+        draggable: currentMode === "custom",
         anchor: "bottom"
       })
         .setLngLat([initialPos.lng, initialPos.lat])
         .addTo(mapInstance);
 
-      if (mode === "studio") {
-        const popup = new maplibreglModule.Popup({ offset: 32 }).setText(STUDIO_LABEL);
+      if (currentMode === "studio") {
         marker.setPopup(popup);
-      } else {
-        mapInstance.on("click", (e) => {
-          const pos = { lat: e.lngLat.lat, lng: e.lngLat.lng };
-          marker.setLngLat([pos.lng, pos.lat]);
-          mapInstance?.easeTo({ center: [pos.lng, pos.lat], duration: 300 });
-          setShowDropdown(false);
-          setStatusNote("");
-          void reverseGeocode(pos);
-        });
-
-        marker.on("dragend", () => {
-          const ll = marker.getLngLat();
-          const pos = { lat: ll.lat, lng: ll.lng };
-          mapInstance?.easeTo({ center: [pos.lng, pos.lat], duration: 300 });
-          setShowDropdown(false);
-          setStatusNote("");
-          void reverseGeocode(pos);
-        });
       }
 
-      mapInstance.on("load", () => {
-        if (!cancelled) setMapReady(true);
+      mapInstance.on("click", (e) => {
+        if (modeRef.current !== "custom") return;
+        const pos = { lat: e.lngLat.lat, lng: e.lngLat.lng };
+        marker.setLngLat([pos.lng, pos.lat]);
+        mapInstance?.easeTo({ center: [pos.lng, pos.lat], duration: 250 });
+        setShowDropdown(false);
+        setStatusNote("");
+        void reverseGeocode(pos);
+      });
+
+      marker.on("dragend", () => {
+        if (modeRef.current !== "custom") return;
+        const ll = marker.getLngLat();
+        const pos = { lat: ll.lat, lng: ll.lng };
+        mapInstance?.easeTo({ center: [pos.lng, pos.lat], duration: 250 });
+        setShowDropdown(false);
+        setStatusNote("");
+        void reverseGeocode(pos);
       });
 
       mapRef.current = mapInstance;
@@ -223,9 +251,35 @@ export function ConsultationMapPicker({
       }
       mapRef.current = null;
       markerRef.current = null;
+      popupRef.current = null;
       setMapReady(false);
     };
-    // Re-initialize when switching between studio and custom mode
+    // Initialize map once and reuse across mode switches
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Update marker and camera smoothly when switching between studio and custom mode
+  useEffect(() => {
+    const map = mapRef.current;
+    const marker = markerRef.current;
+    if (!map || !marker) return;
+
+    marker.setDraggable(mode === "custom");
+
+    if (mode === "studio") {
+      if (popupRef.current) marker.setPopup(popupRef.current);
+      marker.setLngLat([STUDIO_COORDS.lng, STUDIO_COORDS.lat]);
+      map.flyTo({ center: [STUDIO_COORDS.lng, STUDIO_COORDS.lat], zoom: 15, duration: 400 });
+    } else {
+      marker.setPopup(undefined);
+      const target = coords || STUDIO_COORDS;
+      marker.setLngLat([target.lng, target.lat]);
+      map.flyTo({
+        center: [target.lng, target.lat],
+        zoom: coords ? 16 : 12,
+        duration: 400
+      });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
