@@ -451,32 +451,25 @@ export default function BookPage() {
                 })}
               </div>
 
-              <div
-                style={{
-                  marginTop: 10,
-                  padding: "9px 12px",
-                  borderRadius: 8,
-                  border: "1px solid var(--border)",
-                  background: "var(--surface-alt)",
-                  fontSize: 12.5,
-                  color: "var(--ink-muted)",
-                  lineHeight: 1.45
-                }}
-              >
-                {duration && DURATION_CARD_META[duration] ? (
-                  <>
-                    <strong style={{ color: "var(--ink)" }}>
-                      {DURATION_CARD_META[duration].tag}:
-                    </strong>{" "}
-                    {DURATION_CARD_META[duration].desc}.
-                  </>
-                ) : (
-                  <>
-                    <strong style={{ color: "var(--ink)" }}>Not sure?</strong>{" "}
-                    1 hr (Quick inquiry) &middot; 1 hr 30 min (Floor plan) &middot; 2 hrs (Full renovation) &middot; 2.5 - 3 hrs (Blueprint / Site visit)
-                  </>
-                )}
-              </div>
+              {duration && DURATION_CARD_META[duration] && (
+                <div
+                  style={{
+                    marginTop: 10,
+                    padding: "9px 12px",
+                    borderRadius: 8,
+                    border: "1px solid var(--border)",
+                    background: "var(--surface-alt)",
+                    fontSize: 12.5,
+                    color: "var(--ink-muted)",
+                    lineHeight: 1.45
+                  }}
+                >
+                  <strong style={{ color: "var(--ink)" }}>
+                    {DURATION_CARD_META[duration].tag}:
+                  </strong>{" "}
+                  {DURATION_CARD_META[duration].desc}.
+                </div>
+              )}
             </div>
 
             {!duration ? (
