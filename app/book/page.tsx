@@ -383,9 +383,9 @@ export default function BookPage() {
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <span
                   style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: "50%",
+                    width: 14,
+                    height: 4,
+                    borderRadius: 999,
                     background: "var(--ink-faint)",
                     display: "inline-block"
                   }}

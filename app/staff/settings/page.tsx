@@ -280,9 +280,9 @@ export default function StaffSettingsPage() {
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <span
               style={{
-                width: 8,
-                height: 8,
-                borderRadius: "50%",
+                width: 14,
+                height: 4,
+                borderRadius: 999,
                 background: "var(--ochre)",
                 display: "inline-block"
               }}
@@ -292,9 +292,9 @@ export default function StaffSettingsPage() {
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <span
               style={{
-                width: 8,
-                height: 8,
-                borderRadius: "50%",
+                width: 14,
+                height: 4,
+                borderRadius: 999,
                 background: "var(--crimson)",
                 display: "inline-block"
               }}
