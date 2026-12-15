@@ -29,6 +29,42 @@ const BOOKED_MINUTES_BY_DATE: Record<string, number[]> = {
   "2026-12-11": [930]
 };
 
+const CONSULTATION_PURPOSES = [
+  {
+    value: "initial",
+    label: "Initial Inquiry / Quick Idea Chat",
+    recommendedMins: 60
+  },
+  {
+    value: "layout",
+    label: "Floor Plan & Space Layout Review",
+    recommendedMins: 90
+  },
+  {
+    value: "renovation",
+    label: "Full Home / Condo Renovation Planning",
+    recommendedMins: 120
+  },
+  {
+    value: "blueprint",
+    label: "Multi-Storey / Blueprint & Material Review",
+    recommendedMins: 150
+  },
+  {
+    value: "site-walkthrough",
+    label: "On-Site Walkthrough / Large Commercial Project",
+    recommendedMins: 180
+  }
+];
+
+const DURATION_GUIDES: Record<string, string> = {
+  "1 hour": "Best for initial inquiry, budget check, or single-room design advice.",
+  "1 hour 30 minutes": "Best for floor plan review, layout ideas, and moodboard discussion.",
+  "2 hours": "Best for full home/condo renovation planning across multiple spaces.",
+  "2 hours 30 minutes": "Best for multi-storey design or detailed blueprint & technical review.",
+  "3 hours": "Best for on-site walkthroughs, full-scale builds, or commercial fit-outs."
+};
+
 export default function BookPage() {
   const router = useRouter();
   const [activeMonthIndex, setActiveMonthIndex] = useState(0);
@@ -39,6 +75,7 @@ export default function BookPage() {
   const [blockedSet, setBlockedSet] = useState<Set<string>>(new Set(["2026-12-25", "2027-1-1"]));
 
   const [duration, setDuration] = useState("");
+  const [consultPurpose, setConsultPurpose] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
   const [consultType, setConsultType] = useState("");
   const [consultLocation, setConsultLocation] = useState("");
@@ -365,28 +402,110 @@ export default function BookPage() {
 
             <div className="divider"></div>
 
-            <div className="form-group" style={{ maxWidth: 320, marginBottom: 20 }}>
-              <label htmlFor="session_duration">Session Duration</label>
-              <select
-                id="session_duration"
-                value={duration}
-                onChange={(e) => {
-                  setDuration(e.target.value);
-                  setSelectedTime("");
-                  setErrorMsg("");
+            <div className="grid-2" style={{ marginBottom: 14, alignItems: "start" }}>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label htmlFor="consult_purpose">
+                  What are you consulting about?{" "}
+                  <span style={{ fontWeight: 400, color: "var(--ink-faint)" }}>(Optional Guide)</span>
+                </label>
+                <select
+                  id="consult_purpose"
+                  value={consultPurpose}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setConsultPurpose(val);
+                    const matched = CONSULTATION_PURPOSES.find((p) => p.value === val);
+                    if (matched && allowedDurationOptions.length > 0) {
+                      const exactOrBest =
+                        allowedDurationOptions.find((o) => o.mins === matched.recommendedMins) ||
+                        [...allowedDurationOptions]
+                          .reverse()
+                          .find((o) => o.mins <= matched.recommendedMins) ||
+                        allowedDurationOptions[allowedDurationOptions.length - 1];
+                      if (exactOrBest) {
+                        setDuration(exactOrBest.label);
+                        setSelectedTime("");
+                      }
+                    }
+                    setErrorMsg("");
+                  }}
+                >
+                  <option value="">Not sure? Pick your project scope...</option>
+                  {CONSULTATION_PURPOSES.map((p) => (
+                    <option key={p.value} value={p.value}>
+                      {p.label}
+                    </option>
+                  ))}
+                </select>
+                <p className="field-hint">
+                  Select your scope and we will recommend a suitable duration.
+                </p>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label htmlFor="session_duration">Session Duration</label>
+                <select
+                  id="session_duration"
+                  value={duration}
+                  onChange={(e) => {
+                    setDuration(e.target.value);
+                    setSelectedTime("");
+                    setErrorMsg("");
+                  }}
+                >
+                  <option value="" disabled>
+                    Select session duration...
+                  </option>
+                  {allowedDurationOptions.map((opt) => {
+                    const matchedPurpose = CONSULTATION_PURPOSES.find(
+                      (p) => p.value === consultPurpose
+                    );
+                    const isRecommended =
+                      matchedPurpose &&
+                      (allowedDurationOptions.find(
+                        (o) => o.mins === matchedPurpose.recommendedMins
+                      )?.label === opt.label ||
+                        (!allowedDurationOptions.some(
+                          (o) => o.mins === matchedPurpose.recommendedMins
+                        ) &&
+                          allowedDurationOptions[allowedDurationOptions.length - 1]?.label ===
+                            opt.label));
+                    return (
+                      <option key={opt.label} value={opt.label}>
+                        {opt.label}
+                        {isRecommended ? " (Recommended)" : ""}
+                      </option>
+                    );
+                  })}
+                </select>
+                <p className="field-hint">
+                  {duration && DURATION_GUIDES[duration]
+                    ? DURATION_GUIDES[duration]
+                    : "Choose how long you need before viewing open time slots."}
+                </p>
+              </div>
+            </div>
+
+            {!duration && (
+              <div
+                style={{
+                  padding: "10px 14px",
+                  borderRadius: 8,
+                  border: "1px solid var(--line)",
+                  background: "var(--surface)",
+                  fontSize: 12,
+                  color: "var(--ink-muted)",
+                  marginBottom: 16,
+                  lineHeight: 1.6
                 }}
               >
-                <option value="" disabled>
-                  Select session duration...
-                </option>
-                {allowedDurationOptions.map((opt) => (
-                  <option key={opt.label} value={opt.label}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-              <p className="field-hint">Choose how long you need before viewing open time slots.</p>
-            </div>
+                <strong style={{ color: "var(--ink)" }}>Duration Guide:</strong>{" "}
+                <strong>1 hr</strong> (Quick inquiry) &middot;{" "}
+                <strong>1 hr 30 min</strong> (Floor plan review) &middot;{" "}
+                <strong>2 hrs</strong> (Full renovation) &middot;{" "}
+                <strong>2.5 - 3 hrs</strong> (Blueprint / Site visit)
+              </div>
+            )}
 
             {!duration ? (
               <div className="notice" style={{ marginBottom: 0 }}>
