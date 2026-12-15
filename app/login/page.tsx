@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
+import { DEFAULT_USERS, StudioUser, getUsersList } from "@/lib/studio-data";
 
 function LoginContent() {
   const router = useRouter();
@@ -14,6 +15,23 @@ function LoginContent() {
   const [signupPhone, setSignupPhone] = useState("");
   const [signupEmail, setSignupEmail] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
+  const [staffMembers, setStaffMembers] = useState<StudioUser[]>(
+    DEFAULT_USERS.filter((u) => u.role === "staff" && u.active)
+  );
+  const [selectedStaff, setSelectedStaff] = useState("Ar. Hakim Razak");
+
+  useEffect(() => {
+    const activeStaff = getUsersList().filter((u) => u.role === "staff" && u.active);
+    if (activeStaff.length > 0) {
+      setStaffMembers(activeStaff);
+      const saved = localStorage.getItem("robeen_staff_name");
+      if (saved && activeStaff.some((s) => s.name === saved)) {
+        setSelectedStaff(saved);
+      } else {
+        setSelectedStaff(activeStaff[0].name);
+      }
+    }
+  }, []);
 
   const searchParams =
     typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
@@ -110,9 +128,32 @@ function LoginContent() {
               Team Access
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <Link href="/staff/dashboard" className="btn btn-secondary">
+              <div className="form-group" style={{ marginBottom: 4 }}>
+                <label htmlFor="staff_account" style={{ fontSize: 12 }}>
+                  Staff Account
+                </label>
+                <select
+                  id="staff_account"
+                  value={selectedStaff}
+                  onChange={(e) => setSelectedStaff(e.target.value)}
+                >
+                  {staffMembers.map((s) => (
+                    <option key={s.id} value={s.name}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  localStorage.setItem("robeen_staff_name", selectedStaff);
+                  router.push("/staff/dashboard");
+                }}
+              >
                 Sign In as Staff &rarr; Staff Dashboard
-              </Link>
+              </button>
               <Link href="/admin/dashboard" className="btn btn-secondary">
                 Sign In as Admin &rarr; Admin Dashboard
               </Link>

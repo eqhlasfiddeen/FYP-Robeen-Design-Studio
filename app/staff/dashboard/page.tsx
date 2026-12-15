@@ -7,7 +7,8 @@ import {
   BookingRecord,
   SAMPLE_STAFF_APPOINTMENTS,
   STATUS_CLASS,
-  getRescheduledMap
+  getRescheduledMap,
+  getUsersList
 } from "@/lib/studio-data";
 
 const STAFF_SIDEBAR = [
@@ -26,8 +27,17 @@ export default function StaffDashboardPage() {
   });
   const [staffBookings, setStaffBookings] = useState<BookingRecord[]>([]);
   const [rescheduledMap, setRescheduledMap] = useState<Record<string, Partial<BookingRecord>>>({});
+  const [staffName, setStaffName] = useState("Ar. Hakim Razak");
 
   useEffect(() => {
+    const savedStaff = localStorage.getItem("robeen_staff_name");
+    if (savedStaff) {
+      setStaffName(savedStaff);
+    } else {
+      const firstActiveStaff = getUsersList().find((u) => u.role === "staff" && u.active);
+      if (firstActiveStaff) setStaffName(firstActiveStaff.name);
+    }
+
     const params = new URLSearchParams(window.location.search);
     if (params.get("created") === "1") setCreatedBanner(true);
 
@@ -99,7 +109,7 @@ export default function StaffDashboardPage() {
         }}
       >
         <div>
-          <p className="eyebrow">Centralized Schedule</p>
+          <p className="eyebrow">Centralized Schedule &middot; {staffName}</p>
           <h1 style={{ margin: 0, fontSize: 36 }}>Upcoming Consultations</h1>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>

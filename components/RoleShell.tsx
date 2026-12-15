@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { getUsersList } from "@/lib/studio-data";
 
 type Role = "client" | "staff" | "admin";
 
@@ -27,6 +28,7 @@ export function RoleShell({
   const router = useRouter();
   const [dark, setDark] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [staffName, setStaffName] = useState("Ar. Hakim Razak");
   const [ready, setReady] = useState(!requireClientAuth);
 
   useEffect(() => {
@@ -34,6 +36,14 @@ export function RoleShell({
     if (savedTheme === "dark") {
       document.documentElement.setAttribute("data-theme", "dark");
       setDark(true);
+    }
+
+    const savedStaff = localStorage.getItem("robeen_staff_name");
+    if (savedStaff) {
+      setStaffName(savedStaff);
+    } else {
+      const firstStaff = getUsersList().find((u) => u.role === "staff" && u.active);
+      if (firstStaff) setStaffName(firstStaff.name);
     }
 
     const clientAuthed = localStorage.getItem("robeen_client_signed_in") === "true";
@@ -236,9 +246,26 @@ export function RoleShell({
                 )}
               </>
             ) : (
-              <Link href="/login" className="btn btn-ghost btn-sm">
-                Sign Out
-              </Link>
+              <>
+                {role === "staff" && (
+                  <span
+                    style={{
+                      fontSize: 12.5,
+                      fontWeight: 600,
+                      color: "var(--ink)",
+                      background: "var(--surface-alt)",
+                      border: "1px solid var(--border)",
+                      padding: "5px 10px",
+                      borderRadius: 4
+                    }}
+                  >
+                    {staffName}
+                  </span>
+                )}
+                <Link href="/login" className="btn btn-ghost btn-sm">
+                  Sign Out
+                </Link>
+              </>
             )}
           </div>
         </div>
