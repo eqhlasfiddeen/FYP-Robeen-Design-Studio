@@ -19,22 +19,18 @@ export const STUDIO_LABEL = "Robeen Design Studio, KL";
 const FAST_RASTER_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
-    "carto-voyager": {
+    "osm-raster": {
       type: "raster",
-      tiles: [
-        "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",
-        "https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",
-        "https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png"
-      ],
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
       tileSize: 256,
-      attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
+      attribution: "&copy; OpenStreetMap contributors"
     }
   },
   layers: [
     {
-      id: "carto-voyager-layer",
+      id: "osm-raster-layer",
       type: "raster",
-      source: "carto-voyager",
+      source: "osm-raster",
       minzoom: 0,
       maxzoom: 19
     }
