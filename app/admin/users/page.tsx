@@ -243,18 +243,24 @@ export default function AdminUsersPage() {
                       </span>
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        className={`btn btn-sm ${u.active ? "btn-danger-outline" : "btn-sage"}`}
-                        onClick={() => {
-                          const next = users.map((x) =>
-                            x.id === u.id ? { ...x, active: !x.active } : x
-                          );
-                          persist(next, `${u.name} is now ${!u.active ? "Active" : "Inactive"}.`);
-                        }}
-                      >
-                        {u.active ? "Deactivate" : "Activate"}
-                      </button>
+                      {u.role === "admin" && u.active ? (
+                        <span style={{ fontSize: 12.5, color: "var(--ink-faint)" }}>
+                          Protected
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          className={`btn btn-sm ${u.active ? "btn-danger-outline" : "btn-sage"}`}
+                          onClick={() => {
+                            const next = users.map((x) =>
+                              x.id === u.id ? { ...x, active: !x.active } : x
+                            );
+                            persist(next, `${u.name} is now ${!u.active ? "Active" : "Inactive"}.`);
+                          }}
+                        >
+                          {u.active ? "Deactivate" : "Activate"}
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))
