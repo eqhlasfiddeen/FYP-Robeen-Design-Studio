@@ -408,16 +408,16 @@ export default function BookPage() {
                 }}
               >
                 <h3 style={{ margin: 0 }}>Session Duration</h3>
-                <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>
-                  Pick the option that best matches your project scope
+                <span style={{ fontSize: 12, color: "var(--ink-muted)" }}>
+                  Select based on your project scope
                 </span>
               </div>
 
               <div
                 style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-                  gap: 10
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 8
                 }}
               >
                 {allowedDurationOptions.map((opt) => {
@@ -438,47 +438,43 @@ export default function BookPage() {
                         setErrorMsg("");
                       }}
                       style={{
-                        alignItems: "flex-start",
-                        textAlign: "left",
-                        padding: "12px 14px",
-                        gap: 6
+                        flex: "1 1 auto",
+                        justifyContent: "center",
+                        padding: "9px 14px",
+                        minWidth: 108
                       }}
                     >
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          width: "100%",
-                          gap: 6
-                        }}
-                      >
-                        <span className="slot-time">{meta.shortTitle}</span>
-                        <span
-                          style={{
-                            fontSize: 10.5,
-                            fontWeight: 600,
-                            textTransform: "uppercase",
-                            letterSpacing: "0.04em",
-                            opacity: 0.78
-                          }}
-                        >
-                          {meta.tag}
-                        </span>
-                      </div>
-                      <span
-                        className="slot-meta"
-                        style={{
-                          fontSize: 11.5,
-                          lineHeight: 1.35,
-                          textAlign: "left"
-                        }}
-                      >
-                        {meta.desc}
-                      </span>
+                      <span className="slot-time">{meta.shortTitle}</span>
                     </button>
                   );
                 })}
+              </div>
+
+              <div
+                style={{
+                  marginTop: 10,
+                  padding: "9px 12px",
+                  borderRadius: 8,
+                  border: "1px solid var(--border)",
+                  background: "var(--surface-alt)",
+                  fontSize: 12.5,
+                  color: "var(--ink-muted)",
+                  lineHeight: 1.45
+                }}
+              >
+                {duration && DURATION_CARD_META[duration] ? (
+                  <>
+                    <strong style={{ color: "var(--ink)" }}>
+                      {DURATION_CARD_META[duration].tag}:
+                    </strong>{" "}
+                    {DURATION_CARD_META[duration].desc}.
+                  </>
+                ) : (
+                  <>
+                    <strong style={{ color: "var(--ink)" }}>Not sure?</strong>{" "}
+                    1 hr (Quick inquiry) &middot; 1 hr 30 min (Floor plan) &middot; 2 hrs (Full renovation) &middot; 2.5 - 3 hrs (Blueprint / Site visit)
+                  </>
+                )}
               </div>
             </div>
 
