@@ -134,6 +134,7 @@ export function ConsultationMapPicker({
   const [showDropdown, setShowDropdown] = useState(false);
   const [locating, setLocating] = useState(false);
   const [statusNote, setStatusNote] = useState("");
+  const [pinLockedForAddressEdit, setPinLockedForAddressEdit] = useState(false);
   const skipNextSearchRef = useRef(false);
 
   async function reverseGeocode(pos: LatLng) {
@@ -263,6 +264,8 @@ export function ConsultationMapPicker({
         const pos = { lat: e.lngLat.lat, lng: e.lngLat.lng };
         marker.setLngLat([pos.lng, pos.lat]);
         mapInstance?.easeTo({ center: [pos.lng, pos.lat], duration: 250 });
+        setPinLockedForAddressEdit(true);
+        setSuggestions([]);
         setShowDropdown(false);
         setStatusNote("");
         void reverseGeocode(pos);
@@ -273,6 +276,8 @@ export function ConsultationMapPicker({
         const ll = marker.getLngLat();
         const pos = { lat: ll.lat, lng: ll.lng };
         mapInstance?.easeTo({ center: [pos.lng, pos.lat], duration: 250 });
+        setPinLockedForAddressEdit(true);
+        setSuggestions([]);
         setShowDropdown(false);
         setStatusNote("");
         void reverseGeocode(pos);
@@ -326,7 +331,7 @@ export function ConsultationMapPicker({
 
   // Debounced Photon address search biased to Malaysia in custom mode
   useEffect(() => {
-    if (mode !== "custom") return;
+    if (mode !== "custom" || pinLockedForAddressEdit) return;
 
     if (skipNextSearchRef.current) {
       skipNextSearchRef.current = false;
@@ -387,13 +392,14 @@ export function ConsultationMapPicker({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [address, mode]);
+  }, [address, mode, pinLockedForAddressEdit]);
 
   function handleSelectSuggestion(item: AddressSuggestion) {
     const pos = { lat: item.lat, lng: item.lng };
     skipNextSearchRef.current = true;
     onAddressChange(item.label);
     onCoordsChange(pos);
+    setPinLockedForAddressEdit(true);
     setSuggestions([]);
     setShowDropdown(false);
     setStatusNote("");
@@ -421,6 +427,9 @@ export function ConsultationMapPicker({
           markerRef.current.setLngLat([pos.lng, pos.lat]);
           mapRef.current.flyTo({ center: [pos.lng, pos.lat], zoom: 16, duration: 500 });
         }
+        setPinLockedForAddressEdit(true);
+        setSuggestions([]);
+        setShowDropdown(false);
         setLocating(false);
         void reverseGeocode(pos);
       },
@@ -525,10 +534,35 @@ export function ConsultationMapPicker({
             </div>
           )}
 
-          <p className="field-hint" style={{ marginTop: 6 }}>
-            {searching
-              ? "Searching Malaysian addresses..."
-              : "Type to search address, or click / drag the pin on the map."}
+          <p className="field-hint" style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+            <span>
+              {searching
+                ? "Searching Malaysian addresses..."
+                : pinLockedForAddressEdit && coords
+                  ? "Pin locked on map. You can edit the address above without moving the pin."
+                  : "Type to search address, or click / drag the pin on the map."}
+            </span>
+            {pinLockedForAddressEdit && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPinLockedForAddressEdit(false);
+                  setStatusNote("");
+                }}
+                style={{
+                  background: "none",
+                  border: "none",
+                  padding: 0,
+                  fontSize: "inherit",
+                  fontWeight: 600,
+                  textDecoration: "underline",
+                  color: "var(--ink)",
+                  cursor: "pointer"
+                }}
+              >
+                Search another place
+              </button>
+            )}
           </p>
         </div>
       )}
