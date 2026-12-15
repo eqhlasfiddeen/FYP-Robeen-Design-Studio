@@ -194,13 +194,13 @@ export default function HomePage() {
               </a>
             </div>
             <div>
-              <p className="eyebrow">Studio PIC &amp; Inquiries</p>
-              <h3 style={{ marginBottom: 8 }}>Direct Contact</h3>
+              <p className="eyebrow">Contact</p>
+              <h3 style={{ marginBottom: 8 }}>Studio Inquiries</h3>
               <p style={{ fontSize: 14, color: "var(--ink-muted)", margin: "0 0 10px" }}>
                 For urgent booking inquiries, site visit coordination, or consultation assistance:
               </p>
               <p style={{ fontSize: 15, fontWeight: 600, margin: 0, color: "var(--ink)" }}>
-                PIC Contact: {STUDIO_CONTACT.phone}
+                {STUDIO_CONTACT.phone}
               </p>
             </div>
           </div>
