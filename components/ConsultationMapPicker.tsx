@@ -138,6 +138,8 @@ export function ConsultationMapPicker({
 
   async function reverseGeocode(pos: LatLng) {
     onCoordsChangeRef.current(pos);
+
+    // 1. Try Photon reverse geocoding
     try {
       const photonRes = await fetch(
         `https://photon.komoot.io/reverse?lat=${pos.lat}&lon=${pos.lng}&lang=en`
@@ -154,21 +156,64 @@ export function ConsultationMapPicker({
           }
         }
       }
+    } catch {
+      // Continue to fallback providers
+    }
 
+    // 2. Try Nominatim reverse geocoding
+    try {
       const nomRes = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.lat}&lon=${pos.lng}&zoom=18&addressdetails=1`,
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${pos.lat}&lon=${pos.lng}&addressdetails=1`,
         { headers: { "Accept-Language": "en" } }
       );
-      if (!nomRes.ok) throw new Error("Reverse geocode failed");
-      const nomData = (await nomRes.json()) as { display_name?: string };
-      skipNextSearchRef.current = true;
-      onAddressChangeRef.current(
-        nomData.display_name || `${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`
-      );
+      if (nomRes.ok) {
+        const nomData = (await nomRes.json()) as { display_name?: string };
+        if (nomData.display_name) {
+          skipNextSearchRef.current = true;
+          onAddressChangeRef.current(nomData.display_name);
+          return;
+        }
+      }
     } catch {
-      skipNextSearchRef.current = true;
-      onAddressChangeRef.current(`${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`);
+      // Continue to BigDataCloud fallback
     }
+
+    // 3. Try BigDataCloud CORS-friendly client reverse geocoding
+    try {
+      const bdcRes = await fetch(
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${pos.lat}&longitude=${pos.lng}&localityLanguage=en`
+      );
+      if (bdcRes.ok) {
+        const bdcData = (await bdcRes.json()) as {
+          locality?: string;
+          city?: string;
+          principalSubdivision?: string;
+          countryName?: string;
+        };
+        const parts: string[] = [];
+        for (const p of [
+          bdcData.locality,
+          bdcData.city,
+          bdcData.principalSubdivision,
+          bdcData.countryName
+        ]) {
+          const trimmed = p?.trim();
+          if (trimmed && !parts.some((x) => x.toLowerCase() === trimmed.toLowerCase())) {
+            parts.push(trimmed);
+          }
+        }
+        if (parts.length > 0) {
+          skipNextSearchRef.current = true;
+          onAddressChangeRef.current(parts.join(", "));
+          return;
+        }
+      }
+    } catch {
+      // Fall back to coordinates below
+    }
+
+    skipNextSearchRef.current = true;
+    onAddressChangeRef.current(`${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`);
   }
 
   useEffect(() => {
