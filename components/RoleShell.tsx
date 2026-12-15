@@ -298,14 +298,7 @@ export function RoleShell({
           <strong>{STUDIO_CONTACT.name}</strong> &middot; {STUDIO_CONTACT.address}
         </div>
         <div style={{ marginTop: 4 }}>
-          Studio PIC:{" "}
-          <a
-            href={STUDIO_CONTACT.phoneHref}
-            style={{ fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 3 }}
-          >
-            {STUDIO_CONTACT.phone}
-          </a>{" "}
-          &middot; Mon&ndash;Sun
+          Studio PIC: <span style={{ fontWeight: 600 }}>{STUDIO_CONTACT.phone}</span> &middot; Mon&ndash;Sun
         </div>
       </footer>
     </>

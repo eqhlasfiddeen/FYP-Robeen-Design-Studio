@@ -199,13 +199,9 @@ export default function HomePage() {
               <p style={{ fontSize: 14, color: "var(--ink-muted)", margin: "0 0 10px" }}>
                 For urgent booking inquiries, site visit coordination, or consultation assistance:
               </p>
-              <a
-                href={STUDIO_CONTACT.phoneHref}
-                className="btn btn-secondary btn-sm"
-                style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-              >
-                Call / WhatsApp PIC: {STUDIO_CONTACT.phone}
-              </a>
+              <p style={{ fontSize: 15, fontWeight: 600, margin: 0, color: "var(--ink)" }}>
+                PIC Contact: {STUDIO_CONTACT.phone}
+              </p>
             </div>
           </div>
         </section>
