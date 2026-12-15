@@ -1,7 +1,7 @@
 "use client";
 
-import "leaflet/dist/leaflet.css";
-import type * as LeafletNS from "leaflet";
+import "maplibre-gl/dist/maplibre-gl.css";
+import type * as maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 
 export interface LatLng {
@@ -16,11 +16,39 @@ export const STUDIO_COORDS: LatLng = {
 
 export const STUDIO_LABEL = "Robeen Design Studio, KL";
 
-interface NominatimResult {
-  place_id: number;
-  display_name: string;
-  lat: string;
-  lon: string;
+const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+
+interface PhotonProperties {
+  osm_id?: number;
+  name?: string;
+  housenumber?: string;
+  street?: string;
+  district?: string;
+  locality?: string;
+  city?: string;
+  county?: string;
+  state?: string;
+  postcode?: string;
+  country?: string;
+  countrycode?: string;
+}
+
+interface PhotonFeature {
+  geometry: {
+    coordinates: [number, number]; // [lng, lat]
+  };
+  properties: PhotonProperties;
+}
+
+interface PhotonResponse {
+  features?: PhotonFeature[];
+}
+
+interface AddressSuggestion {
+  id: string;
+  label: string;
+  lat: number;
+  lng: number;
 }
 
 interface ConsultationMapPickerProps {
@@ -31,17 +59,34 @@ interface ConsultationMapPickerProps {
   onCoordsChange: (coords: LatLng | null) => void;
 }
 
-function createPinIcon(L: typeof LeafletNS) {
-  return L.divIcon({
-    className: "",
-    iconSize: [28, 38],
-    iconAnchor: [14, 38],
-    popupAnchor: [0, -34],
-    html: `<svg width="28" height="38" viewBox="0 0 28 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M14 0C6.268 0 0 6.268 0 14C0 24.5 14 38 14 38C14 38 28 24.5 28 14C28 6.268 21.732 0 14 0Z" fill="#18181B"/>
-      <circle cx="14" cy="14" r="5.5" fill="#FFFFFF"/>
-    </svg>`
-  });
+function formatPhotonAddress(p: PhotonProperties): string {
+  const streetLine = [p.housenumber, p.street].filter(Boolean).join(" ").trim();
+  const area = p.district || p.locality;
+  const cityLine = [p.postcode, p.city || p.county].filter(Boolean).join(" ").trim();
+  const rawParts = [p.name, streetLine, area, cityLine, p.state];
+
+  const unique: string[] = [];
+  for (const part of rawParts) {
+    if (!part) continue;
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    if (!unique.some((existing) => existing.toLowerCase() === trimmed.toLowerCase())) {
+      unique.push(trimmed);
+    }
+  }
+  return unique.join(", ");
+}
+
+function createPinElement(): HTMLDivElement {
+  const el = document.createElement("div");
+  el.style.width = "28px";
+  el.style.height = "38px";
+  el.style.cursor = "pointer";
+  el.innerHTML = `<svg width="28" height="38" viewBox="0 0 28 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M14 0C6.268 0 0 6.268 0 14C0 24.5 14 38 14 38C14 38 28 24.5 28 14C28 6.268 21.732 0 14 0Z" fill="#18181B"/>
+    <circle cx="14" cy="14" r="5.5" fill="#FFFFFF"/>
+  </svg>`;
+  return el;
 }
 
 export function ConsultationMapPicker({
@@ -52,8 +97,8 @@ export function ConsultationMapPicker({
   onCoordsChange
 }: ConsultationMapPickerProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<LeafletNS.Map | null>(null);
-  const markerRef = useRef<LeafletNS.Marker | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const markerRef = useRef<maplibregl.Marker | null>(null);
 
   const onAddressChangeRef = useRef(onAddressChange);
   const onCoordsChangeRef = useRef(onCoordsChange);
@@ -61,7 +106,7 @@ export function ConsultationMapPicker({
   onCoordsChangeRef.current = onCoordsChange;
 
   const [mapReady, setMapReady] = useState(false);
-  const [suggestions, setSuggestions] = useState<NominatimResult[]>([]);
+  const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
   const [searching, setSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -71,15 +116,31 @@ export function ConsultationMapPicker({
   async function reverseGeocode(pos: LatLng) {
     onCoordsChangeRef.current(pos);
     try {
-      const res = await fetch(
+      const photonRes = await fetch(
+        `https://photon.komoot.io/reverse?lat=${pos.lat}&lon=${pos.lng}&lang=en`
+      );
+      if (photonRes.ok) {
+        const photonData = (await photonRes.json()) as PhotonResponse;
+        const first = photonData.features?.[0];
+        if (first) {
+          const formatted = formatPhotonAddress(first.properties);
+          if (formatted) {
+            skipNextSearchRef.current = true;
+            onAddressChangeRef.current(formatted);
+            return;
+          }
+        }
+      }
+
+      const nomRes = await fetch(
         `https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.lat}&lon=${pos.lng}&zoom=18&addressdetails=1`,
         { headers: { "Accept-Language": "en" } }
       );
-      if (!res.ok) throw new Error("Reverse geocode failed");
-      const data = (await res.json()) as { display_name?: string };
+      if (!nomRes.ok) throw new Error("Reverse geocode failed");
+      const nomData = (await nomRes.json()) as { display_name?: string };
       skipNextSearchRef.current = true;
       onAddressChangeRef.current(
-        data.display_name || `${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`
+        nomData.display_name || `${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`
       );
     } catch {
       skipNextSearchRef.current = true;
@@ -91,52 +152,62 @@ export function ConsultationMapPicker({
     if (!mapContainerRef.current) return;
 
     let cancelled = false;
-    let mapInstance: LeafletNS.Map | null = null;
+    let mapInstance: maplibregl.Map | null = null;
 
     async function initMap() {
-      const L = (await import("leaflet")).default;
+      const maplibreglModule = await import("maplibre-gl");
       if (cancelled || !mapContainerRef.current) return;
 
       const initialPos = mode === "studio" ? STUDIO_COORDS : coords || STUDIO_COORDS;
       const initialZoom = mode === "studio" ? 15 : coords ? 16 : 12;
 
-      mapInstance = L.map(mapContainerRef.current, {
-        center: [initialPos.lat, initialPos.lng],
-        zoom: initialZoom
+      mapInstance = new maplibreglModule.Map({
+        container: mapContainerRef.current,
+        style: OPENFREEMAP_STYLE,
+        center: [initialPos.lng, initialPos.lat],
+        zoom: initialZoom,
+        attributionControl: { compact: true }
       });
 
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap contributors",
-        maxZoom: 19
-      }).addTo(mapInstance);
+      mapInstance.addControl(
+        new maplibreglModule.NavigationControl({ showCompass: false }),
+        "top-right"
+      );
 
-      const marker = L.marker([initialPos.lat, initialPos.lng], {
+      const marker = new maplibreglModule.Marker({
+        element: createPinElement(),
         draggable: mode === "custom",
-        icon: createPinIcon(L),
-        title: mode === "studio" ? STUDIO_LABEL : "Selected Consultation Location"
-      }).addTo(mapInstance);
+        anchor: "bottom"
+      })
+        .setLngLat([initialPos.lng, initialPos.lat])
+        .addTo(mapInstance);
 
       if (mode === "studio") {
-        marker.bindPopup(STUDIO_LABEL);
+        const popup = new maplibreglModule.Popup({ offset: 32 }).setText(STUDIO_LABEL);
+        marker.setPopup(popup);
       } else {
-        mapInstance.on("click", (e: LeafletNS.LeafletMouseEvent) => {
-          const pos = { lat: e.latlng.lat, lng: e.latlng.lng };
-          marker.setLatLng([pos.lat, pos.lng]);
-          mapInstance?.panTo([pos.lat, pos.lng]);
+        mapInstance.on("click", (e) => {
+          const pos = { lat: e.lngLat.lat, lng: e.lngLat.lng };
+          marker.setLngLat([pos.lng, pos.lat]);
+          mapInstance?.easeTo({ center: [pos.lng, pos.lat], duration: 300 });
           setShowDropdown(false);
           setStatusNote("");
           void reverseGeocode(pos);
         });
 
         marker.on("dragend", () => {
-          const ll = marker.getLatLng();
+          const ll = marker.getLngLat();
           const pos = { lat: ll.lat, lng: ll.lng };
-          mapInstance?.panTo([pos.lat, pos.lng]);
+          mapInstance?.easeTo({ center: [pos.lng, pos.lat], duration: 300 });
           setShowDropdown(false);
           setStatusNote("");
           void reverseGeocode(pos);
         });
       }
+
+      mapInstance.on("load", () => {
+        if (!cancelled) setMapReady(true);
+      });
 
       mapRef.current = mapInstance;
       markerRef.current = marker;
@@ -158,7 +229,7 @@ export function ConsultationMapPicker({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
-  // Debounced Nominatim address search in custom mode
+  // Debounced Photon address search biased to Malaysia in custom mode
   useEffect(() => {
     if (mode !== "custom") return;
 
@@ -179,18 +250,35 @@ export function ConsultationMapPicker({
       setSearching(true);
       try {
         const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&countrycodes=my&limit=5&q=${encodeURIComponent(
+          `https://photon.komoot.io/api/?q=${encodeURIComponent(
             query
-          )}`,
-          {
-            signal: controller.signal,
-            headers: { "Accept-Language": "en" }
-          }
+          )}&lat=${STUDIO_COORDS.lat}&lon=${STUDIO_COORDS.lng}&limit=8&lang=en`,
+          { signal: controller.signal }
         );
-        if (!res.ok) throw new Error("Search failed");
-        const data = (await res.json()) as NominatimResult[];
-        setSuggestions(data);
-        setShowDropdown(data.length > 0);
+        if (!res.ok) throw new Error("Photon search failed");
+        const data = (await res.json()) as PhotonResponse;
+        const features = data.features || [];
+
+        const myFeatures = features.filter(
+          (f) => f.properties.countrycode?.toUpperCase() === "MY"
+        );
+        const prioritized = (myFeatures.length > 0 ? myFeatures : features).slice(0, 5);
+
+        const mapped: AddressSuggestion[] = prioritized
+          .map((f, idx) => {
+            const [lng, lat] = f.geometry.coordinates;
+            const label = formatPhotonAddress(f.properties);
+            return {
+              id: `${f.properties.osm_id || idx}-${lat}-${lng}`,
+              label,
+              lat,
+              lng
+            };
+          })
+          .filter((item) => item.label.length > 0);
+
+        setSuggestions(mapped);
+        setShowDropdown(mapped.length > 0);
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
           setSuggestions([]);
@@ -198,7 +286,7 @@ export function ConsultationMapPicker({
       } finally {
         setSearching(false);
       }
-    }, 450);
+    }, 350);
 
     return () => {
       clearTimeout(timer);
@@ -206,18 +294,18 @@ export function ConsultationMapPicker({
     };
   }, [address, mode]);
 
-  function handleSelectSuggestion(item: NominatimResult) {
-    const pos = { lat: Number(item.lat), lng: Number(item.lon) };
+  function handleSelectSuggestion(item: AddressSuggestion) {
+    const pos = { lat: item.lat, lng: item.lng };
     skipNextSearchRef.current = true;
-    onAddressChange(item.display_name);
+    onAddressChange(item.label);
     onCoordsChange(pos);
     setSuggestions([]);
     setShowDropdown(false);
     setStatusNote("");
 
     if (mapRef.current && markerRef.current) {
-      markerRef.current.setLatLng([pos.lat, pos.lng]);
-      mapRef.current.setView([pos.lat, pos.lng], 16);
+      markerRef.current.setLngLat([pos.lng, pos.lat]);
+      mapRef.current.flyTo({ center: [pos.lng, pos.lat], zoom: 16, duration: 500 });
     }
   }
 
@@ -235,8 +323,8 @@ export function ConsultationMapPicker({
           lng: position.coords.longitude
         };
         if (mapRef.current && markerRef.current) {
-          markerRef.current.setLatLng([pos.lat, pos.lng]);
-          mapRef.current.setView([pos.lat, pos.lng], 16);
+          markerRef.current.setLngLat([pos.lng, pos.lat]);
+          mapRef.current.flyTo({ center: [pos.lng, pos.lat], zoom: 16, duration: 500 });
         }
         setLocating(false);
         void reverseGeocode(pos);
@@ -320,7 +408,7 @@ export function ConsultationMapPicker({
             >
               {suggestions.map((item) => (
                 <button
-                  key={item.place_id}
+                  key={item.id}
                   type="button"
                   onClick={() => handleSelectSuggestion(item)}
                   style={{
@@ -336,7 +424,7 @@ export function ConsultationMapPicker({
                     cursor: "pointer"
                   }}
                 >
-                  {item.display_name}
+                  {item.label}
                 </button>
               ))}
             </div>
@@ -344,7 +432,7 @@ export function ConsultationMapPicker({
 
           <p className="field-hint" style={{ marginTop: 6 }}>
             {searching
-              ? "Searching addresses..."
+              ? "Searching Malaysian addresses..."
               : "Type to search address, or click / drag the pin on the map."}
           </p>
         </div>
