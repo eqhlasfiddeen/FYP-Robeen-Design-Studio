@@ -17,10 +17,30 @@ export default function AdminUsersPage() {
   const [newEmail, setNewEmail] = useState("");
   const [newRole, setNewRole] = useState<"staff" | "admin">("staff");
   const [notice, setNotice] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [roleFilter, setRoleFilter] = useState<"all" | StudioUser["role"]>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
 
   useEffect(() => {
     setUsers(getUsersList());
   }, []);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredUsers = users.filter((u) => {
+    const matchesQuery =
+      !normalizedQuery ||
+      u.name.toLowerCase().includes(normalizedQuery) ||
+      u.email.toLowerCase().includes(normalizedQuery);
+    const matchesRole = roleFilter === "all" || u.role === roleFilter;
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === "active" && u.active) ||
+      (statusFilter === "inactive" && !u.active);
+    return matchesQuery && matchesRole && matchesStatus;
+  });
+
+  const hasActiveFilters =
+    searchQuery.trim() !== "" || roleFilter !== "all" || statusFilter !== "all";
 
   function persist(next: StudioUser[], msg: string) {
     setUsers(next);
@@ -103,7 +123,77 @@ export default function AdminUsersPage() {
       </section>
 
       <section className="panel">
-        <h3 style={{ marginBottom: 14 }}>Registered Accounts</h3>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 10,
+            marginBottom: 14
+          }}
+        >
+          <h3 style={{ margin: 0 }}>Registered Accounts</h3>
+          <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>
+            Showing {filteredUsers.length} of {users.length} accounts
+          </span>
+        </div>
+
+        <div className="grid-3" style={{ marginBottom: 16, alignItems: "end" }}>
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label htmlFor="user_search">Search User</label>
+            <input
+              id="user_search"
+              type="text"
+              placeholder="Search by name or email..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label htmlFor="role_filter">Filter by Role</label>
+            <select
+              id="role_filter"
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value as "all" | StudioUser["role"])}
+            >
+              <option value="all">All Roles</option>
+              <option value="client">Client</option>
+              <option value="staff">Staff</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label htmlFor="status_filter">Filter by Status</label>
+            <div style={{ display: "flex", gap: 8 }}>
+              <select
+                id="status_filter"
+                value={statusFilter}
+                onChange={(e) =>
+                  setStatusFilter(e.target.value as "all" | "active" | "inactive")
+                }
+              >
+                <option value="all">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setRoleFilter("all");
+                    setStatusFilter("all");
+                  }}
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
         <div className="table-wrap">
           <table>
             <thead>
@@ -115,49 +205,60 @@ export default function AdminUsersPage() {
               </tr>
             </thead>
             <tbody>
-              {users.map((u) => (
-                <tr key={u.id}>
-                  <td>
-                    <strong>{u.name}</strong>
-                    <br />
-                    <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>{u.email}</span>
-                  </td>
-                  <td>
-                    <select
-                      value={u.role}
-                      onChange={(e) => {
-                        const role = e.target.value as StudioUser["role"];
-                        const next = users.map((x) => (x.id === u.id ? { ...x, role } : x));
-                        persist(next, `Updated ${u.name}'s role to ${role.toUpperCase()}.`);
-                      }}
-                      style={{ width: "auto", padding: "6px 10px", fontSize: 13 }}
-                    >
-                      <option value="client">Client</option>
-                      <option value="staff">Staff</option>
-                      <option value="admin">Admin</option>
-                    </select>
-                  </td>
-                  <td>
-                    <span className={`status ${u.active ? "status-confirmed" : "status-cancelled"}`}>
-                      {u.active ? "Active" : "Inactive"}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className={`btn btn-sm ${u.active ? "btn-danger-outline" : "btn-sage"}`}
-                      onClick={() => {
-                        const next = users.map((x) =>
-                          x.id === u.id ? { ...x, active: !x.active } : x
-                        );
-                        persist(next, `${u.name} is now ${!u.active ? "Active" : "Inactive"}.`);
-                      }}
-                    >
-                      {u.active ? "Deactivate" : "Activate"}
-                    </button>
+              {filteredUsers.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={4}
+                    style={{ textAlign: "center", padding: "24px 12px", color: "var(--ink-muted)" }}
+                  >
+                    No accounts match your search or filter.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filteredUsers.map((u) => (
+                  <tr key={u.id}>
+                    <td>
+                      <strong>{u.name}</strong>
+                      <br />
+                      <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>{u.email}</span>
+                    </td>
+                    <td>
+                      <select
+                        value={u.role}
+                        onChange={(e) => {
+                          const role = e.target.value as StudioUser["role"];
+                          const next = users.map((x) => (x.id === u.id ? { ...x, role } : x));
+                          persist(next, `Updated ${u.name}'s role to ${role.toUpperCase()}.`);
+                        }}
+                        style={{ width: "auto", padding: "6px 10px", fontSize: 13 }}
+                      >
+                        <option value="client">Client</option>
+                        <option value="staff">Staff</option>
+                        <option value="admin">Admin</option>
+                      </select>
+                    </td>
+                    <td>
+                      <span className={`status ${u.active ? "status-confirmed" : "status-cancelled"}`}>
+                        {u.active ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className={`btn btn-sm ${u.active ? "btn-danger-outline" : "btn-sage"}`}
+                        onClick={() => {
+                          const next = users.map((x) =>
+                            x.id === u.id ? { ...x, active: !x.active } : x
+                          );
+                          persist(next, `${u.name} is now ${!u.active ? "Active" : "Inactive"}.`);
+                        }}
+                      >
+                        {u.active ? "Deactivate" : "Activate"}
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
