@@ -115,7 +115,7 @@ export function RoleShell({
         ? [
             { href: "/staff/dashboard", label: "Schedule" },
             { href: "/staff/book", label: "Book for Client" },
-            { href: "/staff/settings", label: "Studio Settings" }
+            { href: "/staff/settings", label: "Availability" }
           ]
         : [
             { href: "/admin/dashboard", label: "Overview" },

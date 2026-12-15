@@ -17,7 +17,14 @@ export default function ClientAppointmentDetailPage() {
     SAMPLE_CLIENT_APPOINTMENTS[id] || SAMPLE_CLIENT_APPOINTMENTS["RDS-204"]
   );
 
+  const [rescheduledBanner, setRescheduledBanner] = useState(false);
+
   useEffect(() => {
+    const search = new URLSearchParams(window.location.search);
+    if (search.get("rescheduled") === "1") {
+      setRescheduledBanner(true);
+    }
+
     if (id === "RDS-209") {
       const raw = sessionStorage.getItem("robeen_new_booking");
       if (raw) {
@@ -35,13 +42,28 @@ export default function ClientAppointmentDetailPage() {
         } catch {}
       }
     } else if (SAMPLE_CLIENT_APPOINTMENTS[id]) {
-      setRecord(SAMPLE_CLIENT_APPOINTMENTS[id]);
+      let base = SAMPLE_CLIENT_APPOINTMENTS[id];
+      try {
+        const overrides = JSON.parse(localStorage.getItem("robeen_client_overrides") || "{}");
+        if (overrides[id]) {
+          base = { ...base, ...overrides[id] };
+        }
+      } catch {}
+      setRecord(base);
     }
   }, [id]);
+
+  const canReschedule = record.status === "Pending" || record.status === "Confirmed";
 
   return (
     <RoleShell role="client" routeLabel="/dashboard/appointments/[id]">
       <main className="container">
+        {rescheduledBanner && (
+          <div className="notice notice-sage">
+            <strong>Appointment rescheduled.</strong> Your updated consultation slot has been
+            submitted and is pending studio confirmation.
+          </div>
+        )}
         <div
           style={{
             display: "flex",
@@ -63,9 +85,11 @@ export default function ClientAppointmentDetailPage() {
             <Link href="/dashboard" className="btn btn-secondary btn-sm">
               &larr; Back to My Appointments
             </Link>
-            <Link href="/book" className="btn btn-primary btn-sm">
-              Book Another Consultation
-            </Link>
+            {canReschedule && (
+              <Link href={`/book?reschedule=${record.id}`} className="btn btn-primary btn-sm">
+                Reschedule Consultation
+              </Link>
+            )}
           </div>
         </div>
 

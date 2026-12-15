@@ -10,9 +10,11 @@ import {
   STUDIO_COORDS
 } from "@/components/ConsultationMapPicker";
 import {
+  BookingRecord,
   DEFAULT_HOURS,
   DURATION_OPTIONS,
   MONTHS,
+  SAMPLE_CLIENT_APPOINTMENTS,
   StaffHours,
   TODAY_KEY,
   formatDateLabel,
@@ -43,11 +45,52 @@ export default function BookPage() {
   const [customLocation, setCustomLocation] = useState("");
   const [locationCoords, setLocationCoords] = useState<LatLng | null>(null);
   const [virtualPlatform, setVirtualPlatform] = useState("");
+  const [rescheduleId, setRescheduleId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     setStaffHours(getStaffHours());
     setBlockedSet(new Set(getBlockedList()));
+
+    const params = new URLSearchParams(window.location.search);
+    const rId = params.get("reschedule");
+    if (rId) {
+      setRescheduleId(rId);
+      let existing: Partial<BookingRecord> | null = null;
+      if (rId === "RDS-209") {
+        try {
+          const raw = sessionStorage.getItem("robeen_new_booking");
+          if (raw) existing = JSON.parse(raw);
+        } catch {}
+      } else if (SAMPLE_CLIENT_APPOINTMENTS[rId]) {
+        existing = SAMPLE_CLIENT_APPOINTMENTS[rId];
+        try {
+          const overrides = JSON.parse(localStorage.getItem("robeen_client_overrides") || "{}");
+          if (overrides[rId]) existing = { ...existing, ...overrides[rId] };
+        } catch {}
+      }
+
+      if (existing) {
+        if (existing.duration) setDuration(existing.duration);
+        if (existing.type) setConsultType(existing.type);
+        if (existing.location) {
+          if (existing.location.startsWith("Online (")) {
+            const plat = existing.location.replace("Online (", "").replace(")", "");
+            if (plat === "Google Meet" || plat === "Zoom") setVirtualPlatform(plat);
+          } else if (existing.location.startsWith("Client's Property / Site Visit")) {
+            setConsultLocation("Client's Property / Site Visit");
+            const parts = existing.location.split(" - ");
+            if (parts[1]) setCustomLocation(parts.slice(1).join(" - "));
+          } else if (existing.location.startsWith("Other Meeting Point")) {
+            setConsultLocation("Other Meeting Point");
+            const parts = existing.location.split(" - ");
+            if (parts[1]) setCustomLocation(parts.slice(1).join(" - "));
+          } else {
+            setConsultLocation("Robeen Design Studio, KL");
+          }
+        }
+      }
+    }
   }, []);
 
   const maxMins =
@@ -140,12 +183,44 @@ export default function BookPage() {
       return;
     }
     persistSelection();
+    if (rescheduleId) {
+      const updatedPatch: Partial<BookingRecord> = {
+        date: selectedDateLabel,
+        duration,
+        time: selectedTime,
+        type: consultType,
+        location: locationSummary,
+        status: "Pending"
+      };
+      if (rescheduleId === "RDS-209") {
+        try {
+          const raw = sessionStorage.getItem("robeen_new_booking");
+          const prev = raw ? JSON.parse(raw) : { id: "RDS-209" };
+          sessionStorage.setItem("robeen_new_booking", JSON.stringify({ ...prev, ...updatedPatch }));
+          sessionStorage.setItem("robeen_rds209_status", "Pending");
+        } catch {}
+      } else {
+        try {
+          const overrides = JSON.parse(localStorage.getItem("robeen_client_overrides") || "{}");
+          overrides[rescheduleId] = { ...(overrides[rescheduleId] || {}), ...updatedPatch };
+          localStorage.setItem("robeen_client_overrides", JSON.stringify(overrides));
+        } catch {}
+      }
+      router.push(`/dashboard/appointments/${rescheduleId}?rescheduled=1`);
+      return;
+    }
     router.push("/book/details");
   }
 
   return (
     <RoleShell role="client" routeLabel="/book" requireClientAuth>
       <main className="container">
+        {rescheduleId && (
+          <div className="notice">
+            <strong>Rescheduling Appointment #{rescheduleId}.</strong> Choose your new date,
+            duration, time slot, and session preferences below.
+          </div>
+        )}
         <div className="stepper">
           <div className="step-item active">
             <span className="step-num">1</span>
@@ -516,15 +591,17 @@ export default function BookPage() {
             )}
 
             <Link
-              href="/book/details"
+              href={rescheduleId ? `/dashboard/appointments/${rescheduleId}` : "/book/details"}
               onClick={handleContinue}
               className="btn btn-primary"
               style={{ width: "100%" }}
             >
-              Continue to Project Details &rarr;
+              {rescheduleId ? "Confirm Reschedule →" : "Continue to Project Details →"}
             </Link>
             <p className="field-hint" style={{ marginTop: 12, textAlign: "center" }}>
-              Next: Share your property type, scope &amp; design ideas.
+              {rescheduleId
+                ? "Your existing project brief will be kept intact."
+                : "Next: Share your property type, scope & design ideas."}
             </p>
           </aside>
         </div>

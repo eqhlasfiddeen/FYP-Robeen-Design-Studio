@@ -15,6 +15,8 @@ export default function ClientDashboardPage() {
   const [justBooked, setJustBooked] = useState(false);
   const [newBooking, setNewBooking] = useState<BookingRecord | null>(null);
 
+  const [sample204, setSample204] = useState<BookingRecord>(SAMPLE_CLIENT_APPOINTMENTS["RDS-204"]);
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const raw = sessionStorage.getItem("robeen_new_booking");
@@ -31,11 +33,17 @@ export default function ClientDashboardPage() {
         setNewBooking({ ...parsed, status: latestStatus });
       } catch {}
     }
+    try {
+      const overrides = JSON.parse(localStorage.getItem("robeen_client_overrides") || "{}");
+      if (overrides["RDS-204"]) {
+        setSample204({ ...SAMPLE_CLIENT_APPOINTMENTS["RDS-204"], ...overrides["RDS-204"] });
+      }
+    } catch {}
   }, []);
 
   const upcomingRows: BookingRecord[] = [
     ...(newBooking ? [newBooking] : []),
-    SAMPLE_CLIENT_APPOINTMENTS["RDS-204"]
+    sample204
   ];
 
   const pastRows: BookingRecord[] = [
