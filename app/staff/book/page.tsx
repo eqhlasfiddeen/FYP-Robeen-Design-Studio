@@ -15,6 +15,7 @@ import {
   DURATION_OPTIONS,
   MONTHS,
   SAMPLE_STAFF_APPOINTMENTS,
+  STUDIO_CONTACT,
   StaffHours,
   TODAY_KEY,
   formatDateLabel,
@@ -107,8 +108,11 @@ export default function StaffBookPage() {
     if (record.type === "Virtual (Video Call)") {
       const match = record.location.match(/^Online \((.+)\)$/);
       setPlatform(match ? match[1] : "Google Meet");
-    } else if (record.location === "Robeen Design Studio, KL") {
-      setLocation("Robeen Design Studio, KL");
+    } else if (
+      record.location === STUDIO_CONTACT.shortLocation ||
+      record.location === "Robeen Design Studio, KL"
+    ) {
+      setLocation(STUDIO_CONTACT.shortLocation);
       setLocationCoords(record.locationCoords || STUDIO_COORDS);
     } else if (record.location.startsWith("Client's Property / Site Visit")) {
       setLocation("Client's Property / Site Visit");
@@ -551,7 +555,7 @@ export default function StaffBookPage() {
                 onChange={(e) => {
                   const next = e.target.value;
                   setLocation(next);
-                  if (next === "Robeen Design Studio, KL") {
+                  if (next === STUDIO_CONTACT.shortLocation) {
                     setLocationCoords(STUDIO_COORDS);
                   } else {
                     setLocationCoords(null);
@@ -562,7 +566,9 @@ export default function StaffBookPage() {
                 <option value="" disabled>
                   Select location...
                 </option>
-                <option value="Robeen Design Studio, KL">Robeen Design Studio, KL</option>
+                <option value={STUDIO_CONTACT.shortLocation}>
+                  {STUDIO_CONTACT.shortLocation}
+                </option>
                 <option value="Client's Property / Site Visit">
                   Client&apos;s Property / Site Visit
                 </option>
@@ -589,7 +595,7 @@ export default function StaffBookPage() {
           )}
         </div>
 
-        {isFaceToFace && location === "Robeen Design Studio, KL" && (
+        {isFaceToFace && location === STUDIO_CONTACT.shortLocation && (
           <ConsultationMapPicker
             mode="studio"
             address={location}

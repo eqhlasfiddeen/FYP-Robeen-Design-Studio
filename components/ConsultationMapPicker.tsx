@@ -4,17 +4,19 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type * as maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 
+import { STUDIO_CONTACT } from "@/lib/studio-data";
+
 export interface LatLng {
   lat: number;
   lng: number;
 }
 
 export const STUDIO_COORDS: LatLng = {
-  lat: 3.139,
-  lng: 101.6869
+  lat: 3.1057164,
+  lng: 101.5923302
 };
 
-export const STUDIO_LABEL = "Robeen Design Studio, KL";
+export const STUDIO_LABEL = STUDIO_CONTACT.address;
 
 const FAST_RASTER_STYLE: maplibregl.StyleSpecification = {
   version: 8,

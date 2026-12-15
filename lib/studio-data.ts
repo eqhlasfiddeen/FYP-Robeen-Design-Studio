@@ -47,6 +47,15 @@ export interface StudioUser {
   active: boolean;
 }
 
+export const STUDIO_CONTACT = {
+  name: "Robeen Design Studio",
+  shortLocation: "Robeen Design Studio, Kelana Square (PJ)",
+  address:
+    "C711, Block C, Level 7, Kelana Square, 17, Jalan SS 7/26, Ss 7, 47301 Petaling Jaya, Selangor",
+  phone: "017-688 4144",
+  phoneHref: "tel:+60176884144"
+};
+
 export const MONTHS = [
   { year: 2026, month: 11, label: "December 2026", short: "Dec" },
   { year: 2027, month: 0, label: "January 2027", short: "Jan" }

@@ -7,6 +7,7 @@ import { RoleShell } from "@/components/RoleShell";
 import {
   DEFAULT_PROJECTS,
   PortfolioProject,
+  STUDIO_CONTACT,
   getPortfolioProjects
 } from "@/lib/studio-data";
 
@@ -166,6 +167,46 @@ export default function HomePage() {
                 </article>
               );
             })}
+          </div>
+        </section>
+
+        <section
+          style={{
+            borderTop: "1px solid var(--border)",
+            marginTop: 56,
+            paddingTop: 40
+          }}
+        >
+          <div className="grid-2" style={{ gap: 24, alignItems: "start" }}>
+            <div>
+              <p className="eyebrow">Visit Our Studio</p>
+              <h3 style={{ marginBottom: 8 }}>{STUDIO_CONTACT.name}</h3>
+              <p style={{ fontSize: 14, color: "var(--ink-muted)", margin: "0 0 10px", maxWidth: "46ch" }}>
+                {STUDIO_CONTACT.address}
+              </p>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STUDIO_CONTACT.address)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ fontSize: 13.5, fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 4 }}
+              >
+                Open in Google Maps &rarr;
+              </a>
+            </div>
+            <div>
+              <p className="eyebrow">Studio PIC &amp; Inquiries</p>
+              <h3 style={{ marginBottom: 8 }}>Direct Contact</h3>
+              <p style={{ fontSize: 14, color: "var(--ink-muted)", margin: "0 0 10px" }}>
+                For urgent booking inquiries, site visit coordination, or consultation assistance:
+              </p>
+              <a
+                href={STUDIO_CONTACT.phoneHref}
+                className="btn btn-secondary btn-sm"
+                style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+              >
+                Call / WhatsApp PIC: {STUDIO_CONTACT.phone}
+              </a>
+            </div>
           </div>
         </section>
       </main>

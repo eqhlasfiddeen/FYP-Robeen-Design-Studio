@@ -15,6 +15,7 @@ import {
   DURATION_OPTIONS,
   MONTHS,
   SAMPLE_CLIENT_APPOINTMENTS,
+  STUDIO_CONTACT,
   StaffHours,
   TODAY_KEY,
   formatDateLabel,
@@ -117,7 +118,7 @@ export default function BookPage() {
             const parts = existing.location.split(" - ");
             if (parts[1]) setCustomLocation(parts.slice(1).join(" - "));
           } else {
-            setConsultLocation("Robeen Design Studio, KL");
+            setConsultLocation(STUDIO_CONTACT.shortLocation);
           }
         }
       }
@@ -566,7 +567,7 @@ export default function BookPage() {
                   onChange={(e) => {
                     const next = e.target.value;
                     setConsultLocation(next);
-                    if (next === "Robeen Design Studio, KL") {
+                    if (next === STUDIO_CONTACT.shortLocation) {
                       setLocationCoords(STUDIO_COORDS);
                     } else {
                       setLocationCoords(null);
@@ -577,7 +578,9 @@ export default function BookPage() {
                   <option value="" disabled>
                     Select location...
                   </option>
-                  <option value="Robeen Design Studio, KL">Robeen Design Studio, KL</option>
+                  <option value={STUDIO_CONTACT.shortLocation}>
+                    {STUDIO_CONTACT.shortLocation}
+                  </option>
                   <option value="Client's Property / Site Visit">
                     Client&apos;s Property / Site Visit
                   </option>
@@ -586,7 +589,7 @@ export default function BookPage() {
               </div>
             )}
 
-            {isFaceToFace && consultLocation === "Robeen Design Studio, KL" && (
+            {isFaceToFace && consultLocation === STUDIO_CONTACT.shortLocation && (
               <ConsultationMapPicker
                 mode="studio"
                 address={consultLocation}
