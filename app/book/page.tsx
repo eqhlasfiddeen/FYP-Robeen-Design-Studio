@@ -22,13 +22,14 @@ import {
   formatDateLabel,
   generateDailyConsultationSlots,
   getBlockedList,
+  getDailyMaxForDate,
   getStaffHours,
   isDayOpenBySchedule
 } from "@/lib/studio-data";
 
 const BOOKED_SLOT_TIMES_BY_DATE: Record<string, string[]> = {
   "2026-12-8": ["12:00 PM"],
-  "2026-12-11": ["02:30 PM"]
+  "2026-12-11": ["11:00 AM"]
 };
 
 export default function BookPage() {
@@ -158,7 +159,9 @@ export default function BookPage() {
   const daysInMonth = new Date(cfg.year, cfg.month + 1, 0).getDate();
   const prevMonthDays = new Date(cfg.year, cfg.month, 0).getDate();
 
-  const dailySlots = generateDailyConsultationSlots(staffHours);
+  const maxDaily = getDailyMaxForDate(selectedKey);
+  const isFriday = maxDaily < MAX_DAILY_APPOINTMENTS;
+  const dailySlots = generateDailyConsultationSlots(staffHours, selectedKey);
   const sampleBookedTimes = BOOKED_SLOT_TIMES_BY_DATE[selectedKey] || [];
   const dynamicBookedForDate = extraBookings.filter(
     (b) =>
@@ -167,11 +170,11 @@ export default function BookPage() {
       b.id !== rescheduleId
   );
   const totalBookedToday = Math.min(
-    MAX_DAILY_APPOINTMENTS,
+    maxDaily,
     sampleBookedTimes.length + dynamicBookedForDate.length
   );
-  const dailyLimitReached = totalBookedToday >= MAX_DAILY_APPOINTMENTS;
-  const remainingSlots = Math.max(0, MAX_DAILY_APPOINTMENTS - totalBookedToday);
+  const dailyLimitReached = totalBookedToday >= maxDaily;
+  const remainingSlots = Math.max(0, maxDaily - totalBookedToday);
 
   const generatedSlots = dailySlots.map((slot) => {
     const matchesBooked =
@@ -196,7 +199,7 @@ export default function BookPage() {
     } else if (isVirtual && !virtualPlatform) {
       missing = "Please select a Preferred Platform in Session Preferences.";
     } else if (dailyLimitReached) {
-      missing = "This date has reached the maximum of 4 consultations per day. Please choose another date.";
+      missing = `This date has reached the maximum of ${maxDaily} consultations per day. Please choose another date.`;
     } else if (!selectedTime) {
       missing = "Please select an available Time Slot.";
     }
@@ -408,19 +411,20 @@ export default function BookPage() {
                   }}
                 >
                   {dailyLimitReached
-                    ? `Daily limit reached (${MAX_DAILY_APPOINTMENTS}/${MAX_DAILY_APPOINTMENTS} booked)`
-                    : `${remainingSlots} of ${MAX_DAILY_APPOINTMENTS} daily slots available`}
+                    ? `Daily limit reached (${maxDaily}/${maxDaily} booked)`
+                    : `${remainingSlots} of ${maxDaily} daily slots available`}
                 </span>
               </div>
               <p style={{ fontSize: 13, color: "var(--ink-muted)", margin: "0 0 12px" }}>
-                Up to {MAX_DAILY_APPOINTMENTS} consultations are accepted per day. Locked slots
-                indicate existing bookings.
+                {isFriday
+                  ? `Friday schedule: max ${maxDaily} consultations (Solat Jumaat break 12:30 PM - 2:30 PM).`
+                  : `Up to ${maxDaily} consultations are accepted per day. Locked slots indicate existing bookings.`}
               </p>
 
               {dailyLimitReached && (
                 <div className="notice notice-crimson" style={{ marginBottom: 12 }}>
-                  All {MAX_DAILY_APPOINTMENTS} consultation slots for this date are full. Please
-                  select another date on the calendar.
+                  All {maxDaily} consultation slots for this date are full. Please select another
+                  date on the calendar.
                 </div>
               )}
 

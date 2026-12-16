@@ -22,6 +22,7 @@ import {
   formatDateLabel,
   generateDailyConsultationSlots,
   getBlockedList,
+  getDailyMaxForDate,
   getRescheduledMap,
   getStaffHours,
   isDayOpenBySchedule,
@@ -166,14 +167,16 @@ export default function StaffBookPage() {
   const daysInMonth = new Date(cfg.year, cfg.month + 1, 0).getDate();
   const prevMonthDays = new Date(cfg.year, cfg.month, 0).getDate();
 
-  const timeSlots = generateDailyConsultationSlots(staffHours).map((s) => s.label);
+  const maxDaily = date ? getDailyMaxForDate(date) : MAX_DAILY_APPOINTMENTS;
+  const isFriday = Boolean(date) && maxDaily < MAX_DAILY_APPOINTMENTS;
+  const timeSlots = generateDailyConsultationSlots(staffHours, date).map((s) => s.label);
 
   const allDateBookings = [
     ...Object.values(SAMPLE_STAFF_APPOINTMENTS),
     ...extraBookings
   ].filter((b) => b.date === date && b.status !== "Cancelled" && b.id !== rescheduleId);
-  const bookedForDateCount = date ? Math.min(MAX_DAILY_APPOINTMENTS, allDateBookings.length) : 0;
-  const dailyLimitReached = Boolean(date) && bookedForDateCount >= MAX_DAILY_APPOINTMENTS;
+  const bookedForDateCount = date ? Math.min(maxDaily, allDateBookings.length) : 0;
+  const dailyLimitReached = Boolean(date) && bookedForDateCount >= maxDaily;
 
   useEffect(() => {
     if (time && !timeSlots.includes(time)) {
@@ -195,7 +198,7 @@ export default function StaffBookPage() {
     }
     if (dailyLimitReached) {
       setErrorMsg(
-        `Daily limit reached (${MAX_DAILY_APPOINTMENTS}/${MAX_DAILY_APPOINTMENTS} appointments booked for ${date}). Please select another date.`
+        `Daily limit reached (${maxDaily}/${maxDaily} appointments booked for ${date}). Please select another date.`
       );
       return;
     }
@@ -501,8 +504,8 @@ export default function StaffBookPage() {
               readOnly
               value={
                 date
-                  ? `${bookedForDateCount} / ${MAX_DAILY_APPOINTMENTS} appointments booked`
-                  : `Max ${MAX_DAILY_APPOINTMENTS} appointments per day`
+                  ? `${bookedForDateCount} / ${maxDaily} appointments booked${isFriday ? " (Friday Solat Jumaat limit)" : ""}`
+                  : `Max ${MAX_DAILY_APPOINTMENTS}/day (3 on Fridays)`
               }
               style={{
                 background: "var(--surface-alt)",
@@ -528,7 +531,7 @@ export default function StaffBookPage() {
                 {!date
                   ? "Select date first..."
                   : dailyLimitReached
-                    ? "Daily limit reached (4/4)"
+                    ? `Daily limit reached (${maxDaily}/${maxDaily})`
                     : "Select time slot..."}
               </option>
               {timeSlots.map((slot) => (

@@ -73,6 +73,7 @@ export const DEFAULT_HOURS: StaffHours = {
 };
 
 export const MAX_DAILY_APPOINTMENTS = 4;
+export const FRIDAY_MAX_APPOINTMENTS = 3;
 export const STANDARD_SESSION_LABEL = "Standard Session";
 
 export const DURATION_OPTIONS = [
@@ -346,11 +347,44 @@ export function saveRescheduledRecord(id: string, record: Partial<BookingRecord>
   localStorage.setItem("robeen_rescheduled_appointments", JSON.stringify(current));
 }
 
+export function isFridayDate(dateKeyOrLabel?: string): boolean {
+  if (!dateKeyOrLabel) return false;
+  const trimmed = dateKeyOrLabel.trim();
+  if (/^Fri\b/i.test(trimmed)) return true;
+  if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(trimmed)) {
+    const [y, m, d] = trimmed.split("-").map(Number);
+    return new Date(y, m - 1, d).getDay() === 5;
+  }
+  const parsed = new Date(trimmed);
+  return !Number.isNaN(parsed.getTime()) && parsed.getDay() === 5;
+}
+
+export function getDailyMaxForDate(dateKeyOrLabel?: string): number {
+  return isFridayDate(dateKeyOrLabel) ? FRIDAY_MAX_APPOINTMENTS : MAX_DAILY_APPOINTMENTS;
+}
+
 export function generateDailyConsultationSlots(
-  hours: StaffHours
+  hours: StaffHours,
+  dateKeyOrLabel?: string
 ): { startMins: number; label: string }[] {
   const start = hours.startMinutes;
   const end = hours.endMinutes;
+
+  if (isFridayDate(dateKeyOrLabel)) {
+    // Max 3 sessions on Friday, avoiding the Solat Jumaat window (12:30 PM - 2:30 PM)
+    const candidates = [
+      start,
+      Math.min(660, start + 90), // e.g., 11:00 AM
+      Math.max(900, Math.min(end, 930)) // e.g., 3:00 PM / 3:30 PM after Friday prayer
+    ];
+    const uniqueSorted = Array.from(new Set(candidates))
+      .filter((t) => t >= start && t <= end && (t < 750 || t >= 870))
+      .sort((a, b) => a - b)
+      .slice(0, FRIDAY_MAX_APPOINTMENTS);
+
+    return uniqueSorted.map((t) => ({ startMins: t, label: formatMinutes(t) }));
+  }
+
   const span = Math.max(0, end - start);
   const step = Math.max(90, Math.floor(span / (MAX_DAILY_APPOINTMENTS - 1)) || 90);
   const slots: { startMins: number; label: string }[] = [];

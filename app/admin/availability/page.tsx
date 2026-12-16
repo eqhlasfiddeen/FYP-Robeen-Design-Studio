@@ -12,6 +12,7 @@ import {
   WEEKDAYS,
   formatMinutes,
   getBlockedList,
+  getDailyMaxForDate,
   getPendingBlockedList,
   getStaffHours,
   getUsersList,
@@ -390,7 +391,7 @@ export default function AdminAvailabilityPage() {
           <p style={{ fontSize: 13, color: "var(--ink-muted)", margin: "0 0 18px" }}>
             {isSelectedStudioClosed
               ? "Studio closed / blocked on this date."
-              : `Studio open (${formatMinutes(hours.startMinutes)} - ${formatMinutes(hours.endMinutes)}) · Max 4 slots/staff`}
+              : `Studio open (${formatMinutes(hours.startMinutes)} - ${formatMinutes(hours.endMinutes)}) · Max ${getDailyMaxForDate(selectedKey)} slots/staff${getDailyMaxForDate(selectedKey) === 3 ? " (Friday)" : ""}`}
           </p>
 
           {pendingSet.has(selectedKey) && (
@@ -441,7 +442,8 @@ export default function AdminAvailabilityPage() {
               const isOnLeave = selectedLeave.includes(member.id);
               const bookedNote = selectedBookings[member.id];
 
-              let statusText = "Available (0/4 slots)";
+              const maxDailyForKey = getDailyMaxForDate(selectedKey);
+              let statusText = `Available (0/${maxDailyForKey} slots)`;
               let statusCls = "status-confirmed";
               if (isSelectedStudioClosed) {
                 statusText = "Studio Closed";
@@ -450,7 +452,7 @@ export default function AdminAvailabilityPage() {
                 statusText = "On Leave / Unavailable";
                 statusCls = "status-cancelled";
               } else if (bookedNote) {
-                statusText = `${bookedNote} (1/4 slots)`;
+                statusText = `${bookedNote} (1/${maxDailyForKey} slots)`;
                 statusCls = "status-pending";
               }
 

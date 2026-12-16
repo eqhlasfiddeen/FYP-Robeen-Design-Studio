@@ -124,7 +124,7 @@ export default function StaffSettingsPage() {
             <input
               id="daily-limit"
               type="text"
-              value="Max 4 appointments per day (Studio Policy)"
+              value="Max 4/day · Max 3 on Fridays (Solat Jumaat)"
               readOnly
               style={{ background: "var(--surface-alt)", color: "var(--ink-muted)", cursor: "default" }}
             />
