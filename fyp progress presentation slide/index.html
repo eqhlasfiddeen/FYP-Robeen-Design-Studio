@@ -58,9 +58,8 @@
       max-height: 100%;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-top: 4px solid var(--accent);
       border-radius: 3px;
-      padding: 36px 54px 30px;
+      padding: 0;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
@@ -167,9 +166,18 @@
       display: flex;
       width: 100%;
       aspect-ratio: 16 / 9;
-      padding: 18px 22px;
+      padding: 0;
       cursor: pointer;
       font-size: 11px;
+    }
+
+    body.overview .slide-top,
+    body.overview .slide-foot {
+      padding: 8px 18px;
+    }
+
+    body.overview .slide-body {
+      padding: 12px 18px;
     }
 
     body.overview .slide:hover {
@@ -182,36 +190,40 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 18px;
+      background: var(--accent);
+      padding: 13px 54px;
+      margin-bottom: 0;
       flex-shrink: 0;
     }
 
     .slide-kicker {
       font-family: var(--font-mono);
       font-size: 11px;
+      font-weight: 500;
       text-transform: uppercase;
       letter-spacing: 0.14em;
-      color: var(--accent);
+      color: #FAF8F4;
     }
 
     .slide-brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       font-family: 'Montserrat', var(--font-sans);
       font-size: 11px;
       font-weight: 500;
       letter-spacing: 0.15em;
       text-transform: uppercase;
-      color: var(--ink-muted);
+      color: #FAF8F4;
     }
 
     .slide-brand img {
-      height: 20px;
+      height: 22px;
       width: auto;
-      mix-blend-mode: multiply;
+      background: var(--bg);
+      padding: 2px 5px;
+      border-radius: 2px;
+      display: block;
     }
 
     .slide-body {
@@ -219,6 +231,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
+      padding: 22px 54px;
       min-height: 0;
     }
 
@@ -226,18 +239,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      margin-top: 14px;
+      background: var(--accent);
+      padding: 11px 54px;
+      margin-top: 0;
       font-family: var(--font-mono);
       font-size: 11px;
-      color: var(--ink-faint);
+      color: rgba(250, 248, 244, 0.88);
       flex-shrink: 0;
     }
 
     .slide-foot span:last-child {
-      color: var(--accent);
-      font-weight: 500;
+      color: #FFFFFF;
+      font-weight: 600;
     }
 
     /* Typography */
