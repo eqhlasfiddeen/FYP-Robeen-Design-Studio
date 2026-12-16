@@ -45,10 +45,10 @@
     .deck-viewport {
       height: calc(100vh - 54px);
       display: flex;
-      align-items: center;
-      justify-content: center;
+      align-items: safe center;
+      justify-content: safe center;
       padding: 20px;
-      overflow: hidden;
+      overflow: auto;
     }
 
     .slide {
@@ -56,6 +56,7 @@
       width: min(1160px, 100%);
       aspect-ratio: 16 / 9;
       max-height: 100%;
+      zoom: var(--slide-zoom, 1);
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 3px;
@@ -602,12 +603,14 @@
       height: 100vh;
       padding: 0;
       background: #141412;
+      overflow: auto;
     }
 
     body.presenting .slide {
-      width: min(100vw, calc(100vh * 16 / 9));
-      height: min(100vh, calc(100vw * 9 / 16));
+      width: 1160px;
+      height: 652.5px;
       max-height: none;
+      flex-shrink: 0;
       border: none;
       border-radius: 0;
       box-shadow: none;
@@ -1184,6 +1187,9 @@
     <div class="slide-dots" id="slide-dots"></div>
 
     <div class="ctrl-group">
+      <button type="button" id="zoom-out-btn" class="ctrl-btn" title="Zoom Out (-)">&minus;</button>
+      <button type="button" id="zoom-reset-btn" class="ctrl-btn" title="Reset Zoom (0)" style="font-family:var(--font-mono); min-width:56px;">100%</button>
+      <button type="button" id="zoom-in-btn" class="ctrl-btn" title="Zoom In (+)">+</button>
       <span id="slide-counter" style="font-family:var(--font-mono);">1 / 9</span>
       <div class="progress-track">
         <div id="progress-fill" class="progress-fill" style="width:12.5%;"></div>
@@ -1197,10 +1203,29 @@
     const nextBtn = document.getElementById('next-btn');
     const gridBtn = document.getElementById('grid-btn');
     const presentBtn = document.getElementById('present-btn');
+    const zoomOutBtn = document.getElementById('zoom-out-btn');
+    const zoomResetBtn = document.getElementById('zoom-reset-btn');
+    const zoomInBtn = document.getElementById('zoom-in-btn');
     const dotsEl = document.getElementById('slide-dots');
     const counterEl = document.getElementById('slide-counter');
     const fillEl = document.getElementById('progress-fill');
     let current = 0;
+    let userZoom = 1;
+
+    function applyZoom() {
+      const presenting = document.body.classList.contains('presenting');
+      const fitScale = presenting
+        ? Math.min(window.innerWidth / 1160, window.innerHeight / 652.5)
+        : 1;
+      const total = fitScale * userZoom;
+      document.documentElement.style.setProperty('--slide-zoom', total.toFixed(4));
+      zoomResetBtn.textContent = `${Math.round(userZoom * 100)}%`;
+    }
+
+    function setUserZoom(next) {
+      userZoom = Math.max(0.75, Math.min(2.5, Number(next.toFixed(2))));
+      applyZoom();
+    }
 
     slides.forEach((s, idx) => {
       const dot = document.createElement('button');
@@ -1243,6 +1268,8 @@
           presentBtn.textContent = document.body.classList.contains('presenting')
             ? 'Exit Fullscreen (F)'
             : 'Present (F)';
+          userZoom = 1;
+          applyZoom();
         }
       } else {
         await document.exitFullscreen();
@@ -1253,12 +1280,31 @@
       const active = Boolean(document.fullscreenElement);
       document.body.classList.toggle('presenting', active);
       presentBtn.textContent = active ? 'Exit Fullscreen (F)' : 'Present (F)';
+      userZoom = 1;
+      applyZoom();
     });
+
+    window.addEventListener('resize', applyZoom);
 
     prevBtn.addEventListener('click', () => showSlide(current - 1));
     nextBtn.addEventListener('click', () => showSlide(current + 1));
     gridBtn.addEventListener('click', toggleOverview);
     presentBtn.addEventListener('click', toggleFullscreen);
+    zoomOutBtn.addEventListener('click', () => setUserZoom(userZoom - 0.25));
+    zoomInBtn.addEventListener('click', () => setUserZoom(userZoom + 0.25));
+    zoomResetBtn.addEventListener('click', () => setUserZoom(1));
+
+    document.addEventListener(
+      'wheel',
+      (e) => {
+        if (e.ctrlKey && !document.body.classList.contains('overview')) {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.15 : -0.15;
+          setUserZoom(userZoom + delta);
+        }
+      },
+      { passive: false }
+    );
 
     slides.forEach((s, idx) => {
       s.addEventListener('click', () => {
@@ -1286,10 +1332,20 @@
       } else if (e.key.toLowerCase() === 'f') {
         e.preventDefault();
         void toggleFullscreen();
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        setUserZoom(userZoom + 0.25);
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        setUserZoom(userZoom - 0.25);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        setUserZoom(1);
       }
     });
 
     showSlide(0);
+    applyZoom();
   </script>
 </body>
 </html>
