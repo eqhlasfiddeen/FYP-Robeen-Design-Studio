@@ -596,6 +596,35 @@
         page-break-after: always;
       }
     }
+
+    /* Fullscreen Presentation Mode */
+    body.presenting .deck-viewport {
+      height: 100vh;
+      padding: 0;
+      background: #141412;
+    }
+
+    body.presenting .slide {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      max-height: none;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    body.presenting .controls {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    body.presenting .controls:hover {
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
@@ -1141,6 +1170,14 @@
       <button type="button" id="prev-btn" class="ctrl-btn">&larr; Prev</button>
       <button type="button" id="next-btn" class="ctrl-btn">Next &rarr;</button>
       <button type="button" id="grid-btn" class="ctrl-btn">Overview (G)</button>
+      <button
+        type="button"
+        id="present-btn"
+        class="ctrl-btn"
+        style="border-color:var(--accent); background:#31211C;"
+      >
+        Present (F)
+      </button>
       <button type="button" onclick="window.print()" class="ctrl-btn">Print / PDF</button>
     </div>
 
@@ -1159,6 +1196,7 @@
     const prevBtn = document.getElementById('prev-btn');
     const nextBtn = document.getElementById('next-btn');
     const gridBtn = document.getElementById('grid-btn');
+    const presentBtn = document.getElementById('present-btn');
     const dotsEl = document.getElementById('slide-dots');
     const counterEl = document.getElementById('slide-counter');
     const fillEl = document.getElementById('progress-fill');
@@ -1192,9 +1230,35 @@
       gridBtn.textContent = document.body.classList.contains('overview') ? 'Exit Grid (G)' : 'Overview (G)';
     }
 
+    async function toggleFullscreen() {
+      if (document.body.classList.contains('overview')) {
+        document.body.classList.remove('overview');
+        gridBtn.textContent = 'Overview (G)';
+      }
+      if (!document.fullscreenElement) {
+        try {
+          await document.documentElement.requestFullscreen();
+        } catch {
+          document.body.classList.toggle('presenting');
+          presentBtn.textContent = document.body.classList.contains('presenting')
+            ? 'Exit Fullscreen (F)'
+            : 'Present (F)';
+        }
+      } else {
+        await document.exitFullscreen();
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const active = Boolean(document.fullscreenElement);
+      document.body.classList.toggle('presenting', active);
+      presentBtn.textContent = active ? 'Exit Fullscreen (F)' : 'Present (F)';
+    });
+
     prevBtn.addEventListener('click', () => showSlide(current - 1));
     nextBtn.addEventListener('click', () => showSlide(current + 1));
     gridBtn.addEventListener('click', toggleOverview);
+    presentBtn.addEventListener('click', toggleFullscreen);
 
     slides.forEach((s, idx) => {
       s.addEventListener('click', () => {
@@ -1219,6 +1283,9 @@
         }
       } else if (e.key.toLowerCase() === 'g') {
         toggleOverview();
+      } else if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        void toggleFullscreen();
       }
     });
 
