@@ -13,25 +13,12 @@ import {
 export default function ClientDashboardPage() {
   const router = useRouter();
   const [justBooked, setJustBooked] = useState(false);
-  const [bookedRef, setBookedRef] = useState("RDS-209");
   const [newBooking, setNewBooking] = useState<BookingRecord | null>(null);
-  const [guestBookings, setGuestBookings] = useState<BookingRecord[]>([]);
-  const [lookupInput, setLookupInput] = useState("");
-  const [activeLookup, setActiveLookup] = useState("");
 
   const [sample204, setSample204] = useState<BookingRecord>(SAMPLE_CLIENT_APPOINTMENTS["RDS-204"]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const refParam = params.get("ref");
-    if (refParam) {
-      setBookedRef(refParam);
-      if (params.get("booked") !== "1") {
-        setLookupInput(refParam);
-        setActiveLookup(refParam);
-      }
-    }
-
     const raw = sessionStorage.getItem("robeen_new_booking");
     if (params.get("booked") === "1" && raw) {
       setJustBooked(true);
@@ -46,15 +33,6 @@ export default function ClientDashboardPage() {
         setNewBooking({ ...parsed, status: latestStatus });
       } catch {}
     }
-
-    try {
-      const savedGuests = localStorage.getItem("robeen_guest_bookings");
-      if (savedGuests) {
-        const list = JSON.parse(savedGuests) as BookingRecord[];
-        setGuestBookings(list);
-      }
-    } catch {}
-
     try {
       const overrides = JSON.parse(localStorage.getItem("robeen_client_overrides") || "{}");
       if (overrides["RDS-204"]) {
@@ -63,37 +41,21 @@ export default function ClientDashboardPage() {
     } catch {}
   }, []);
 
-  const mergedUpcomingMap = new Map<string, BookingRecord>();
-  if (newBooking) mergedUpcomingMap.set(newBooking.id, newBooking);
-  for (const gb of guestBookings) {
-    if (!mergedUpcomingMap.has(gb.id)) mergedUpcomingMap.set(gb.id, gb);
-  }
-  mergedUpcomingMap.set(sample204.id, sample204);
+  const upcomingRows: BookingRecord[] = [
+    ...(newBooking ? [newBooking] : []),
+    sample204
+  ];
 
-  const allUpcomingRows = Array.from(mergedUpcomingMap.values());
-  const allPastRows: BookingRecord[] = [
+  const pastRows: BookingRecord[] = [
     SAMPLE_CLIENT_APPOINTMENTS["RDS-178"],
     SAMPLE_CLIENT_APPOINTMENTS["RDS-151"]
   ];
 
-  function matchesLookup(row: BookingRecord, q: string) {
-    if (!q) return true;
-    const needle = q.trim().toLowerCase();
-    const normalizedPhone = needle.replace(/[^0-9]/g, "");
-    const rowPhone = (row.clientPhone || "").replace(/[^0-9]/g, "");
-    return (
-      row.id.toLowerCase().includes(needle) ||
-      (row.clientEmail || "").toLowerCase().includes(needle) ||
-      (row.clientName || "").toLowerCase().includes(needle) ||
-      (normalizedPhone.length >= 4 && rowPhone.includes(normalizedPhone))
-    );
-  }
-
-  const upcomingRows = allUpcomingRows.filter((row) => matchesLookup(row, activeLookup));
-  const pastRows = allPastRows.filter((row) => matchesLookup(row, activeLookup));
-
-  function handleBookClick(_e: React.MouseEvent<HTMLAnchorElement>) {
-    // Guest booking enabled: proceed directly to /book
+  function handleBookClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (localStorage.getItem("robeen_client_signed_in") !== "true") {
+      e.preventDefault();
+      router.push("/login?next=/book");
+    }
   }
 
   return (
@@ -101,9 +63,8 @@ export default function ClientDashboardPage() {
       <main className="container">
         {justBooked && (
           <div className="notice notice-sage">
-            <strong>Consultation request submitted (Ref: {bookedRef}).</strong> Save your Booking ID{" "}
-            <code>{bookedRef}</code> or use your phone number / email below anytime to check your
-            appointment status or reschedule.
+            <strong>Consultation request submitted.</strong> Your slot is reserved and a confirmation
+            alert has been triggered. Our studio team will confirm shortly.
           </div>
         )}
 
@@ -114,60 +75,17 @@ export default function ClientDashboardPage() {
             justifyContent: "space-between",
             alignItems: "flex-end",
             gap: 16,
-            marginBottom: 20
+            marginBottom: 28
           }}
         >
           <div>
-            <p className="eyebrow">Client Appointments</p>
+            <p className="eyebrow">Client Dashboard</p>
             <h1 style={{ margin: 0 }}>My Consultations</h1>
           </div>
           <Link href="/book" onClick={handleBookClick} className="btn btn-primary">
             Book Another Consultation &rarr;
           </Link>
         </div>
-
-        <section className="panel" style={{ marginBottom: 24, padding: "16px 20px" }}>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setActiveLookup(lookupInput.trim());
-            }}
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: 10,
-              alignItems: "flex-end"
-            }}
-          >
-            <div className="form-group" style={{ flex: "1 1 280px", marginBottom: 0 }}>
-              <label htmlFor="appointment_lookup">
-                Find My Appointments (No Login Required)
-              </label>
-              <input
-                id="appointment_lookup"
-                type="text"
-                placeholder="Enter Booking ID (e.g., RDS-209), Phone Number, or Email..."
-                value={lookupInput}
-                onChange={(e) => setLookupInput(e.target.value)}
-              />
-            </div>
-            <button type="submit" className="btn btn-primary btn-sm">
-              Find Appointment
-            </button>
-            {activeLookup && (
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => {
-                  setLookupInput("");
-                  setActiveLookup("");
-                }}
-              >
-                Show All
-              </button>
-            )}
-          </form>
-        </section>
 
         <section className="panel" style={{ marginBottom: 28 }}>
           <h2 style={{ fontSize: 24, marginBottom: 16 }}>Upcoming Appointments</h2>

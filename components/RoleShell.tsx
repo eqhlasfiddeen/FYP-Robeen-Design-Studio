@@ -48,6 +48,11 @@ export function RoleShell({
 
     const clientAuthed = localStorage.getItem("robeen_client_signed_in") === "true";
     setSignedIn(clientAuthed);
+
+    if (requireClientAuth && !clientAuthed) {
+      router.replace("/login?next=/book");
+      return;
+    }
     setReady(true);
   }, [requireClientAuth, router]);
 
@@ -63,8 +68,11 @@ export function RoleShell({
     }
   }
 
-  function handleClientBookClick(_e: React.MouseEvent<HTMLAnchorElement>, _href: string) {
-    // Guest booking enabled: clients can book directly without signing in
+  function handleClientBookClick(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
+    if (role === "client" && (href === "/book" || href.startsWith("/book?")) && !signedIn) {
+      e.preventDefault();
+      router.push("/login?next=/book");
+    }
   }
 
   function handleSignOut() {

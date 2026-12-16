@@ -245,7 +245,7 @@ export default function BookPage() {
   }
 
   return (
-    <RoleShell role="client" routeLabel="/book">
+    <RoleShell role="client" routeLabel="/book" requireClientAuth>
       <main className="container">
         {rescheduleId && (
           <div className="notice">

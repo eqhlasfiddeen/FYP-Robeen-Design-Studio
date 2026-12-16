@@ -17,10 +17,6 @@ export default function BookDetailsPage() {
   const [chosenLocation, setChosenLocation] = useState("Robeen Design Studio, KL");
   const [chosenCoords, setChosenCoords] = useState<{ lat: number; lng: number } | null>(null);
 
-  const [clientName, setClientName] = useState("");
-  const [clientPhone, setClientPhone] = useState("");
-  const [clientEmail, setClientEmail] = useState("");
-
   const [propertyType, setPropertyType] = useState("");
   const [houseType, setHouseType] = useState("");
   const [otherProperty, setOtherProperty] = useState("");
@@ -54,21 +50,6 @@ export default function BookDetailsPage() {
       } catch {
         // ignore malformed stored coords
       }
-    }
-    try {
-      const savedProfile = localStorage.getItem("robeen_guest_profile");
-      if (savedProfile) {
-        const parsed = JSON.parse(savedProfile) as {
-          name?: string;
-          phone?: string;
-          email?: string;
-        };
-        if (parsed.name) setClientName(parsed.name);
-        if (parsed.phone) setClientPhone(parsed.phone);
-        if (parsed.email) setClientEmail(parsed.email);
-      }
-    } catch {
-      // ignore malformed stored profile
     }
   }, []);
 
@@ -105,22 +86,8 @@ export default function BookDetailsPage() {
     }
 
     sessionStorage.removeItem("robeen_rds209_status");
-    const trimmedName = clientName.trim();
-    const trimmedPhone = clientPhone.trim();
-    const trimmedEmail = clientEmail.trim();
-
-    try {
-      localStorage.setItem(
-        "robeen_guest_profile",
-        JSON.stringify({ name: trimmedName, phone: trimmedPhone, email: trimmedEmail })
-      );
-    } catch {}
-
     const payload: BookingRecord = {
       id: "RDS-209",
-      clientName: trimmedName,
-      clientPhone: trimmedPhone,
-      clientEmail: trimmedEmail,
       date: chosenDate,
       duration: chosenDuration,
       time: chosenTime,
@@ -145,26 +112,11 @@ export default function BookDetailsPage() {
       }));
       sessionStorage.setItem("robeen_new_booking", JSON.stringify(payload));
     }
-    try {
-      const lightRecord: BookingRecord = {
-        ...payload,
-        files: attachedFiles.map(({ name, sizeKb, mime }) => ({
-          name,
-          sizeKb,
-          mime,
-          dataUrl: null
-        }))
-      };
-      const existingRaw = localStorage.getItem("robeen_guest_bookings");
-      const existingList: BookingRecord[] = existingRaw ? JSON.parse(existingRaw) : [];
-      const filtered = existingList.filter((b) => b.id !== lightRecord.id);
-      localStorage.setItem("robeen_guest_bookings", JSON.stringify([lightRecord, ...filtered]));
-    } catch {}
-    router.push("/dashboard?booked=1&ref=RDS-209");
+    router.push("/dashboard?booked=1");
   }
 
   return (
-    <RoleShell role="client" routeLabel="/book/details">
+    <RoleShell role="client" routeLabel="/book/details" requireClientAuth>
       <main className="container">
         <div className="stepper">
           <div className="step-item done">
@@ -193,71 +145,6 @@ export default function BookDetailsPage() {
             </p>
 
             <form onSubmit={handleSubmit}>
-              <div
-                style={{
-                  padding: "16px 18px",
-                  borderRadius: 10,
-                  border: "1px solid var(--border)",
-                  background: "var(--surface-alt)",
-                  marginBottom: 22
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    justifyContent: "space-between",
-                    alignItems: "baseline",
-                    gap: 8,
-                    marginBottom: 12
-                  }}
-                >
-                  <h3 style={{ margin: 0, fontSize: 16 }}>Your Contact Details</h3>
-                  <span style={{ fontSize: 12, color: "var(--ink-muted)" }}>
-                    No account or login required
-                  </span>
-                </div>
-                <div className="grid-3">
-                  <div className="form-group" style={{ marginBottom: 0 }}>
-                    <label htmlFor="client_name">Full Name</label>
-                    <input
-                      id="client_name"
-                      type="text"
-                      placeholder="e.g., Aina Sofea"
-                      value={clientName}
-                      onChange={(e) => setClientName(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="form-group" style={{ marginBottom: 0 }}>
-                    <label htmlFor="client_phone">Phone Number</label>
-                    <input
-                      id="client_phone"
-                      type="tel"
-                      placeholder="e.g., 012-345 6789"
-                      value={clientPhone}
-                      onChange={(e) => setClientPhone(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="form-group" style={{ marginBottom: 0 }}>
-                    <label htmlFor="client_email">Email Address</label>
-                    <input
-                      id="client_email"
-                      type="email"
-                      placeholder="e.g., aina@email.com"
-                      value={clientEmail}
-                      onChange={(e) => setClientEmail(e.target.value)}
-                      required
-                    />
-                  </div>
-                </div>
-                <p className="field-hint" style={{ marginTop: 10, marginBottom: 0 }}>
-                  Use your phone number, email, or Booking ID anytime on My Appointments to check
-                  status or reschedule.
-                </p>
-              </div>
-
               <div className="grid-2">
                 <div>
                   <div className="form-group">
