@@ -25,11 +25,8 @@ export default function HomePage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  function goToBook(e: React.MouseEvent<HTMLAnchorElement>) {
-    if (localStorage.getItem("robeen_client_signed_in") !== "true") {
-      e.preventDefault();
-      router.push("/login?next=/book");
-    }
+  function goToBook(_e: React.MouseEvent<HTMLAnchorElement>) {
+    // Guest booking enabled: clients can proceed directly to /book without login
   }
 
   return (
