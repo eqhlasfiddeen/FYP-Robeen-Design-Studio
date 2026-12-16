@@ -19,6 +19,7 @@ export default function BookDetailsPage() {
 
   const [propertyType, setPropertyType] = useState("");
   const [houseType, setHouseType] = useState("");
+  const [otherHouseType, setOtherHouseType] = useState("");
   const [otherProperty, setOtherProperty] = useState("");
   const [budgetAmount, setBudgetAmount] = useState(150000);
   const [scope, setScope] = useState(
@@ -80,7 +81,9 @@ export default function BookDetailsPage() {
     e.preventDefault();
     let propertyLabel = propertyType;
     if (propertyLabel === "House") {
-      propertyLabel = `House - ${houseType}`;
+      const resolvedHouse =
+        houseType === "Others" ? otherHouseType.trim() || "Others" : houseType;
+      propertyLabel = `House - ${resolvedHouse}`;
     } else if (propertyLabel === "Other") {
       propertyLabel = otherProperty.trim() || "Other";
     }
@@ -182,7 +185,22 @@ export default function BookDetailsPage() {
                         <option value="Condominium / Apartment">Condominium / Apartment</option>
                         <option value="Bungalow / Detached">Bungalow / Detached</option>
                         <option value="Cluster House">Cluster House</option>
+                        <option value="Others">Others</option>
                       </select>
+                    </div>
+                  )}
+
+                  {propertyType === "House" && houseType === "Others" && (
+                    <div className="form-group">
+                      <label htmlFor="other_house_type">Specify Type of House</label>
+                      <input
+                        id="other_house_type"
+                        type="text"
+                        placeholder="e.g., Penthouse, Duplex, Villa"
+                        value={otherHouseType}
+                        onChange={(e) => setOtherHouseType(e.target.value)}
+                        required
+                      />
                     </div>
                   )}
 

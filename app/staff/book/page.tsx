@@ -57,6 +57,7 @@ export default function StaffBookPage() {
   const [platform, setPlatform] = useState("");
   const [property, setProperty] = useState("");
   const [houseType, setHouseType] = useState("");
+  const [otherHouseType, setOtherHouseType] = useState("");
   const [otherProperty, setOtherProperty] = useState("");
   const [budgetAmount, setBudgetAmount] = useState(150000);
   const [scope, setScope] = useState("");
@@ -144,8 +145,21 @@ export default function StaffBookPage() {
     }
 
     if (record.property.startsWith("House - ")) {
+      const parsedHouse = record.property.replace("House - ", "");
+      const knownHouses = [
+        "Terrace / Link House",
+        "Semi-Detached House",
+        "Condominium / Apartment",
+        "Bungalow / Detached",
+        "Cluster House"
+      ];
       setProperty("House");
-      setHouseType(record.property.replace("House - ", ""));
+      if (knownHouses.includes(parsedHouse)) {
+        setHouseType(parsedHouse);
+      } else {
+        setHouseType("Others");
+        setOtherHouseType(parsedHouse);
+      }
     } else if (
       record.property === "Boutique / Retail Space" ||
       record.property === "Office / Studio" ||
@@ -216,7 +230,11 @@ export default function StaffBookPage() {
     setErrorMsg("");
 
     let propertyLabel = property;
-    if (propertyLabel === "House") propertyLabel = `House - ${houseType}`;
+    if (propertyLabel === "House") {
+      const resolvedHouse =
+        houseType === "Others" ? otherHouseType.trim() || "Others" : houseType;
+      propertyLabel = `House - ${resolvedHouse}`;
+    }
     if (propertyLabel === "Other") propertyLabel = otherProperty.trim() || "Other";
 
     const locationLabel = isVirtual
@@ -684,7 +702,21 @@ export default function StaffBookPage() {
                   <option value="Condominium / Apartment">Condominium / Apartment</option>
                   <option value="Bungalow / Detached">Bungalow / Detached</option>
                   <option value="Cluster House">Cluster House</option>
+                  <option value="Others">Others</option>
                 </select>
+              </div>
+            )}
+            {property === "House" && houseType === "Others" && (
+              <div className="form-group">
+                <label htmlFor="sb_other_house_type">Specify Type of House</label>
+                <input
+                  id="sb_other_house_type"
+                  type="text"
+                  placeholder="e.g., Penthouse, Duplex, Villa"
+                  value={otherHouseType}
+                  onChange={(e) => setOtherHouseType(e.target.value)}
+                  required
+                />
               </div>
             )}
             {property === "Other" && (
