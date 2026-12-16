@@ -58,7 +58,7 @@ export default function StaffBookPage() {
   const [property, setProperty] = useState("");
   const [houseType, setHouseType] = useState("");
   const [otherProperty, setOtherProperty] = useState("");
-  const [budget, setBudget] = useState("");
+  const [budgetAmount, setBudgetAmount] = useState(150000);
   const [scope, setScope] = useState("");
   const [ideas, setIdeas] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
@@ -157,7 +157,14 @@ export default function StaffBookPage() {
       setOtherProperty(record.property);
     }
 
-    setBudget(record.budget || "");
+    const matchNum = (record.budget || "").match(/[\d,]+/);
+    if (matchNum) {
+      const parsedNum = Number(matchNum[0].replace(/,/g, ""));
+      if (!Number.isNaN(parsedNum) && parsedNum > 0) {
+        const snapped = Math.min(1000000, Math.max(50000, Math.round(parsedNum / 50000) * 50000));
+        setBudgetAmount(snapped);
+      }
+    }
     setScope(record.scope || "");
     setIdeas(record.ideas || "");
   }, []);
@@ -233,7 +240,7 @@ export default function StaffBookPage() {
           ? STUDIO_COORDS
           : locationCoords,
       property: propertyLabel,
-      budget,
+      budget: `RM ${budgetAmount.toLocaleString("en-MY")}`,
       scope: scope.trim(),
       ideas: ideas.trim(),
       status: status as "Confirmed" | "Pending"
@@ -674,9 +681,8 @@ export default function StaffBookPage() {
                   </option>
                   <option value="Terrace / Link House">Terrace / Link House</option>
                   <option value="Semi-Detached House">Semi-Detached House</option>
-                  <option value="Condominium / Residence">Condominium / Residence</option>
+                  <option value="Condominium / Apartment">Condominium / Apartment</option>
                   <option value="Bungalow / Detached">Bungalow / Detached</option>
-                  <option value="Townhouse">Townhouse</option>
                   <option value="Cluster House">Cluster House</option>
                 </select>
               </div>
@@ -696,22 +702,61 @@ export default function StaffBookPage() {
             )}
           </div>
           <div className="form-group">
-            <label htmlFor="sb_budget">Estimated Budget (RM)</label>
-            <select
-              id="sb_budget"
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              required
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "baseline",
+                gap: 8,
+                marginBottom: 6
+              }}
             >
-              <option value="" disabled>
-                Select estimated budget...
-              </option>
-              <option value="Below RM 80,000">Below RM 80,000</option>
-              <option value="RM 80,000 - RM 150,000">RM 80,000 - RM 150,000</option>
-              <option value="RM 150,000 - RM 300,000">RM 150,000 - RM 300,000</option>
-              <option value="RM 300,000 - RM 500,000">RM 300,000 - RM 500,000</option>
-              <option value="Above RM 500,000">Above RM 500,000</option>
-            </select>
+              <label htmlFor="sb_budget" style={{ marginBottom: 0 }}>
+                Estimated Budget (RM)
+              </label>
+              <span
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontWeight: 700,
+                  fontSize: 14,
+                  color: "var(--accent)"
+                }}
+              >
+                RM {budgetAmount.toLocaleString("en-MY")}
+              </span>
+            </div>
+            <input
+              id="sb_budget"
+              type="range"
+              min={50000}
+              max={1000000}
+              step={50000}
+              value={budgetAmount}
+              onChange={(e) => setBudgetAmount(Number(e.target.value))}
+              style={{
+                width: "100%",
+                padding: 0,
+                accentColor: "var(--accent)",
+                cursor: "pointer"
+              }}
+            />
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                fontSize: 11.5,
+                color: "var(--ink-faint)",
+                marginTop: 4,
+                fontFamily: "var(--font-mono)"
+              }}
+            >
+              <span>RM 50k</span>
+              <span>RM 500k</span>
+              <span>RM 1M</span>
+            </div>
+            <p className="field-hint" style={{ marginTop: 6 }}>
+              Slide in increments of RM 50,000.
+            </p>
           </div>
         </div>
 
