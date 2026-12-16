@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FYP Progress Presentation - Robeen Design Studio</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
     :root {
       --bg: #F6F4EF;
@@ -35,7 +35,7 @@
       margin: 0;
       padding: 0;
       height: 100%;
-      background: radial-gradient(circle at top center, #262520 0%, #161613 100%);
+      background: #1B1B18;
       color: var(--ink);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
@@ -43,7 +43,7 @@
 
     /* Stage */
     .deck-viewport {
-      height: calc(100vh - 58px);
+      height: calc(100vh - 54px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -53,69 +53,29 @@
 
     .slide {
       display: none;
-      width: min(1180px, 100%);
+      width: min(1160px, 100%);
       aspect-ratio: 16 / 9;
       max-height: 100%;
-      background-color: var(--bg);
-      background-image:
-        linear-gradient(to right, rgba(197, 191, 176, 0.16) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(197, 191, 176, 0.16) 1px, transparent 1px);
-      background-size: 40px 40px;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 36px 50px 28px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 38px 54px 30px;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
       position: relative;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
-    }
-
-    /* Architectural top accent rule */
-    .slide::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: linear-gradient(90deg, var(--accent) 0%, var(--ochre) 55%, var(--sage) 100%);
-    }
-
-    /* Subtle corner drafting tick */
-    .slide::after {
-      content: "";
-      position: absolute;
-      bottom: 14px;
-      right: 14px;
-      width: 18px;
-      height: 18px;
-      border-right: 1.5px solid var(--border-strong);
-      border-bottom: 1.5px solid var(--border-strong);
-      pointer-events: none;
-      opacity: 0.7;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
     }
 
     .slide.active {
       display: flex;
-      animation: slideEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: slideEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     @keyframes slideEnter {
       from {
         opacity: 0;
-        transform: translateY(14px) scale(0.988);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    @keyframes riseFade {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
+        transform: translateY(10px);
       }
       to {
         opacity: 1;
@@ -123,83 +83,51 @@
       }
     }
 
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
-    }
-
-    @keyframes floatBadge {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-3px); }
-    }
-
-    @keyframes barGrow {
-      from { width: 0%; }
+    @keyframes riseFade {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .slide.active .slide-kicker {
-      animation: riseFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+      animation: riseFade 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
     }
 
     .slide.active h1,
     .slide.active h2 {
-      animation: riseFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+      animation: riseFade 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
     }
 
-    .slide.active .card,
-    .slide.active .card-alt,
-    .slide.active .card-dark,
-    .slide.active .rad-strip,
+    .slide.active .panel,
+    .slide.active .panel-alt,
+    .slide.active .editorial-col,
     .slide.active table {
-      animation: riseFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+      animation: riseFade 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
     }
 
     .slide.active .grid-2 > :nth-child(2),
     .slide.active .grid-3 > :nth-child(2) {
-      animation-delay: 0.24s;
+      animation-delay: 0.20s;
     }
 
     .slide.active .grid-3 > :nth-child(3) {
-      animation-delay: 0.32s;
+      animation-delay: 0.26s;
     }
 
-    .slide.active ul.clean li,
-    .slide.active .step-row {
-      animation: riseFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    .slide.active .line-item {
+      animation: riseFade 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .slide.active ul.clean li:nth-child(1),
-    .slide.active .step-row:nth-child(1) { animation-delay: 0.20s; }
-    .slide.active ul.clean li:nth-child(2),
-    .slide.active .step-row:nth-child(2) { animation-delay: 0.27s; }
-    .slide.active ul.clean li:nth-child(3),
-    .slide.active .step-row:nth-child(3) { animation-delay: 0.34s; }
-    .slide.active ul.clean li:nth-child(4),
-    .slide.active .step-row:nth-child(4) { animation-delay: 0.41s; }
-    .slide.active ul.clean li:nth-child(5),
-    .slide.active .step-row:nth-child(5) { animation-delay: 0.48s; }
-
-    .slide.active tbody tr {
-      animation: riseFade 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .slide.active tbody tr:nth-child(1) { animation-delay: 0.18s; }
-    .slide.active tbody tr:nth-child(2) { animation-delay: 0.25s; }
-    .slide.active tbody tr:nth-child(3) { animation-delay: 0.32s; }
-    .slide.active tbody tr:nth-child(4) { animation-delay: 0.39s; }
-    .slide.active tbody tr:nth-child(5) { animation-delay: 0.46s; }
-
-    .float-slow {
-      animation: floatSlow 5.5s ease-in-out infinite;
-    }
-
-    .float-badge {
-      animation: floatBadge 4s ease-in-out infinite;
-    }
-
-    .progress-anim {
-      animation: barGrow 1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
-    }
+    .slide.active .line-item:nth-child(1) { animation-delay: 0.18s; }
+    .slide.active .line-item:nth-child(2) { animation-delay: 0.24s; }
+    .slide.active .line-item:nth-child(3) { animation-delay: 0.30s; }
+    .slide.active .line-item:nth-child(4) { animation-delay: 0.36s; }
+    .slide.active .line-item:nth-child(5) { animation-delay: 0.42s; }
 
     body.overview .slide,
     body.overview .slide * {
@@ -216,7 +144,7 @@
     /* Grid Overview Mode */
     body.overview .deck-viewport {
       height: auto;
-      min-height: calc(100vh - 58px);
+      min-height: calc(100vh - 54px);
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
       gap: 20px;
@@ -238,49 +166,33 @@
       outline: 2px solid var(--accent);
     }
 
-    /* Slide Header & Footer */
+    /* Header & Footer */
     .slide-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      margin-bottom: 16px;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
       flex-shrink: 0;
     }
 
     .slide-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
       font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 500;
       text-transform: uppercase;
-      letter-spacing: 0.13em;
+      letter-spacing: 0.14em;
       color: var(--accent);
-    }
-
-    .slide-kicker::before {
-      content: "";
-      width: 18px;
-      height: 1.5px;
-      background: var(--accent);
-      display: inline-block;
     }
 
     .slide-brand {
       display: flex;
       align-items: center;
-      gap: 9px;
-      padding: 4px 10px;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid var(--border);
-      border-radius: 4px;
+      gap: 8px;
       font-family: 'Montserrat', var(--font-sans);
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
       color: var(--ink-muted);
     }
@@ -304,23 +216,15 @@
       justify-content: space-between;
       align-items: center;
       border-top: 1px solid var(--border);
-      padding-top: 9px;
-      margin-top: 12px;
+      padding-top: 10px;
+      margin-top: 14px;
       font-family: var(--font-mono);
-      font-size: 10.5px;
+      font-size: 11px;
       color: var(--ink-faint);
       flex-shrink: 0;
     }
 
-    .slide-num-pill {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      color: var(--ink-muted);
-      font-weight: 600;
-    }
-
+    /* Typography */
     h1, h2, h3 {
       font-family: var(--font-serif);
       font-weight: 700;
@@ -330,286 +234,235 @@
     }
 
     h1 {
-      font-size: clamp(32px, 3.6vw, 44px);
-      line-height: 1.05;
+      font-size: clamp(34px, 3.8vw, 46px);
+      line-height: 1.06;
     }
 
     h2 {
-      font-size: clamp(24px, 2.5vw, 31px);
-      line-height: 1.14;
+      font-size: clamp(24px, 2.5vw, 32px);
+      line-height: 1.15;
     }
 
     h3 {
       font-size: 19px;
-      line-height: 1.24;
+      line-height: 1.25;
     }
 
     p {
       margin: 0 0 10px;
       color: var(--ink-muted);
       font-size: 13.8px;
-      line-height: 1.5;
+      line-height: 1.52;
     }
 
+    .label-mono {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .label-sage { color: var(--sage); }
+    .label-ochre { color: var(--ochre); }
+
+    /* Grids & Clean Architectural Panels */
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
+      gap: 28px;
     }
 
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
+      gap: 20px;
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 18px 20px;
-      box-shadow: 0 4px 14px rgba(27, 27, 24, 0.04);
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-    }
-
-    .card-alt {
-      background: var(--surface-alt);
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      padding: 18px 20px;
-      box-shadow: 0 4px 14px rgba(27, 27, 24, 0.04);
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-    }
-
-    .card-dark {
-      background: var(--ink);
-      color: var(--bg);
-      border: 1px solid #35342D;
-      border-radius: 8px;
-      padding: 28px;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 18px 40px rgba(27, 27, 24, 0.22);
-    }
-
-    .card-dark::before {
-      content: "";
-      position: absolute;
-      inset: 12px;
-      border: 1px solid rgba(246, 244, 239, 0.14);
-      border-radius: 4px;
-      pointer-events: none;
-    }
-
-    .card:hover,
-    .card-alt:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
-      box-shadow: 0 12px 24px rgba(27, 27, 24, 0.08);
-    }
-
-    .accent-top-terracotta { border-top: 3px solid var(--accent); }
-    .accent-top-sage { border-top: 3px solid var(--sage); }
-    .accent-top-ochre { border-top: 3px solid var(--ochre); }
-    .accent-left-terracotta { border-left: 3.5px solid var(--accent); }
-    .accent-left-sage { border-left: 3.5px solid var(--sage); }
-
-    .tag {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 3px 8px;
-      border-radius: 3px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 8px;
-      animation: floatBadge 4.4s ease-in-out infinite;
-    }
-
-    .tag-sage {
-      background: var(--sage-soft);
-      color: var(--sage);
-    }
-
-    .tag-ochre {
-      background: var(--ochre-soft);
-      color: var(--ochre);
-    }
-
-    .stat-row {
+    .editorial-split {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin: 10px 0 12px;
+      gap: 36px;
+      position: relative;
     }
 
-    .stat-box {
-      background: var(--bg);
+    .editorial-split::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      bottom: 4px;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .panel {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 10px 12px;
+      border-radius: 2px;
+      padding: 20px 22px;
     }
 
-    .stat-num {
-      font-family: var(--font-serif);
-      font-size: 28px;
-      font-weight: 700;
-      line-height: 1;
-      color: var(--accent);
+    .panel-alt {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 20px 22px;
     }
 
-    .stat-label {
-      font-size: 11px;
-      color: var(--ink-muted);
-      margin-top: 3px;
-      font-weight: 500;
-    }
-
-    .numbered-list {
+    .hero-panel {
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: 2px;
+      padding: 36px 28px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* Hairline Lists */
+    .line-list {
+      display: flex;
+      flex-direction: column;
       margin-top: 8px;
     }
 
-    .step-row {
-      display: flex;
-      align-items: flex-start;
+    .line-item {
+      display: grid;
+      grid-template-columns: 38px 1fr;
       gap: 10px;
-      font-size: 13px;
-      line-height: 1.45;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.2px;
+      line-height: 1.46;
       color: var(--ink-muted);
     }
 
-    .step-row strong {
+    .line-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .line-item strong {
       color: var(--ink);
     }
 
-    .step-idx {
+    .line-num {
       font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid rgba(158, 75, 51, 0.25);
-      padding: 2px 6px;
-      border-radius: 3px;
-      flex-shrink: 0;
-      margin-top: 2px;
+      font-size: 11px;
+      color: var(--ink-faint);
+      padding-top: 2px;
     }
 
-    .step-idx-ochre {
-      color: var(--ochre);
-      background: var(--bg);
-      border-color: rgba(140, 109, 50, 0.35);
-    }
-
-    .step-idx-sage {
-      color: var(--sage);
-      background: var(--sage-soft);
-      border-color: rgba(61, 90, 69, 0.3);
-    }
-
+    /* Simple Bullet List */
     ul.clean {
-      margin: 6px 0 0;
-      padding-left: 18px;
+      margin: 8px 0 0;
+      padding-left: 16px;
       color: var(--ink-muted);
       font-size: 13.2px;
-      line-height: 1.52;
+      line-height: 1.54;
     }
 
     ul.clean li {
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
 
     ul.clean li strong {
       color: var(--ink);
     }
 
-    /* RAD flow strip */
-    .rad-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
+    /* Stat Strip */
+    .figure-strip {
+      display: flex;
+      gap: 32px;
+      padding: 12px 0;
+      margin: 8px 0 12px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
     }
 
-    .rad-step {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 2.5px solid var(--border-strong);
-      border-radius: 5px;
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 600;
+    .figure-num {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
       color: var(--ink);
     }
 
-    .rad-step.active-phase {
-      border-top-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .rad-step span.num {
+    .figure-cap {
       font-family: var(--font-mono);
       font-size: 10.5px;
-      color: var(--accent);
+      color: var(--ink-faint);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 4px;
     }
 
-    /* Tables */
+    /* RAD Stepper */
+    .rad-track {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--border-strong);
+      border-bottom: 1px solid var(--border-strong);
+      margin-bottom: 14px;
+    }
+
+    .rad-node {
+      padding: 9px 12px;
+      border-right: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rad-node:last-child {
+      border-right: none;
+    }
+
+    .rad-node strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .rad-node.is-current {
+      background: var(--surface);
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    /* Swiss Architectural Tables */
     table {
       width: 100%;
       border-collapse: collapse;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      overflow: hidden;
-      font-size: 12px;
-      box-shadow: 0 4px 14px rgba(27, 27, 24, 0.04);
+      border-top: 2px solid var(--ink);
+      border-bottom: 1.5px solid var(--ink);
+      font-size: 12.2px;
+      background: transparent;
     }
 
     th {
-      background: var(--ink);
-      color: var(--bg);
+      color: var(--ink);
       font-family: var(--font-mono);
-      font-size: 10.2px;
+      font-size: 10.5px;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       text-align: left;
-      padding: 10px 12px;
-      border-right: 1px solid rgba(246, 244, 239, 0.14);
-    }
-
-    th:last-child {
-      border-right: none;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border-strong);
+      background: var(--surface-alt);
     }
 
     td {
-      padding: 8px 12px;
+      padding: 9px 10px;
       border-bottom: 1px solid var(--border);
-      border-right: 1px solid var(--border);
       vertical-align: top;
       color: var(--ink-muted);
-      line-height: 1.42;
-    }
-
-    td:last-child {
-      border-right: none;
-    }
-
-    tbody tr:nth-child(even) td {
-      background: rgba(237, 233, 224, 0.35);
-    }
-
-    tbody tr:hover td {
-      background: var(--accent-soft);
+      line-height: 1.44;
     }
 
     td strong {
@@ -622,7 +475,7 @@
 
     /* Control Bar */
     .controls {
-      height: 58px;
+      height: 54px;
       background: #141412;
       border-top: 1px solid #2E2D27;
       padding: 0 24px;
@@ -644,12 +497,11 @@
       color: #F6F4EF;
       border: 1px solid #3D3B33;
       padding: 6px 13px;
-      border-radius: 5px;
+      border-radius: 3px;
       font-family: var(--font-sans);
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .ctrl-btn:hover:not(:disabled) {
@@ -669,8 +521,8 @@
     }
 
     .slide-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 999px;
       border: none;
       padding: 0;
@@ -680,15 +532,14 @@
     }
 
     .slide-dot.active {
-      width: 22px;
+      width: 20px;
       background: var(--accent);
     }
 
     .progress-track {
       width: 150px;
-      height: 4px;
+      height: 3px;
       background: #2C2B26;
-      border-radius: 2px;
       overflow: hidden;
     }
 
@@ -727,41 +578,37 @@
       </div>
 
       <div class="slide-body">
-        <div class="grid-2" style="align-items:center; gap:36px;">
+        <div style="display:grid; grid-template-columns:1.35fr 0.85fr; gap:40px; align-items:center;">
           <div>
-            <span class="tag">March 2026 - July 2026</span>
-            <h1 style="margin-bottom:14px; border-left:4px solid var(--accent); padding-left:16px;">
+            <span class="label-mono">March 2026 - July 2026</span>
+            <h1 style="margin-bottom:14px;">
               Development of Appointment Management System for Robeen Design Studio
             </h1>
-            <p style="font-size:14.5px; margin-bottom:20px;">
+            <p style="font-size:14.5px; margin-bottom:26px;">
               Bachelor of Information Systems (Hons.) Information System Engineering
             </p>
-            <div class="card accent-left-sage" style="padding:16px 20px;">
-              <div style="display:grid; grid-template-columns:125px 1fr; gap:9px 12px; font-size:13.5px; align-items:center;">
+            <div style="border-top:1px solid var(--border-strong); border-bottom:1px solid var(--border-strong); padding:14px 0;">
+              <div style="display:grid; grid-template-columns:130px 1fr; gap:8px 12px; font-size:13.5px; align-items:center;">
                 <span style="font-family:var(--font-mono); font-size:11px; text-transform:uppercase; color:var(--ink-faint);">Student Name</span>
                 <strong>Eqhlas Fiddeen Bin Eddie Fuad</strong>
                 <span style="font-family:var(--font-mono); font-size:11px; text-transform:uppercase; color:var(--ink-faint);">Student ID</span>
-                <strong style="font-family:var(--font-mono); color:var(--accent);">2025137227</strong>
+                <strong style="font-family:var(--font-mono);">2025137227</strong>
                 <span style="font-family:var(--font-mono); font-size:11px; text-transform:uppercase; color:var(--ink-faint);">Supervisor</span>
                 <strong>Fauziah Binti Ahmad</strong>
               </div>
             </div>
           </div>
 
-          <div class="card-dark float-slow" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:42px 32px; text-align:center;">
-            <div style="background:var(--bg); padding:18px 26px; border-radius:6px; margin-bottom:20px; box-shadow:0 10px 24px rgba(0,0,0,0.25);">
+          <div class="hero-panel">
+            <div style="background:var(--bg); padding:20px 28px; margin-bottom:20px;">
               <img
                 src="robeen_design_studio_logo.jpg"
                 alt="Robeen Design Studio"
                 style="width:160px; height:auto; display:block;"
               />
             </div>
-            <div class="float-badge" style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.14em; color:#D7D1C3; text-transform:uppercase;">
-              Centralized Consultation &amp; Schedule Platform
-            </div>
-            <div style="width:44px; height:2px; background:var(--accent); margin:14px auto 10px;"></div>
-            <div style="font-family:var(--font-serif); font-style:italic; font-size:16px; color:#EDE9E0; opacity:0.88;">
-              Architecture &middot; Interior Design &middot; Bespoke Carpentry
+            <div style="font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.14em; color:#D7D1C3; text-transform:uppercase;">
+              Centralized Consultation Platform
             </div>
           </div>
         </div>
@@ -769,7 +616,7 @@
 
       <div class="slide-foot">
         <span>FYP Progress Review</span>
-        <span class="slide-num-pill">Slide 1 / 8</span>
+        <span>Slide 1 / 8</span>
       </div>
     </section>
 
@@ -784,23 +631,23 @@
       </div>
 
       <div class="slide-body">
-        <h2 style="margin-bottom:14px;">Background of Study</h2>
-        <div class="grid-2" style="gap:20px; align-items:stretch;">
-          <div class="card accent-top-terracotta">
-            <span class="tag">Industry Context (SME)</span>
+        <h2 style="margin-bottom:16px;">Background of Study</h2>
+        <div class="editorial-split">
+          <div class="editorial-col">
+            <span class="label-mono">Industry Context (SME)</span>
             <h3>Robeen Design Studio</h3>
-            <p style="margin-bottom:8px;">
+            <p>
               A multidisciplinary design-and-build Small and Medium Enterprise (SME) specializing in
               architecture, interior design, renovations, and bespoke carpentry.
             </p>
-            <div class="stat-row">
-              <div class="stat-box">
-                <div class="stat-num">80%</div>
-                <div class="stat-label">Inquiries via WhatsApp</div>
+            <div class="figure-strip">
+              <div>
+                <div class="figure-num" style="color:var(--accent);">80%</div>
+                <div class="figure-cap">WhatsApp Inquiries</div>
               </div>
-              <div class="stat-box">
-                <div class="stat-num" style="color:var(--sage);">20%</div>
-                <div class="stat-label">Inquiries via Instagram</div>
+              <div>
+                <div class="figure-num" style="color:var(--sage);">20%</div>
+                <div class="figure-cap">Instagram Inquiries</div>
               </div>
             </div>
             <ul class="clean">
@@ -809,24 +656,24 @@
             </ul>
           </div>
 
-          <div class="card-alt accent-top-ochre">
-            <span class="tag tag-ochre">Operational Bottlenecks</span>
+          <div class="editorial-col">
+            <span class="label-mono label-ochre">Operational Bottlenecks</span>
             <h3>Current Manual Scheduling Issues</h3>
-            <div class="numbered-list">
-              <div class="step-row">
-                <span class="step-idx step-idx-ochre">01</span>
+            <div class="line-list">
+              <div class="line-item">
+                <span class="line-num">01</span>
                 <div><strong>Informal Coordination Overhead:</strong> Staff waste time checking availability and gathering client preferences manually across chat threads.</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx step-idx-ochre">02</span>
+              <div class="line-item">
+                <span class="line-num">02</span>
                 <div><strong>Double-Bookings &amp; Buried Messages:</strong> Overlapping consultation requests and overlooked inquiries occur when messages get buried in WhatsApp chats.</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx step-idx-ochre">03</span>
+              <div class="line-item">
+                <span class="line-num">03</span>
                 <div><strong>No Centralized Record Repository:</strong> Client briefs, site addresses, blueprints, and rough quotes remain scattered across chats and physical notebooks.</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx step-idx-ochre">04</span>
+              <div class="line-item">
+                <span class="line-num">04</span>
                 <div><strong>Missed Sessions:</strong> Lack of schedule visualization and reminders leads to missed consultations (~1 in 20 bookings).</div>
               </div>
             </div>
@@ -836,7 +683,7 @@
 
       <div class="slide-foot">
         <span>Source: Chapter 1</span>
-        <span class="slide-num-pill">Slide 2 / 8</span>
+        <span>Slide 2 / 8</span>
       </div>
     </section>
 
@@ -851,43 +698,35 @@
       </div>
 
       <div class="slide-body">
-        <h2 style="margin-bottom:12px;">Project Objectives &amp; Scope of Study</h2>
-        <div class="card accent-left-terracotta" style="margin-bottom:14px; padding:14px 20px;">
-          <span class="tag">Project Objectives</span>
-          <div class="grid-3" style="gap:18px; margin-top:2px;">
-            <div style="display:flex; gap:10px; align-items:flex-start;">
-              <span style="font-family:var(--font-serif); font-size:26px; font-weight:700; color:var(--accent); line-height:1;">01</span>
-              <div>
-                <strong>Analyze</strong>
-                <p style="margin:3px 0 0; font-size:12.8px;">
-                  Analyze the system requirements of appointment bookings at Robeen Design Studio.
-                </p>
-              </div>
+        <h2 style="margin-bottom:14px;">Project Objectives &amp; Scope of Study</h2>
+
+        <div style="border-top:1.5px solid var(--ink); border-bottom:1px solid var(--border-strong); padding:14px 0 16px; margin-bottom:20px;">
+          <span class="label-mono" style="margin-bottom:10px;">Project Objectives</span>
+          <div class="grid-3" style="gap:24px;">
+            <div>
+              <strong style="font-size:14.5px;">01. Analyze</strong>
+              <p style="margin:4px 0 0; font-size:13px;">
+                Analyze the system requirements of appointment bookings at Robeen Design Studio.
+              </p>
             </div>
-            <div style="display:flex; gap:10px; align-items:flex-start;">
-              <span style="font-family:var(--font-serif); font-size:26px; font-weight:700; color:var(--sage); line-height:1;">02</span>
-              <div>
-                <strong>Design</strong>
-                <p style="margin:3px 0 0; font-size:12.8px;">
-                  Design an Appointment Booking Management System tailored for Robeen Design Studio.
-                </p>
-              </div>
+            <div style="border-left:1px solid var(--border); padding-left:20px;">
+              <strong style="font-size:14.5px;">02. Design</strong>
+              <p style="margin:4px 0 0; font-size:13px;">
+                Design an Appointment Booking Management System tailored for Robeen Design Studio.
+              </p>
             </div>
-            <div style="display:flex; gap:10px; align-items:flex-start;">
-              <span style="font-family:var(--font-serif); font-size:26px; font-weight:700; color:var(--ochre); line-height:1;">03</span>
-              <div>
-                <strong>Develop</strong>
-                <p style="margin:3px 0 0; font-size:12.8px;">
-                  Develop an Appointment Booking Management System for Robeen Design Studio needs.
-                </p>
-              </div>
+            <div style="border-left:1px solid var(--border); padding-left:20px;">
+              <strong style="font-size:14.5px;">03. Develop</strong>
+              <p style="margin:4px 0 0; font-size:13px;">
+                Develop an Appointment Booking Management System for Robeen Design Studio needs.
+              </p>
             </div>
           </div>
         </div>
 
-        <div class="grid-3" style="gap:16px;">
-          <div class="card-alt accent-top-sage">
-            <span class="tag tag-sage">Client Scope</span>
+        <div class="grid-3">
+          <div class="panel">
+            <span class="label-mono label-sage">Client Scope</span>
             <h3>Client-Side</h3>
             <ul class="clean">
               <li>View live studio availability and open slots (including weekends).</li>
@@ -895,8 +734,8 @@
               <li>Track status and reschedule appointments.</li>
             </ul>
           </div>
-          <div class="card-alt accent-top-terracotta">
-            <span class="tag">Staff Scope</span>
+          <div class="panel">
+            <span class="label-mono">Staff Scope</span>
             <h3>Studio Staff-Side</h3>
             <ul class="clean">
               <li>Manage calendar schedule and review pre-consultation briefs.</li>
@@ -904,8 +743,8 @@
               <li>Configure studio hours and block unavailable dates.</li>
             </ul>
           </div>
-          <div class="card-alt accent-top-ochre">
-            <span class="tag tag-ochre">Admin Scope</span>
+          <div class="panel-alt">
+            <span class="label-mono label-ochre">Admin Scope</span>
             <h3>Admin-Side</h3>
             <ul class="clean">
               <li>Monitor studio-wide overview KPIs and activity logs.</li>
@@ -918,7 +757,7 @@
 
       <div class="slide-foot">
         <span>Source: Chapter 1 &amp; System Architecture</span>
-        <span class="slide-num-pill">Slide 3 / 8</span>
+        <span>Slide 3 / 8</span>
       </div>
     </section>
 
@@ -980,7 +819,7 @@
 
       <div class="slide-foot">
         <span>Source: Chapter 2</span>
-        <span class="slide-num-pill">Slide 4 / 8</span>
+        <span>Slide 4 / 8</span>
       </div>
     </section>
 
@@ -995,29 +834,26 @@
       </div>
 
       <div class="slide-body">
-        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
           <h2 style="margin:0;">Research Methodology: Modified RAD</h2>
-          <span style="font-family:var(--font-mono); font-size:11px; color:var(--ink-muted);">
-            Cutover phase excluded &middot; Iterative User Design loop
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--ink-faint);">
+            Cutover phase excluded &middot; Iterative User Design
           </span>
         </div>
 
-        <div class="rad-strip">
-          <div class="rad-step">
-            <span>Knowledge Acquisition</span>
-            <span class="num">01</span>
+        <div class="rad-track">
+          <div class="rad-node">
+            <span>01 Knowledge Acquisition</span>
           </div>
-          <div class="rad-step">
-            <span>Requirements Planning</span>
-            <span class="num">02</span>
+          <div class="rad-node">
+            <span>02 Requirements Planning</span>
           </div>
-          <div class="rad-step active-phase">
-            <span>User Design (1st &rarr; n) &#x21BB;</span>
-            <span class="num">03</span>
+          <div class="rad-node is-current">
+            <strong>03 User Design (1st &rarr; n)</strong>
+            <span style="font-family:var(--font-mono); font-size:10px; color:var(--accent);">&#x21BB;</span>
           </div>
-          <div class="rad-step">
-            <span>Construction</span>
-            <span class="num">04</span>
+          <div class="rad-node">
+            <span>04 Construction</span>
           </div>
         </div>
 
@@ -1066,7 +902,7 @@
 
       <div class="slide-foot">
         <span>Source: Chapter 3</span>
-        <span class="slide-num-pill">Slide 5 / 8</span>
+        <span>Slide 5 / 8</span>
       </div>
     </section>
 
@@ -1082,56 +918,56 @@
 
       <div class="slide-body">
         <h2 style="margin-bottom:14px;">Interview Findings &amp; System Requirements</h2>
-        <div class="grid-2" style="gap:18px; align-items:stretch;">
-          <div class="card accent-left-terracotta">
-            <span class="tag">4.2.1 - 4.2.3 Stakeholder Interviews</span>
+        <div class="grid-2" style="gap:20px; align-items:stretch;">
+          <div class="panel">
+            <span class="label-mono">4.2.1 - 4.2.3 Stakeholder Interviews</span>
             <h3>Preliminary (PQ1-PQ5) &amp; Structured (Q1.1-Q6.2)</h3>
-            <div class="numbered-list">
-              <div class="step-row">
-                <span class="step-idx">01</span>
+            <div class="line-list">
+              <div class="line-item">
+                <span class="line-num">01</span>
                 <div><strong>Stakeholder:</strong> Mr. Aqrabeen (Founder &amp; Owner) + Studio Staff.</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx">02</span>
+              <div class="line-item">
+                <span class="line-num">02</span>
                 <div><strong>Intake Channels:</strong> 80% WhatsApp, 20% Instagram; occasional overlapping slots and buried briefs.</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx">03</span>
+              <div class="line-item">
+                <span class="line-num">03</span>
                 <div><strong>Flexible Windows:</strong> Clients often request evenings or weekends at cafes or on-site properties.</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx">04</span>
+              <div class="line-item">
+                <span class="line-num">04</span>
                 <div><strong>Pre-Brief Needs:</strong> Mandatory site address, property category/subcategory (House, Office, Retail), consultation mode (On-site / Google Meet), and file uploads (JPEG, PNG, PDF).</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx">05</span>
+              <div class="line-item">
+                <span class="line-num">05</span>
                 <div><strong>Governance:</strong> 3 user roles required (Client, Studio Staff, Admin) with responsive laptop/tablet/mobile access.</div>
               </div>
             </div>
           </div>
 
-          <div class="card-alt accent-left-sage">
-            <span class="tag tag-sage">4.2.4 Compiled SRS Requirements</span>
+          <div class="panel-alt">
+            <span class="label-mono label-sage">4.2.4 Compiled SRS Requirements</span>
             <h3>11 Functional + 4 Non-Functional Requirements</h3>
-            <div class="numbered-list">
-              <div class="step-row">
-                <span class="step-idx step-idx-sage">FR1-4</span>
+            <div class="line-list">
+              <div class="line-item">
+                <span class="line-num">FR1-4</span>
                 <div><strong>Client Intake:</strong> Mandatory property address, category/subcategory dropdowns, file uploads, and On-site/Google Meet mode.</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx step-idx-sage">FR5-7</span>
+              <div class="line-item">
+                <span class="line-num">FR5-7</span>
                 <div><strong>Schedule &amp; Staff:</strong> Real-time slot availability with buffer, 5 booking statuses, approve/reject, staff reassignment, and date blocking.</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx step-idx-sage">FR8-9</span>
+              <div class="line-item">
+                <span class="line-num">FR8-9</span>
                 <div><strong>Automation &amp; Logs:</strong> Automated Google Calendar invites (submit, approval, 24h reminder) and searchable revision/quote log.</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx step-idx-sage">FR10-11</span>
+              <div class="line-item">
+                <span class="line-num">FR10-11</span>
                 <div><strong>Access &amp; Admin:</strong> Role-based accounts plus Admin Portal (system overview, staff availability tracking, user roles, portfolio).</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx step-idx-sage">NFR1-4</span>
+              <div class="line-item">
+                <span class="line-num">NFR1-4</span>
                 <div><strong>Quality Attributes:</strong> Responsive UI, usability, conflict-free slot accuracy, and role-based security.</div>
               </div>
             </div>
@@ -1141,7 +977,7 @@
 
       <div class="slide-foot">
         <span>Source: Chapter 4 (Pages 1 - 13 only)</span>
-        <span class="slide-num-pill">Slide 6 / 8</span>
+        <span>Slide 6 / 8</span>
       </div>
     </section>
 
@@ -1156,23 +992,25 @@
       </div>
 
       <div class="slide-body">
-        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
           <h2 style="margin:0;">Use Case Diagram (Figure 4.1)</h2>
-          <span class="tag" style="margin:0;">3 Actors &middot; 7 Core Use Cases (UC1 - UC7)</span>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--ink-faint);">
+            3 Actors &middot; 7 Core Use Cases (UC1 - UC7)
+          </span>
         </div>
 
-        <div class="card" style="padding:14px 18px; flex:1; display:flex; align-items:center; justify-content:center; background:#FFFFFF; border:1px solid var(--border-strong); box-shadow:0 8px 24px rgba(27,27,24,0.06);">
+        <div class="panel" style="padding:14px 18px; flex:1; display:flex; align-items:center; justify-content:center;">
           <img
             src="use-case-diagram.jpg"
             alt="Use Case Diagram - Appointment Management System (Robeen Design Studio)"
-            style="max-width:100%; max-height:395px; object-fit:contain; border-radius:4px;"
+            style="max-width:100%; max-height:395px; object-fit:contain;"
           />
         </div>
       </div>
 
       <div class="slide-foot">
         <span>Source: Chapter 4 (Pages 14 - 17)</span>
-        <span class="slide-num-pill">Slide 7 / 8</span>
+        <span>Slide 7 / 8</span>
       </div>
     </section>
 
@@ -1187,55 +1025,42 @@
       </div>
 
       <div class="slide-body">
-        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:14px;">
-          <h2 style="margin:0;">What is the Current State of the Project?</h2>
-          <span class="tag tag-sage" style="margin:0;">Phase 3 / 4 &middot; User Design Complete</span>
-        </div>
+        <h2 style="margin-bottom:20px;">What is the Current State of the Project?</h2>
 
-        <div class="card" style="padding:12px 16px; margin-bottom:16px;">
-          <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:11px; color:var(--ink-muted); margin-bottom:6px;">
-            <span>OVERALL MILESTONE PROGRESS</span>
-            <strong style="color:var(--sage);">75% (Prototype &amp; Frontend Ready)</strong>
-          </div>
-          <div style="height:8px; background:var(--surface-alt); border-radius:999px; overflow:hidden; border:1px solid var(--border);">
-            <div class="progress-anim" style="width:75%; height:100%; background:linear-gradient(90deg, var(--sage) 0%, var(--accent) 100%); border-radius:999px;"></div>
-          </div>
-        </div>
-
-        <div class="grid-2" style="gap:20px; align-items:stretch;">
-          <div class="card accent-top-sage">
-            <span class="tag tag-sage">Completed</span>
+        <div class="editorial-split">
+          <div class="editorial-col">
+            <span class="label-mono label-sage">Completed</span>
             <h3>Current Progress</h3>
-            <div class="numbered-list">
-              <div class="step-row">
-                <span class="step-idx step-idx-sage">&#10003;</span>
+            <div class="line-list">
+              <div class="line-item">
+                <span class="line-num" style="color:var(--sage);">&#10003;</span>
                 <div>Chapters 1 - 3 &amp; Chapter 4 (up to Use Case Diagram).</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx step-idx-sage">&#10003;</span>
+              <div class="line-item">
+                <span class="line-num" style="color:var(--sage);">&#10003;</span>
                 <div>Client Portal (booking, map location, brief upload &amp; reschedule).</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx step-idx-sage">&#10003;</span>
+              <div class="line-item">
+                <span class="line-num" style="color:var(--sage);">&#10003;</span>
                 <div>Staff &amp; Admin Portals (schedule, availability, roles &amp; portfolio).</div>
               </div>
             </div>
           </div>
 
-          <div class="card-alt accent-top-ochre">
-            <span class="tag tag-ochre">Next Steps</span>
+          <div class="editorial-col">
+            <span class="label-mono label-ochre">Next Steps</span>
             <h3>Remaining Work</h3>
-            <div class="numbered-list">
-              <div class="step-row">
-                <span class="step-idx step-idx-ochre">01</span>
+            <div class="line-list">
+              <div class="line-item">
+                <span class="line-num" style="color:var(--ochre);">&rarr;</span>
                 <div>Supabase PostgreSQL database integration.</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx step-idx-ochre">02</span>
+              <div class="line-item">
+                <span class="line-num" style="color:var(--ochre);">&rarr;</span>
                 <div>Google Calendar API notifications.</div>
               </div>
-              <div class="step-row">
-                <span class="step-idx step-idx-ochre">03</span>
+              <div class="line-item">
+                <span class="line-num" style="color:var(--ochre);">&rarr;</span>
                 <div>Stakeholder UAT &amp; Chapters 4 - 5 completion.</div>
               </div>
             </div>
@@ -1245,7 +1070,7 @@
 
       <div class="slide-foot">
         <span>Current Build: Next.js 14.2.35 &middot; Client, Staff &amp; Admin Portals</span>
-        <span class="slide-num-pill">Slide 8 / 8</span>
+        <span>Slide 8 / 8</span>
       </div>
     </section>
 
