@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
-import { AttachmentItem, BookingRecord } from "@/lib/studio-data";
+import { AttachmentItem, BookingRecord, STANDARD_SESSION_LABEL } from "@/lib/studio-data";
 
 export default function BookDetailsPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [chosenDate, setChosenDate] = useState("Tue, 8 Dec 2026");
-  const [chosenDuration, setChosenDuration] = useState("1 hour");
+  const [chosenDuration, setChosenDuration] = useState(STANDARD_SESSION_LABEL);
   const [chosenTime, setChosenTime] = useState("11:00 AM");
   const [chosenType, setChosenType] = useState("Face-to-Face");
   const [chosenLocation, setChosenLocation] = useState("Robeen Design Studio, KL");
@@ -357,8 +357,6 @@ export default function BookDetailsPage() {
               </div>
               <div className="kv-label">Date</div>
               <div style={{ fontWeight: 600 }}>{chosenDate}</div>
-              <div className="kv-label">Duration</div>
-              <div>{chosenDuration}</div>
               <div className="kv-label">Time</div>
               <div style={{ fontFamily: "var(--font-mono)", fontWeight: 600 }}>{chosenTime}</div>
               <div className="kv-label">Status on Submit</div>

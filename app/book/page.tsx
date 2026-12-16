@@ -12,53 +12,23 @@ import {
 import {
   BookingRecord,
   DEFAULT_HOURS,
-  DURATION_OPTIONS,
+  MAX_DAILY_APPOINTMENTS,
   MONTHS,
   SAMPLE_CLIENT_APPOINTMENTS,
+  STANDARD_SESSION_LABEL,
   STUDIO_CONTACT,
   StaffHours,
   TODAY_KEY,
   formatDateLabel,
-  formatMinutes,
+  generateDailyConsultationSlots,
   getBlockedList,
   getStaffHours,
   isDayOpenBySchedule
 } from "@/lib/studio-data";
 
-const BOOKED_MINUTES_BY_DATE: Record<string, number[]> = {
-  "2026-12-8": [840],
-  "2026-12-11": [930]
-};
-
-const DURATION_CARD_META: Record<
-  string,
-  { shortTitle: string; tag: string; desc: string }
-> = {
-  "1 hour": {
-    shortTitle: "1 hour",
-    tag: "Quick Inquiry",
-    desc: "Initial chat, budget check & single-room advice"
-  },
-  "1 hour 30 minutes": {
-    shortTitle: "1 hr 30 min",
-    tag: "Floor Plan",
-    desc: "Layout ideas & material moodboard review"
-  },
-  "2 hours": {
-    shortTitle: "2 hours",
-    tag: "Full Reno",
-    desc: "Multi-room home or condo renovation planning"
-  },
-  "2 hours 30 minutes": {
-    shortTitle: "2 hr 30 min",
-    tag: "Blueprint",
-    desc: "Multi-storey & technical drawing review"
-  },
-  "3 hours": {
-    shortTitle: "3 hours",
-    tag: "Site Visit",
-    desc: "On-site walkthrough & full-scale build"
-  }
+const BOOKED_SLOT_TIMES_BY_DATE: Record<string, string[]> = {
+  "2026-12-8": ["12:00 PM"],
+  "2026-12-11": ["02:30 PM"]
 };
 
 export default function BookPage() {
@@ -70,7 +40,8 @@ export default function BookPage() {
   const [staffHours, setStaffHours] = useState<StaffHours>(DEFAULT_HOURS);
   const [blockedSet, setBlockedSet] = useState<Set<string>>(new Set(["2026-12-25", "2027-1-1"]));
 
-  const [duration, setDuration] = useState("");
+  const [duration] = useState(STANDARD_SESSION_LABEL);
+  const [extraBookings, setExtraBookings] = useState<BookingRecord[]>([]);
   const [selectedTime, setSelectedTime] = useState("");
   const [consultType, setConsultType] = useState("");
   const [consultLocation, setConsultLocation] = useState("");
@@ -83,6 +54,26 @@ export default function BookPage() {
   useEffect(() => {
     setStaffHours(getStaffHours());
     setBlockedSet(new Set(getBlockedList()));
+
+    const collected: BookingRecord[] = [];
+    try {
+      const rawStaff = localStorage.getItem("robeen_staff_bookings");
+      if (rawStaff) {
+        const list = JSON.parse(rawStaff) as BookingRecord[];
+        collected.push(...list);
+      }
+    } catch {}
+    try {
+      const rawNew = sessionStorage.getItem("robeen_new_booking");
+      if (rawNew) {
+        const parsed = JSON.parse(rawNew) as BookingRecord;
+        const st =
+          (sessionStorage.getItem("robeen_rds209_status") as BookingRecord["status"] | null) ||
+          parsed.status;
+        collected.push({ ...parsed, status: st });
+      }
+    } catch {}
+    setExtraBookings(collected);
 
     const params = new URLSearchParams(window.location.search);
     const rId = params.get("reschedule");
@@ -103,7 +94,6 @@ export default function BookPage() {
       }
 
       if (existing) {
-        if (existing.duration) setDuration(existing.duration);
         if (existing.type) setConsultType(existing.type);
         if (existing.location) {
           if (existing.location.startsWith("Online (")) {
@@ -124,10 +114,6 @@ export default function BookPage() {
       }
     }
   }, []);
-
-  const maxMins =
-    staffHours.allowedDurations === "both" ? 90 : Number(staffHours.allowedDurations || 180);
-  const allowedDurationOptions = DURATION_OPTIONS.filter((opt) => opt.mins <= maxMins);
 
   const isFaceToFace = consultType === "Face-to-Face";
   const isVirtual = consultType === "Virtual (Video Call)";
@@ -172,26 +158,32 @@ export default function BookPage() {
   const daysInMonth = new Date(cfg.year, cfg.month + 1, 0).getDate();
   const prevMonthDays = new Date(cfg.year, cfg.month, 0).getDate();
 
-  const durObj = DURATION_OPTIONS.find((opt) => opt.label === duration);
-  const durMins = durObj ? durObj.mins : 60;
-  const closingCutoff = staffHours.endMinutes + 60;
-  const bookedStarts = BOOKED_MINUTES_BY_DATE[selectedKey] || [];
-  const generatedSlots: { label: string; locked: boolean }[] = [];
+  const dailySlots = generateDailyConsultationSlots(staffHours);
+  const sampleBookedTimes = BOOKED_SLOT_TIMES_BY_DATE[selectedKey] || [];
+  const dynamicBookedForDate = extraBookings.filter(
+    (b) =>
+      b.date === selectedDateLabel &&
+      b.status !== "Cancelled" &&
+      b.id !== rescheduleId
+  );
+  const totalBookedToday = Math.min(
+    MAX_DAILY_APPOINTMENTS,
+    sampleBookedTimes.length + dynamicBookedForDate.length
+  );
+  const dailyLimitReached = totalBookedToday >= MAX_DAILY_APPOINTMENTS;
+  const remainingSlots = Math.max(0, MAX_DAILY_APPOINTMENTS - totalBookedToday);
 
-  if (duration) {
-    for (
-      let t = staffHours.startMinutes;
-      t <= staffHours.endMinutes && t + durMins <= closingCutoff;
-      t += durMins
-    ) {
-      const startLabel = formatMinutes(t);
-      const endLabel = formatMinutes(t + durMins);
-      const locked = bookedStarts.some(
-        (bStart) => Math.max(t, bStart) < Math.min(t + durMins, bStart + 60)
+  const generatedSlots = dailySlots.map((slot) => {
+    const matchesBooked =
+      sampleBookedTimes.includes(slot.label) ||
+      dynamicBookedForDate.some(
+        (b) => b.time === slot.label || b.time.startsWith(slot.label)
       );
-      generatedSlots.push({ label: `${startLabel} - ${endLabel}`, locked });
-    }
-  }
+    return {
+      label: slot.label,
+      locked: dailyLimitReached || matchesBooked
+    };
+  });
 
   function handleContinue(e: React.MouseEvent<HTMLAnchorElement>) {
     let missing = "";
@@ -203,8 +195,8 @@ export default function BookPage() {
       missing = "Please enter your Address / Meeting Point in Session Preferences.";
     } else if (isVirtual && !virtualPlatform) {
       missing = "Please select a Preferred Platform in Session Preferences.";
-    } else if (!duration) {
-      missing = "Please select a Session Duration.";
+    } else if (dailyLimitReached) {
+      missing = "This date has reached the maximum of 4 consultations per day. Please choose another date.";
     } else if (!selectedTime) {
       missing = "Please select an available Time Slot.";
     }
@@ -397,136 +389,73 @@ export default function BookPage() {
 
             <div className="divider"></div>
 
-            <div style={{ marginBottom: 20 }}>
+            <div>
               <div
                 style={{
                   display: "flex",
                   flexWrap: "wrap",
                   justifyContent: "space-between",
                   alignItems: "baseline",
-                  gap: 8,
-                  marginBottom: 10
-                }}
-              >
-                <h3 style={{ margin: 0 }}>Session Duration</h3>
-                <span style={{ fontSize: 12, color: "var(--ink-muted)" }}>
-                  Select based on your project scope
-                </span>
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
                   gap: 8
                 }}
               >
-                {allowedDurationOptions.map((opt) => {
-                  const meta = DURATION_CARD_META[opt.label] || {
-                    shortTitle: opt.label,
-                    tag: "Session",
-                    desc: "Studio consultation"
-                  };
-                  const isSelected = duration === opt.label;
-                  return (
-                    <button
-                      key={opt.label}
-                      type="button"
-                      className={`slot-btn${isSelected ? " selected" : ""}`}
-                      onClick={() => {
-                        setDuration(opt.label);
-                        setSelectedTime("");
-                        setErrorMsg("");
-                      }}
-                      style={{
-                        flex: "1 1 auto",
-                        justifyContent: "center",
-                        padding: "9px 14px",
-                        minWidth: 108
-                      }}
-                    >
-                      <span className="slot-time">{meta.shortTitle}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {duration && DURATION_CARD_META[duration] && (
-                <div
+                <h3 style={{ marginBottom: 4 }}>{selectedDateLabel}</h3>
+                <span
                   style={{
-                    marginTop: 10,
-                    padding: "9px 12px",
-                    borderRadius: 8,
-                    border: "1px solid var(--border)",
-                    background: "var(--surface-alt)",
                     fontSize: 12.5,
-                    color: "var(--ink-muted)",
-                    lineHeight: 1.45
+                    fontWeight: 600,
+                    color: dailyLimitReached ? "var(--crimson)" : "var(--sage)"
                   }}
                 >
-                  <strong style={{ color: "var(--ink)" }}>
-                    {DURATION_CARD_META[duration].tag}:
-                  </strong>{" "}
-                  {DURATION_CARD_META[duration].desc}.
+                  {dailyLimitReached
+                    ? `Daily limit reached (${MAX_DAILY_APPOINTMENTS}/${MAX_DAILY_APPOINTMENTS} booked)`
+                    : `${remainingSlots} of ${MAX_DAILY_APPOINTMENTS} daily slots available`}
+                </span>
+              </div>
+              <p style={{ fontSize: 13, color: "var(--ink-muted)", margin: "0 0 12px" }}>
+                Up to {MAX_DAILY_APPOINTMENTS} consultations are accepted per day. Locked slots
+                indicate existing bookings.
+              </p>
+
+              {dailyLimitReached && (
+                <div className="notice notice-crimson" style={{ marginBottom: 12 }}>
+                  All {MAX_DAILY_APPOINTMENTS} consultation slots for this date are full. Please
+                  select another date on the calendar.
                 </div>
               )}
-            </div>
 
-            {!duration ? (
-              <div className="notice" style={{ marginBottom: 0 }}>
-                Please select a session duration above to view available booking times.
-              </div>
-            ) : (
-              <div>
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    justifyContent: "space-between",
-                    alignItems: "baseline",
-                    gap: 8
-                  }}
-                >
-                  <h3 style={{ marginBottom: 4 }}>{selectedDateLabel}</h3>
-                  <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>
-                    {duration} studio session
-                  </span>
-                </div>
-                <p style={{ fontSize: 13, color: "var(--ink-muted)", margin: "0 0 12px" }}>
-                  Locked slots indicate existing bookings to prevent double-booking.
-                </p>
-
-                <div className="slot-grid">
-                  {generatedSlots.length === 0 ? (
-                    <div className="notice" style={{ gridColumn: "1 / -1", margin: 0 }}>
-                      No slots fit within staff operating hours for this duration.
-                    </div>
-                  ) : (
-                    generatedSlots.map((slot) => (
-                      <button
-                        key={slot.label}
-                        type="button"
-                        disabled={slot.locked}
-                        className={`slot-btn${selectedTime === slot.label ? " selected" : ""}`}
-                        onClick={() => {
-                          setSelectedTime(slot.label);
-                          setErrorMsg("");
-                        }}
-                      >
-                        <span className="slot-time">{slot.label}</span>
-                        <span className="slot-meta">
-                          {slot.locked
+              <div className="slot-grid">
+                {generatedSlots.length === 0 ? (
+                  <div className="notice" style={{ gridColumn: "1 / -1", margin: 0 }}>
+                    No consultation slots configured within staff operating hours.
+                  </div>
+                ) : (
+                  generatedSlots.map((slot) => (
+                    <button
+                      key={slot.label}
+                      type="button"
+                      disabled={slot.locked}
+                      className={`slot-btn${selectedTime === slot.label ? " selected" : ""}`}
+                      onClick={() => {
+                        setSelectedTime(slot.label);
+                        setErrorMsg("");
+                      }}
+                    >
+                      <span className="slot-time">{slot.label}</span>
+                      <span className="slot-meta">
+                        {dailyLimitReached
+                          ? "Daily Limit Full"
+                          : slot.locked
                             ? "Booked / Locked"
                             : selectedTime === slot.label
                               ? "Selected"
                               : "Available"}
-                        </span>
-                      </button>
-                    ))
-                  )}
-                </div>
+                      </span>
+                    </button>
+                  ))
+                )}
               </div>
-            )}
+            </div>
           </section>
 
           <aside className="panel-alt">
@@ -646,15 +575,6 @@ export default function BookPage() {
               </div>
               <div className="kv-label">Selected Date</div>
               <div style={{ fontWeight: 600 }}>{selectedDateLabel}</div>
-              <div className="kv-label">Duration</div>
-              <div
-                style={{
-                  color: duration ? "var(--ink)" : "var(--ink-faint)",
-                  fontWeight: duration ? 600 : 400
-                }}
-              >
-                {duration || "Not selected"}
-              </div>
               <div className="kv-label">Selected Time</div>
               <div
                 style={{

@@ -72,6 +72,9 @@ export const DEFAULT_HOURS: StaffHours = {
   endMinutes: 1020
 };
 
+export const MAX_DAILY_APPOINTMENTS = 4;
+export const STANDARD_SESSION_LABEL = "Standard Session";
+
 export const DURATION_OPTIONS = [
   { label: "1 hour", mins: 60 },
   { label: "1 hour 30 minutes", mins: 90 },
@@ -341,4 +344,21 @@ export function saveRescheduledRecord(id: string, record: Partial<BookingRecord>
   const current = getRescheduledMap();
   current[id] = { ...(current[id] || {}), ...record };
   localStorage.setItem("robeen_rescheduled_appointments", JSON.stringify(current));
+}
+
+export function generateDailyConsultationSlots(
+  hours: StaffHours
+): { startMins: number; label: string }[] {
+  const start = hours.startMinutes;
+  const end = hours.endMinutes;
+  const span = Math.max(0, end - start);
+  const step = Math.max(90, Math.floor(span / (MAX_DAILY_APPOINTMENTS - 1)) || 90);
+  const slots: { startMins: number; label: string }[] = [];
+
+  for (let i = 0; i < MAX_DAILY_APPOINTMENTS; i++) {
+    const t = start + i * step;
+    if (t > end) break;
+    slots.push({ startMins: t, label: formatMinutes(t) });
+  }
+  return slots;
 }

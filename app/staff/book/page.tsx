@@ -12,14 +12,15 @@ import {
 import {
   BookingRecord,
   DEFAULT_HOURS,
-  DURATION_OPTIONS,
+  MAX_DAILY_APPOINTMENTS,
   MONTHS,
   SAMPLE_STAFF_APPOINTMENTS,
+  STANDARD_SESSION_LABEL,
   STUDIO_CONTACT,
   StaffHours,
   TODAY_KEY,
   formatDateLabel,
-  formatMinutes,
+  generateDailyConsultationSlots,
   getBlockedList,
   getRescheduledMap,
   getStaffHours,
@@ -44,8 +45,9 @@ export default function StaffBookPage() {
   const [clientPhone, setClientPhone] = useState("");
   const [clientEmail, setClientEmail] = useState("");
   const [date, setDate] = useState("");
-  const [duration, setDuration] = useState("");
+  const [duration] = useState(STANDARD_SESSION_LABEL);
   const [time, setTime] = useState("");
+  const [extraBookings, setExtraBookings] = useState<BookingRecord[]>([]);
   const [status, setStatus] = useState<"" | "Confirmed" | "Pending">("");
   const [type, setType] = useState("");
   const [location, setLocation] = useState("");
@@ -65,6 +67,22 @@ export default function StaffBookPage() {
   useEffect(() => {
     setStaffHours(getStaffHours());
     setBlockedSet(new Set(getBlockedList()));
+    const collected: BookingRecord[] = [];
+    try {
+      const rawStaff = localStorage.getItem("robeen_staff_bookings");
+      if (rawStaff) collected.push(...(JSON.parse(rawStaff) as BookingRecord[]));
+    } catch {}
+    try {
+      const rawNew = sessionStorage.getItem("robeen_new_booking");
+      if (rawNew) {
+        const parsed = JSON.parse(rawNew) as BookingRecord;
+        const st =
+          (sessionStorage.getItem("robeen_rds209_status") as BookingRecord["status"] | null) ||
+          parsed.status;
+        collected.push({ ...parsed, status: st });
+      }
+    } catch {}
+    setExtraBookings(collected);
 
     const params = new URLSearchParams(window.location.search);
     const targetId = params.get("reschedule");
@@ -148,29 +166,20 @@ export default function StaffBookPage() {
   const daysInMonth = new Date(cfg.year, cfg.month + 1, 0).getDate();
   const prevMonthDays = new Date(cfg.year, cfg.month, 0).getDate();
 
-  const maxMins =
-    staffHours.allowedDurations === "both" ? 90 : Number(staffHours.allowedDurations || 180);
-  const allowedDurations = DURATION_OPTIONS.filter((o) => o.mins <= maxMins);
+  const timeSlots = generateDailyConsultationSlots(staffHours).map((s) => s.label);
 
-  const durObj = DURATION_OPTIONS.find((o) => o.label === duration);
-  const durMins = durObj ? durObj.mins : 60;
-  const cutoff = staffHours.endMinutes + 60;
-  const timeSlots: string[] = [];
-  if (duration) {
-    for (
-      let t = staffHours.startMinutes;
-      t <= staffHours.endMinutes && t + durMins <= cutoff;
-      t += durMins
-    ) {
-      timeSlots.push(`${formatMinutes(t)} - ${formatMinutes(t + durMins)}`);
-    }
-  }
+  const allDateBookings = [
+    ...Object.values(SAMPLE_STAFF_APPOINTMENTS),
+    ...extraBookings
+  ].filter((b) => b.date === date && b.status !== "Cancelled" && b.id !== rescheduleId);
+  const bookedForDateCount = date ? Math.min(MAX_DAILY_APPOINTMENTS, allDateBookings.length) : 0;
+  const dailyLimitReached = Boolean(date) && bookedForDateCount >= MAX_DAILY_APPOINTMENTS;
 
   useEffect(() => {
     if (time && !timeSlots.includes(time)) {
       setTime("");
     }
-  }, [duration, staffHours, time, timeSlots]);
+  }, [staffHours, time, timeSlots]);
 
   const isFaceToFace = type === "Face-to-Face";
   const isVirtual = type === "Virtual (Video Call)";
@@ -182,6 +191,12 @@ export default function StaffBookPage() {
     e.preventDefault();
     if (!date) {
       setErrorMsg("Please select a Consultation Date from the calendar.");
+      return;
+    }
+    if (dailyLimitReached) {
+      setErrorMsg(
+        `Daily limit reached (${MAX_DAILY_APPOINTMENTS}/${MAX_DAILY_APPOINTMENTS} appointments booked for ${date}). Please select another date.`
+      );
       return;
     }
     if (needsCustom && !customLocation.trim()) {
@@ -479,22 +494,23 @@ export default function StaffBookPage() {
             <p className="field-hint">Only open dates (excluding blocked dates) are selectable.</p>
           </div>
           <div className="form-group">
-            <label htmlFor="sb_duration">Session Duration</label>
-              <select
-                id="sb_duration"
-                value={duration}
-                onChange={(e) => setDuration(e.target.value)}
-                required
-              >
-                <option value="" disabled>
-                  Select duration...
-                </option>
-                {allowedDurations.map((o) => (
-                  <option key={o.label} value={o.label}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+            <label htmlFor="sb_daily_cap">Daily Staff Capacity</label>
+            <input
+              id="sb_daily_cap"
+              type="text"
+              readOnly
+              value={
+                date
+                  ? `${bookedForDateCount} / ${MAX_DAILY_APPOINTMENTS} appointments booked`
+                  : `Max ${MAX_DAILY_APPOINTMENTS} appointments per day`
+              }
+              style={{
+                background: "var(--surface-alt)",
+                color: dailyLimitReached ? "var(--crimson)" : "var(--ink-muted)",
+                fontWeight: dailyLimitReached ? 600 : 400,
+                cursor: "default"
+              }}
+            />
           </div>
         </div>
 
@@ -505,11 +521,15 @@ export default function StaffBookPage() {
               id="sb_time"
               value={time}
               onChange={(e) => setTime(e.target.value)}
-              disabled={!duration}
+              disabled={!date || dailyLimitReached}
               required
             >
               <option value="" disabled>
-                {duration ? "Select time slot..." : "Select duration first..."}
+                {!date
+                  ? "Select date first..."
+                  : dailyLimitReached
+                    ? "Daily limit reached (4/4)"
+                    : "Select time slot..."}
               </option>
               {timeSlots.map((slot) => (
                 <option key={slot} value={slot}>

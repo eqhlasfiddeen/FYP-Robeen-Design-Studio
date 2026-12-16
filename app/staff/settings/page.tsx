@@ -120,17 +120,14 @@ export default function StaffSettingsPage() {
             </select>
           </div>
           <div className="form-group">
-            <label htmlFor="slot-duration">Allowed Session Durations</label>
-            <select
-              id="slot-duration"
-              value={allowedDurations}
-              onChange={(e) => setAllowedDurations(e.target.value)}
-            >
-              <option value="180">Up to 3 hours (1 hr - 3 hrs)</option>
-              <option value="120">Up to 2 hours (1 hr - 2 hrs)</option>
-              <option value="90">Up to 1 hour 30 minutes</option>
-              <option value="60">1 hour only</option>
-            </select>
+            <label htmlFor="daily-limit">Daily Appointment Limit</label>
+            <input
+              id="daily-limit"
+              type="text"
+              value="Max 4 appointments per day (Studio Policy)"
+              readOnly
+              style={{ background: "var(--surface-alt)", color: "var(--ink-muted)", cursor: "default" }}
+            />
           </div>
         </div>
 
