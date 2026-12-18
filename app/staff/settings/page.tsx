@@ -5,12 +5,9 @@ import { useEffect, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
 import {
   DEFAULT_BLOCKED,
-  DEFAULT_HOURS,
   MONTHS,
-  StaffHours,
   getBlockedList,
   getPendingBlockedList,
-  getStaffHours,
   saveBlockedList,
   savePendingBlockedList
 } from "@/lib/studio-data";
@@ -28,38 +25,15 @@ function formatKey(key: string) {
 }
 
 export default function StaffSettingsPage() {
-  const [openDays, setOpenDays] = useState<StaffHours["openDays"]>(DEFAULT_HOURS.openDays);
-  const [allowedDurations, setAllowedDurations] = useState(DEFAULT_HOURS.allowedDurations);
-  const [startMinutes, setStartMinutes] = useState(String(DEFAULT_HOURS.startMinutes));
-  const [endMinutes, setEndMinutes] = useState(String(DEFAULT_HOURS.endMinutes));
   const [blockedList, setBlockedList] = useState<string[]>(DEFAULT_BLOCKED);
   const [pendingList, setPendingList] = useState<string[]>([]);
   const [activeMonthIndex, setActiveMonthIndex] = useState(0);
   const [noticeMsg, setNoticeMsg] = useState("");
 
   useEffect(() => {
-    const h = getStaffHours();
-    setOpenDays(h.openDays);
-    setAllowedDurations(h.allowedDurations);
-    setStartMinutes(String(h.startMinutes));
-    setEndMinutes(String(h.endMinutes));
     setBlockedList(getBlockedList());
     setPendingList(getPendingBlockedList());
   }, []);
-
-  function handleSaveHours(e: React.FormEvent) {
-    e.preventDefault();
-    localStorage.setItem(
-      "robeen_staff_hours",
-      JSON.stringify({
-        openDays,
-        allowedDurations,
-        startMinutes: Number(startMinutes),
-        endMinutes: Number(endMinutes)
-      })
-    );
-    setNoticeMsg("Studio availability hours updated.");
-  }
 
   function toggleDate(key: string) {
     if (blockedList.includes(key)) {
@@ -103,76 +77,7 @@ export default function StaffSettingsPage() {
       {noticeMsg && <div className="notice notice-sage">{noticeMsg}</div>}
 
       <p className="eyebrow">Operations Configuration</p>
-      <h1 style={{ marginBottom: 24, fontSize: 36 }}>Staff Availability &amp; Studio Hours</h1>
-
-      <form onSubmit={handleSaveHours} className="panel" style={{ marginBottom: 24 }}>
-        <div className="grid-2">
-          <div className="form-group">
-            <label htmlFor="open-days">Operational Days</label>
-            <select
-              id="open-days"
-              value={openDays}
-              onChange={(e) => setOpenDays(e.target.value as StaffHours["openDays"])}
-            >
-              <option value="mon-sun">Monday - Sunday (Open Weekends)</option>
-              <option value="mon-sat">Monday - Saturday (Closed Sunday)</option>
-              <option value="mon-fri">Monday - Friday (Weekdays Only)</option>
-            </select>
-          </div>
-          <div className="form-group">
-            <label htmlFor="daily-limit">Daily Appointment Limit</label>
-            <input
-              id="daily-limit"
-              type="text"
-              value="Max 4/day · Max 3 on Fridays (Solat Jumaat)"
-              readOnly
-              style={{ background: "var(--surface-alt)", color: "var(--ink-muted)", cursor: "default" }}
-            />
-          </div>
-        </div>
-
-        <div className="grid-2">
-          <div className="form-group">
-            <label htmlFor="start-time">First Consultation Slot</label>
-            <select
-              id="start-time"
-              value={startMinutes}
-              onChange={(e) => setStartMinutes(e.target.value)}
-            >
-              <option value="480">08:00 AM</option>
-              <option value="510">08:30 AM</option>
-              <option value="540">09:00 AM</option>
-              <option value="570">09:30 AM</option>
-              <option value="600">10:00 AM</option>
-              <option value="630">10:30 AM</option>
-              <option value="660">11:00 AM</option>
-            </select>
-          </div>
-          <div className="form-group">
-            <label htmlFor="end-time">Last Consultation Slot</label>
-            <select
-              id="end-time"
-              value={endMinutes}
-              onChange={(e) => setEndMinutes(e.target.value)}
-            >
-              <option value="900">03:00 PM</option>
-              <option value="960">04:00 PM</option>
-              <option value="1020">05:00 PM</option>
-              <option value="1080">06:00 PM</option>
-              <option value="1140">07:00 PM</option>
-            </select>
-          </div>
-        </div>
-
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 8 }}>
-          <Link href="/staff/dashboard" className="btn btn-secondary">
-            Cancel
-          </Link>
-          <button type="submit" className="btn btn-primary">
-            Save Hours
-          </button>
-        </div>
-      </form>
+      <h1 style={{ marginBottom: 24, fontSize: 36 }}>Block Out Dates</h1>
 
       <section className="panel">
         <div className="calendar-header">
