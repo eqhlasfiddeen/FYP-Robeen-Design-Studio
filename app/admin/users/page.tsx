@@ -15,6 +15,7 @@ export default function AdminUsersPage() {
   const [users, setUsers] = useState<StudioUser[]>(DEFAULT_USERS);
   const [newName, setNewName] = useState("");
   const [newEmail, setNewEmail] = useState("");
+  const [showDefaultPassword, setShowDefaultPassword] = useState(false);
   const [notice, setNotice] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<"all" | StudioUser["role"]>("all");
@@ -93,21 +94,78 @@ export default function AdminUsersPage() {
             </div>
             <div className="form-group">
               <label htmlFor="default_password">Default Password</label>
-              <input
-                id="default_password"
-                type="text"
-                value="1234abcd"
-                readOnly
-                style={{
-                  background: "var(--surface-alt)",
-                  color: "var(--ink-muted)",
-                  fontFamily: "var(--font-mono)",
-                  cursor: "default"
-                }}
-              />
+              <div style={{ position: "relative" }}>
+                <input
+                  id="default_password"
+                  type={showDefaultPassword ? "text" : "password"}
+                  value="1234abcd"
+                  readOnly
+                  style={{
+                    background: "var(--surface-alt)",
+                    color: "var(--ink-muted)",
+                    fontFamily: "var(--font-mono)",
+                    cursor: "default",
+                    paddingRight: 40
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowDefaultPassword((prev) => !prev)}
+                  aria-label={
+                    showDefaultPassword ? "Hide default password" : "Show default password"
+                  }
+                  title={showDefaultPassword ? "Hide password" : "Show password"}
+                  style={{
+                    position: "absolute",
+                    right: 10,
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    background: "none",
+                    border: "none",
+                    padding: 4,
+                    cursor: "pointer",
+                    color: "var(--ink-muted)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center"
+                  }}
+                >
+                  {showDefaultPassword ? (
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                  ) : (
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </button>
+              </div>
               <p className="field-hint">
-                Default password is <code>1234abcd</code>. Staff can change their password
-                afterwards.
+                Staff can change their default password afterwards.
               </p>
             </div>
             <div className="form-group">
