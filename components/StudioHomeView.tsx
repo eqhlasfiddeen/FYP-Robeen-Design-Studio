@@ -16,6 +16,63 @@ interface StudioHomeViewProps {
   routeLabel: string;
 }
 
+const ROLE_STEPS: Record<
+  StudioHomeViewProps["role"],
+  { num: string; title: string; desc: string }[]
+> = {
+  client: [
+    {
+      num: "01",
+      title: "Select Date & Time",
+      desc: "Browse live studio availability and lock a dedicated consultation window."
+    },
+    {
+      num: "02",
+      title: "Share Your Brief",
+      desc: "Tell us your property type, renovation scope, design ideas, and budget."
+    },
+    {
+      num: "03",
+      title: "Meet With Our Team",
+      desc: "Consult in person or online and track your booking status anytime."
+    }
+  ],
+  staff: [
+    {
+      num: "01",
+      title: "Review Schedule",
+      desc: "Check upcoming client consultations, confirm requests, or reschedule slots."
+    },
+    {
+      num: "02",
+      title: "Book for Walk-Ins",
+      desc: "Create consultation bookings on behalf of phone, WhatsApp, or walk-in clients."
+    },
+    {
+      num: "03",
+      title: "Request Date Blocks",
+      desc: "Submit unavailable dates for Admin approval before they close on the calendar."
+    }
+  ],
+  admin: [
+    {
+      num: "01",
+      title: "Approve Date Blocks",
+      desc: "Review staff block-out requests and control studio availability."
+    },
+    {
+      num: "02",
+      title: "Manage Staff Accounts",
+      desc: "Add new staff accounts and activate or deactivate user access."
+    },
+    {
+      num: "03",
+      title: "Curate Portfolio",
+      desc: "Upload and organize Past Studio Projects showcased across the studio portals."
+    }
+  ]
+};
+
 export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
   const router = useRouter();
   const [projects, setProjects] = useState<PortfolioProject[]>(DEFAULT_PROJECTS);
@@ -79,54 +136,22 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
 
         <section style={{ borderTop: "1px solid var(--border)", paddingTop: 40, paddingBottom: 64 }}>
           <div className="grid-3" style={{ gap: 32 }}>
-            <div>
-              <div
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: 11,
-                  color: "var(--accent)",
-                  marginBottom: 8
-                }}
-              >
-                01
+            {ROLE_STEPS[role].map((step) => (
+              <div key={step.num}>
+                <div
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: 11,
+                    color: "var(--accent)",
+                    marginBottom: 8
+                  }}
+                >
+                  {step.num}
+                </div>
+                <h3 style={{ marginBottom: 6 }}>{step.title}</h3>
+                <p style={{ fontSize: 14, color: "var(--ink-muted)", margin: 0 }}>{step.desc}</p>
               </div>
-              <h3 style={{ marginBottom: 6 }}>Select Date &amp; Time</h3>
-              <p style={{ fontSize: 14, color: "var(--ink-muted)", margin: 0 }}>
-                Browse live studio availability and lock a dedicated consultation window.
-              </p>
-            </div>
-            <div>
-              <div
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: 11,
-                  color: "var(--accent)",
-                  marginBottom: 8
-                }}
-              >
-                02
-              </div>
-              <h3 style={{ marginBottom: 6 }}>Share Your Brief</h3>
-              <p style={{ fontSize: 14, color: "var(--ink-muted)", margin: 0 }}>
-                Tell us your property type, renovation scope, design ideas, and budget.
-              </p>
-            </div>
-            <div>
-              <div
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: 11,
-                  color: "var(--accent)",
-                  marginBottom: 8
-                }}
-              >
-                03
-              </div>
-              <h3 style={{ marginBottom: 6 }}>Meet With Our Team</h3>
-              <p style={{ fontSize: 14, color: "var(--ink-muted)", margin: 0 }}>
-                Consult in person or online and track your booking status anytime.
-              </p>
-            </div>
+            ))}
           </div>
         </section>
 
