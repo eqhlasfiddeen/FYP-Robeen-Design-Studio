@@ -102,12 +102,14 @@ export function RoleShell({
         ]
       : role === "staff"
         ? [
+            { href: "/staff/home", label: "/staff/home" },
             { href: "/staff/dashboard", label: "/staff/dashboard" },
             { href: "/staff/book", label: "/staff/book" },
             { href: "/staff/appointments/RDS-209", label: "/staff/appointments/[id]" },
             { href: "/staff/settings", label: "/staff/settings" }
           ]
         : [
+            { href: "/admin/home", label: "/admin/home" },
             { href: "/admin/dashboard", label: "/admin/dashboard" },
             { href: "/admin/availability", label: "/admin/availability" },
             { href: "/admin/users", label: "/admin/users" },
@@ -123,11 +125,13 @@ export function RoleShell({
         ]
       : role === "staff"
         ? [
+            { href: "/staff/home", label: "Home Page" },
             { href: "/staff/dashboard", label: "Schedule" },
             { href: "/staff/book", label: "Book for Client" },
             { href: "/staff/settings", label: "Availability" }
           ]
         : [
+            { href: "/admin/home", label: "Home Page" },
             { href: "/admin/dashboard", label: "Overview" },
             { href: "/admin/availability", label: "Staff Availability" },
             { href: "/admin/users", label: "Users & Roles" },
