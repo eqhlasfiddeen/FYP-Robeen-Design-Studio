@@ -29,7 +29,9 @@
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --radius: 4px;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-pill: 980px;
   --max-width: 1180px;
 }
 
@@ -107,8 +109,8 @@ a {
   background: #2E2D27;
   border: 1px solid #45433A;
   color: #F6F4EF;
-  padding: 2px 7px;
-  border-radius: 2px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
   letter-spacing: 0.03em;
   text-transform: uppercase;
   font-size: 10px;
@@ -123,8 +125,8 @@ a {
 .proto-links a {
   font-family: var(--font-mono);
   font-size: 11px;
-  padding: 3px 8px;
-  border-radius: 2px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
   color: #C7C1B4;
   border: 1px solid transparent;
   transition: all 0.15s ease;
@@ -278,7 +280,7 @@ h3 {
   font-family: var(--font-sans);
   font-size: 13.5px;
   font-weight: 600;
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   border: 1px solid transparent;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -609,7 +611,7 @@ h3 {
   padding: 12px 14px;
   border: 1px solid var(--border);
   background: var(--surface);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   text-align: left;
   cursor: pointer;
   display: flex;
@@ -673,7 +675,7 @@ textarea {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -695,8 +697,8 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 9px;
-  border-radius: 2px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
@@ -794,7 +796,7 @@ tr.clickable-row:hover td {
 .staff-nav a {
   display: block;
   padding: 9px 12px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   font-size: 13.5px;
   color: var(--ink-muted);
   margin-bottom: 2px;
