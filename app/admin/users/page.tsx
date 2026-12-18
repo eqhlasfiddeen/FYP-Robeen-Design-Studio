@@ -289,30 +289,15 @@ export default function AdminUsersPage() {
                       <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>{u.email}</span>
                     </td>
                     <td>
-                      {u.role === "admin" ? (
-                        <span
-                          style={{
-                            fontSize: 13,
-                            fontWeight: 600,
-                            color: "var(--ink)"
-                          }}
-                        >
-                          Admin
-                        </span>
-                      ) : (
-                        <select
-                          value={u.role}
-                          onChange={(e) => {
-                            const role = e.target.value as StudioUser["role"];
-                            const next = users.map((x) => (x.id === u.id ? { ...x, role } : x));
-                            persist(next, `Updated ${u.name}'s role to ${role.toUpperCase()}.`);
-                          }}
-                          style={{ width: "auto", padding: "6px 10px", fontSize: 13 }}
-                        >
-                          <option value="client">Client</option>
-                          <option value="staff">Staff</option>
-                        </select>
-                      )}
+                      <span
+                        style={{
+                          fontSize: 13,
+                          fontWeight: 600,
+                          color: "var(--ink)"
+                        }}
+                      >
+                        {u.role === "admin" ? "Admin" : u.role === "staff" ? "Staff" : "Client"}
+                      </span>
                     </td>
                     <td>
                       <span className={`status ${u.active ? "status-confirmed" : "status-cancelled"}`}>
