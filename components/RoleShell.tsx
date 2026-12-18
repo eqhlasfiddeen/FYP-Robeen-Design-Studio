@@ -77,6 +77,9 @@ export function RoleShell({
 
   function handleSignOut() {
     localStorage.removeItem("robeen_client_signed_in");
+    localStorage.removeItem("robeen_auth_role");
+    localStorage.removeItem("robeen_auth_name");
+    localStorage.removeItem("robeen_auth_email");
     setSignedIn(false);
     router.push("/");
   }
@@ -266,9 +269,9 @@ export function RoleShell({
                     {staffName}
                   </span>
                 )}
-                <Link href="/login" className="btn btn-ghost btn-sm">
+                <button type="button" onClick={handleSignOut} className="btn btn-ghost btn-sm">
                   Sign Out
-                </Link>
+                </button>
               </>
             )}
           </div>

@@ -19,6 +19,7 @@ function LoginContent() {
     DEFAULT_USERS.filter((u) => u.role === "staff" && u.active)
   );
   const [selectedStaff, setSelectedStaff] = useState("Ar. Hakim Razak");
+  const [authError, setAuthError] = useState("");
 
   useEffect(() => {
     const activeStaff = getUsersList().filter((u) => u.role === "staff" && u.active);
@@ -40,9 +41,45 @@ function LoginContent() {
 
   function completeClientAuth(clientEmail: string, clientName?: string) {
     localStorage.setItem("robeen_client_signed_in", "true");
+    localStorage.setItem("robeen_auth_role", "client");
     if (clientEmail) localStorage.setItem("robeen_client_email", clientEmail);
     if (clientName) localStorage.setItem("robeen_client_name", clientName);
     router.push(nextUrl);
+  }
+
+  function handleSignIn(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthError("");
+    const trimmedEmail = email.trim().toLowerCase();
+    const users = getUsersList();
+    const matched = users.find((u) => u.email.toLowerCase() === trimmedEmail);
+
+    if (matched) {
+      if (!matched.active) {
+        setAuthError("This account has been deactivated. Please contact an Admin.");
+        return;
+      }
+      if (matched.role === "admin") {
+        localStorage.removeItem("robeen_client_signed_in");
+        localStorage.setItem("robeen_auth_role", "admin");
+        localStorage.setItem("robeen_auth_name", matched.name);
+        localStorage.setItem("robeen_auth_email", matched.email);
+        router.push("/admin/home");
+        return;
+      }
+      if (matched.role === "staff") {
+        localStorage.removeItem("robeen_client_signed_in");
+        localStorage.setItem("robeen_auth_role", "staff");
+        localStorage.setItem("robeen_staff_name", matched.name);
+        localStorage.setItem("robeen_auth_email", matched.email);
+        router.push("/staff/home");
+        return;
+      }
+      completeClientAuth(matched.email, matched.name);
+      return;
+    }
+
+    completeClientAuth(email.trim());
   }
 
   return (
@@ -88,21 +125,30 @@ function LoginContent() {
               their respective portals.
             </p>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                completeClientAuth(email.trim());
-              }}
-            >
+            <form onSubmit={handleSignIn}>
+              {authError && (
+                <div
+                  className="notice notice-crimson"
+                  style={{ marginBottom: 16, padding: "10px 12px", fontSize: 13 }}
+                >
+                  {authError}
+                </div>
+              )}
               <div className="form-group">
                 <label htmlFor="email">Email Address</label>
                 <input
                   id="email"
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setAuthError("");
+                  }}
                   required
                 />
+                <p className="field-hint" style={{ marginTop: 6 }}>
+                  Registered staff or admin emails automatically open their designated portal.
+                </p>
               </div>
               <div className="form-group">
                 <label htmlFor="password">Password</label>
@@ -117,7 +163,7 @@ function LoginContent() {
 
               <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 22 }}>
                 <button type="submit" className="btn btn-primary">
-                  Sign In as Client &rarr;
+                  Sign In &rarr;
                 </button>
               </div>
             </form>
