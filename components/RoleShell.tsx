@@ -170,7 +170,7 @@ export function RoleShell({
             )}
             {role !== "staff" && (
               <Link
-                href="/staff/dashboard"
+                href="/staff/home"
                 style={{
                   borderColor: "#5C5A52",
                   color: "#FFFFFF",
@@ -181,7 +181,7 @@ export function RoleShell({
               </Link>
             )}
             {role !== "admin" && (
-              <Link href="/admin/dashboard" style={{ borderColor: "#5C5A52", color: "#FFFFFF" }}>
+              <Link href="/admin/home" style={{ borderColor: "#5C5A52", color: "#FFFFFF" }}>
                 Admin View &rarr;
               </Link>
             )}
@@ -192,7 +192,7 @@ export function RoleShell({
       <header className="site-header">
         <div className="header-inner">
           <Link
-            href={role === "client" ? "/" : role === "staff" ? "/staff/dashboard" : "/admin/dashboard"}
+            href={role === "client" ? "/" : role === "staff" ? "/staff/home" : "/admin/home"}
             className="brand"
           >
             <img

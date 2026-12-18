@@ -149,13 +149,13 @@ function LoginContent() {
                 className="btn btn-secondary"
                 onClick={() => {
                   localStorage.setItem("robeen_staff_name", selectedStaff);
-                  router.push("/staff/dashboard");
+                  router.push("/staff/home");
                 }}
               >
-                Sign In as Staff &rarr; Staff Dashboard
+                Sign In as Staff &rarr; Staff Home
               </button>
-              <Link href="/admin/dashboard" className="btn btn-secondary">
-                Sign In as Admin &rarr; Admin Dashboard
+              <Link href="/admin/home" className="btn btn-secondary">
+                Sign In as Admin &rarr; Admin Home
               </Link>
             </div>
           </div>
