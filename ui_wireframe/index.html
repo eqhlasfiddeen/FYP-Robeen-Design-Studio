@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UI Wireframes — Robeen Design Studio Booking System</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="wf-topbar">
+      <div class="wf-title-group">
+        <h1>Robeen Design Studio — System UI Wireframes</h1>
+        <p>Low-fidelity wireframe blueprints mapped to all Client, Staff, and Admin routes</p>
+      </div>
+      <div class="wf-tabs" role="tablist">
+        <button type="button" class="wf-tab active" data-filter="all">All Screens (10)</button>
+        <button type="button" class="wf-tab" data-filter="client">Client (5)</button>
+        <button type="button" class="wf-tab" data-filter="staff">Staff (3)</button>
+        <button type="button" class="wf-tab" data-filter="admin">Admin (2)</button>
+      </div>
+    </header>
+
+    <main class="wf-main">
+      <!-- WF-01: Client Home -->
+      <section class="wf-screen" data-role="client">
+        <div class="wf-screen-meta">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="wf-id">WF-01</span>
+            <strong>Client / Public Home Page</strong>
+          </div>
+          <span class="wf-route">Route: /</span>
+        </div>
+        <div class="wf-canvas">
+          <div class="wf-navbar">
+            <div class="wf-brand">
+              <span class="wf-logo-box">LOGO</span>
+              <span>Robeen Design Studio</span>
+            </div>
+            <div class="wf-nav-items">
+              <span class="active">Home Page</span>
+              <span>Book Consultation</span>
+              <span>My Appointments</span>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center">
+              <span class="wf-btn-outline">Dark</span>
+              <span class="wf-btn-outline">Sign In</span>
+              <span class="wf-btn">Book Session</span>
+            </div>
+          </div>
+
+          <div class="wf-box" style="margin-bottom: 16px">
+            <div class="wf-label">Hero Section</div>
+            <h2 class="wf-heading">Thoughtful spaces begin with a structured conversation.</h2>
+            <p class="wf-sub">
+              Schedule a face-to-face or virtual consultation with our studio team...
+            </p>
+            <span class="wf-btn">Book a Consultation &rarr;</span>
+          </div>
+
+          <div class="wf-grid-3" style="margin-bottom: 16px">
+            <div class="wf-box-dashed">
+              <strong>Select Date &amp; Time</strong>
+              <p class="wf-sub" style="margin: 4px 0 0">Browse live studio availability...</p>
+            </div>
+            <div class="wf-box-dashed">
+              <strong>Share Your Brief</strong>
+              <p class="wf-sub" style="margin: 4px 0 0">Property type, scope, ideas &amp; budget.</p>
+            </div>
+            <div class="wf-box-dashed">
+              <strong>Meet With Our Team</strong>
+              <p class="wf-sub" style="margin: 4px 0 0">Consult in person or online.</p>
+            </div>
+          </div>
+
+          <div class="wf-box">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px">
+              <strong>Past Studio Projects (Gallery + Modal)</strong>
+              <span class="wf-sub" style="margin: 0; text-decoration: underline">
+                Discuss a similar project &rarr;
+              </span>
+            </div>
+            <div class="wf-grid-3">
+              <div>
+                <div class="wf-img-placeholder">[Project Photo 1]</div>
+                <div class="wf-label">SEMI-DETACHED · 2026</div>
+                <strong>Damansara Heights</strong>
+              </div>
+              <div>
+                <div class="wf-img-placeholder">[Project Photo 2]</div>
+                <div class="wf-label">BOUTIQUE · 2025</div>
+                <strong>Atelier Kohi</strong>
+              </div>
+              <div>
+                <div class="wf-img-placeholder">[Project Photo 3]</div>
+                <div class="wf-label">CONDOMINIUM · 2025</div>
+                <strong>Mont Kiara Penthouse</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WF-02: Unified Login -->
+      <section class="wf-screen" data-role="client">
+        <div class="wf-screen-meta">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="wf-id">WF-02</span>
+            <strong>Unified Sign In &amp; Registration (Role-Based Routing)</strong>
+          </div>
+          <span class="wf-route">Route: /login</span>
+        </div>
+        <div class="wf-canvas">
+          <div class="wf-box" style="max-width: 480px; margin: 0 auto">
+            <div style="display: flex; gap: 8px; margin-bottom: 16px">
+              <span class="wf-btn">Sign In</span>
+              <span class="wf-btn-outline">Create Account</span>
+            </div>
+            <div class="wf-label">Account Access</div>
+            <h2 class="wf-heading">Sign in to your workspace</h2>
+            <p class="wf-sub">
+              Checks email against registered users: Client &rarr; /, Staff &rarr; /staff/home, Admin
+              &rarr; /admin/home
+            </p>
+            <div class="wf-label">Email Address</div>
+            <div class="wf-input"><span>[email@example.com]</span></div>
+            <div class="wf-label">Password</div>
+            <div class="wf-input"><span>[••••••••••••]</span></div>
+            <div style="margin-top: 12px">
+              <span class="wf-btn" style="width: 100%; text-align: center">Sign In &rarr;</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WF-03: Book Consultation Step 1 -->
+      <section class="wf-screen" data-role="client">
+        <div class="wf-screen-meta">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="wf-id">WF-03</span>
+            <strong>Book Consultation — Date, Time &amp; Map Location</strong>
+          </div>
+          <span class="wf-route">Route: /book</span>
+        </div>
+        <div class="wf-canvas">
+          <div class="wf-stepper">
+            <div class="wf-step active"><span class="wf-step-dot">1</span> Date &amp; Time</div>
+            <span>&mdash;</span>
+            <div class="wf-step"><span class="wf-step-dot">2</span> Project Details</div>
+            <span>&mdash;</span>
+            <div class="wf-step"><span class="wf-step-dot">3</span> Confirmation</div>
+          </div>
+
+          <div class="wf-grid-sidebar">
+            <div class="wf-box">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 10px">
+                <strong>December 2026</strong>
+                <div style="display: flex; gap: 4px">
+                  <span class="wf-pill">Today</span>
+                  <span class="wf-pill">&lsaquo;</span>
+                  <span class="wf-pill">&rsaquo;</span>
+                </div>
+              </div>
+              <div class="wf-cal-grid" style="margin-bottom: 14px">
+                <div class="wf-cal-cell">6</div>
+                <div class="wf-cal-cell">7</div>
+                <div class="wf-cal-cell active">8</div>
+                <div class="wf-cal-cell">9</div>
+                <div class="wf-cal-cell">10</div>
+                <div class="wf-cal-cell">11</div>
+                <div class="wf-cal-cell">12</div>
+              </div>
+              <div class="wf-label">Session Duration</div>
+              <div class="wf-input"><span>[Dropdown: 1 hr / 1.5 hr / 2 hr / 3 hr]</span><span>v</span></div>
+              <div class="wf-label">Available Time Slots</div>
+              <div class="wf-grid-2">
+                <div class="wf-input"><span>09:30 AM - 10:30 AM</span></div>
+                <div class="wf-input" style="border-width: 2px"><span>11:00 AM - 12:00 PM</span></div>
+              </div>
+            </div>
+
+            <div class="wf-box-dashed">
+              <div class="wf-label">Format &amp; Location</div>
+              <div class="wf-input"><span>[Face-to-Face / Virtual]</span><span>v</span></div>
+              <div class="wf-input"><span>[Studio / Site Visit / Meeting Point]</span><span>v</span></div>
+              <div class="wf-input">
+                <span>[Search address...]</span>
+                <span class="wf-pill">Use My Location</span>
+              </div>
+              <div class="wf-img-placeholder" style="aspect-ratio: 16 / 9">
+                [Interactive Map: Click / Drag Pin]
+              </div>
+              <div class="wf-label">Booking Summary</div>
+              <p class="wf-sub">Date · Time · Location · Open in Google Maps</p>
+              <span class="wf-btn" style="width: 100%; text-align: center">
+                Continue to Project Details &rarr;
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WF-04: Book Details Step 2 -->
+      <section class="wf-screen" data-role="client">
+        <div class="wf-screen-meta">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="wf-id">WF-04</span>
+            <strong>Book Consultation — Project Brief &amp; File Upload</strong>
+          </div>
+          <span class="wf-route">Route: /book/details</span>
+        </div>
+        <div class="wf-canvas">
+          <div class="wf-grid-sidebar">
+            <div class="wf-box">
+              <div class="wf-grid-2">
+                <div>
+                  <div class="wf-label">Property Type</div>
+                  <div class="wf-input"><span>[House / Condo / Retail / Other]</span><span>v</span></div>
+                </div>
+                <div>
+                  <div class="wf-label">Estimated Budget (RM)</div>
+                  <div class="wf-input"><span>[Budget Range]</span><span>v</span></div>
+                </div>
+              </div>
+              <div class="wf-label">Renovation Scope</div>
+              <div class="wf-input"><span>[Text Input: Scope summary]</span></div>
+              <div class="wf-label">Design Ideas &amp; References</div>
+              <div class="wf-input" style="min-height: 60px; align-items: flex-start">
+                <span>[Textarea: Style preferences...]</span>
+              </div>
+              <div class="wf-box-dashed" style="text-align: center; padding: 12px; margin-bottom: 12px">
+                [Dropzone / Upload Floor Plans &amp; Photos]
+              </div>
+              <div style="display: flex; justify-content: space-between">
+                <span class="wf-btn-outline">&larr; Change Date / Time</span>
+                <span class="wf-btn">Confirm Booking &rarr;</span>
+              </div>
+            </div>
+            <div class="wf-box-dashed">
+              <div class="wf-label">Locked Slot Summary</div>
+              <p class="wf-sub">Session Type · Location + Map Pin Link · Date · Duration · Time</p>
+              <span class="wf-pill">PENDING</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WF-05: Client Dashboard & Appointment Detail -->
+      <section class="wf-screen" data-role="client">
+        <div class="wf-screen-meta">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="wf-id">WF-05</span>
+            <strong>Client Appointments Dashboard &amp; Detail</strong>
+          </div>
+          <span class="wf-route">Routes: /dashboard &amp; /dashboard/appointments/[id]</span>
+        </div>
+        <div class="wf-canvas">
+          <div class="wf-box">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px">
+              <strong>My Appointments</strong>
+              <span class="wf-btn">+ Book New Consultation</span>
+            </div>
+            <table class="wf-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Date &amp; Time</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>RDS-209</td>
+                  <td>Tue, 8 Dec · 11:00 AM</td>
+                  <td>Robeen Design Studio, KL</td>
+                  <td><span class="wf-pill">Pending</span></td>
+                  <td><span class="wf-btn-outline">View Brief &rarr;</span></td>
+                </tr>
+                <tr>
+                  <td>RDS-204</td>
+                  <td>Fri, 11 Dec · 03:30 PM</td>
+                  <td>Client Site Visit [Map Pin]</td>
+                  <td><span class="wf-pill">Confirmed</span></td>
+                  <td><span class="wf-btn-outline">View Brief &rarr;</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- WF-06: Staff Home & Schedule Dashboard -->
+      <section class="wf-screen" data-role="staff">
+        <div class="wf-screen-meta">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="wf-id">WF-06</span>
+            <strong>Staff Home &amp; Schedule Dashboard</strong>
+          </div>
+          <span class="wf-route">Routes: /staff/home &amp; /staff/dashboard</span>
+        </div>
+        <div class="wf-canvas">
+          <div class="wf-navbar">
+            <div class="wf-brand">
+              <span class="wf-logo-box">LOGO</span>
+              <span>Robeen Design Studio · Staff Portal</span>
+            </div>
+            <div class="wf-nav-items">
+              <span class="active">Home Page</span>
+              <span>Schedule</span>
+              <span>Book for Client</span>
+              <span>Availability</span>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center">
+              <span class="wf-pill">Ar. Hakim Razak</span>
+              <span class="wf-btn-outline">Sign Out</span>
+            </div>
+          </div>
+
+          <div class="wf-grid-portal">
+            <aside class="wf-sidebar">
+              <div class="wf-label">Staff Menu</div>
+              <div class="wf-sidebar-item active">Calendar &amp; Bookings</div>
+              <div class="wf-sidebar-item">Book for Client</div>
+              <div class="wf-sidebar-item">Availability &amp; Hours</div>
+            </aside>
+            <div class="wf-box">
+              <div class="wf-label">Upcoming Sessions (3-Card Strip)</div>
+              <div class="wf-grid-3" style="margin-bottom: 14px">
+                <div class="wf-box-dashed">RDS-209 · Pending</div>
+                <div class="wf-box-dashed">RDS-207 · Confirmed</div>
+                <div class="wf-box-dashed">RDS-204 · Confirmed</div>
+              </div>
+              <div class="wf-label">All Consultation Requests Table</div>
+              <table class="wf-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Client</th>
+                    <th>Date &amp; Slot</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>RDS-209</td>
+                    <td>Aisyah Rahman</td>
+                    <td>8 Dec · 11:00 AM</td>
+                    <td><span class="wf-pill">Pending</span></td>
+                    <td><span class="wf-btn">Review Brief &rarr;</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WF-07: Staff Book for Client & Linked Reschedule -->
+      <section class="wf-screen" data-role="staff">
+        <div class="wf-screen-meta">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="wf-id">WF-07</span>
+            <strong>Staff Book for Client &amp; Linked Reschedule</strong>
+          </div>
+          <span class="wf-route">Routes: /staff/book (?reschedule=[id]) &amp; /staff/appointments/[id]</span>
+        </div>
+        <div class="wf-canvas">
+          <div class="wf-box-dashed" style="margin-bottom: 14px; padding: 10px 14px">
+            <strong>[Banner when rescheduling]</strong> Rescheduling Appointment #RDS-209 · Current
+            slot: Tue, 8 Dec · 11:00 AM
+          </div>
+          <div class="wf-box">
+            <div class="wf-label">1. Client Information</div>
+            <div class="wf-grid-3" style="margin-bottom: 12px">
+              <div class="wf-input"><span>[Client Name]</span></div>
+              <div class="wf-input"><span>[Phone]</span></div>
+              <div class="wf-input"><span>[Email]</span></div>
+            </div>
+            <div class="wf-label">2. Schedule &amp; Format (No Pre-Selected Defaults)</div>
+            <div class="wf-grid-2" style="margin-bottom: 12px">
+              <div class="wf-box-dashed">
+                <div class="wf-label">Mini Calendar Picker</div>
+                <div class="wf-cal-grid">
+                  <div class="wf-cal-cell">7</div>
+                  <div class="wf-cal-cell">8</div>
+                  <div class="wf-cal-cell">9</div>
+                  <div class="wf-cal-cell">10</div>
+                  <div class="wf-cal-cell">11</div>
+                  <div class="wf-cal-cell">12</div>
+                  <div class="wf-cal-cell">13</div>
+                </div>
+              </div>
+              <div>
+                <div class="wf-input"><span>[Select duration...]</span><span>v</span></div>
+                <div class="wf-input"><span>[Select time slot...]</span><span>v</span></div>
+                <div class="wf-input"><span>[Select status...]</span><span>v</span></div>
+                <div class="wf-input"><span>[Select type + Map Pinpoint]</span><span>v</span></div>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px">
+              <span class="wf-btn-outline">Cancel</span>
+              <span class="wf-btn">Save Rescheduled Slot / Create Booking &rarr;</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WF-08: Staff Block Out Dates -->
+      <section class="wf-screen" data-role="staff">
+        <div class="wf-screen-meta">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="wf-id">WF-08</span>
+            <strong>Staff Block Out Dates (Pending Admin Approval)</strong>
+          </div>
+          <span class="wf-route">Route: /staff/settings</span>
+        </div>
+        <div class="wf-canvas">
+          <div class="wf-box">
+            <h2 class="wf-heading">Block Out Dates</h2>
+            <p class="wf-sub">
+              Click any open date to request a block-out (requires Admin approval before closing).
+            </p>
+            <div class="wf-cal-grid" style="max-width: 420px; margin-bottom: 14px">
+              <div class="wf-cal-cell">14</div>
+              <div class="wf-cal-cell pending">15 (Req)</div>
+              <div class="wf-cal-cell">16</div>
+              <div class="wf-cal-cell">17</div>
+              <div class="wf-cal-cell active">25 (Blk)</div>
+              <div class="wf-cal-cell">26</div>
+              <div class="wf-cal-cell">27</div>
+            </div>
+            <div class="wf-label">Pending Admin Approval</div>
+            <div style="margin-bottom: 10px">
+              <span class="wf-pill">15 Dec 2026 (Pending) x</span>
+            </div>
+            <div class="wf-label">Approved Blocked Dates</div>
+            <div>
+              <span class="wf-pill">25 Dec 2026 x</span>
+              <span class="wf-pill">1 Jan 2027 x</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WF-09: Admin Home & Availability Approval -->
+      <section class="wf-screen" data-role="admin">
+        <div class="wf-screen-meta">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="wf-id">WF-09</span>
+            <strong>Admin Home &amp; Staff Availability / Block-Out Approval</strong>
+          </div>
+          <span class="wf-route">Routes: /admin/home &amp; /admin/availability</span>
+        </div>
+        <div class="wf-canvas">
+          <div class="wf-navbar">
+            <div class="wf-brand">
+              <span class="wf-logo-box">LOGO</span>
+              <span>Robeen Design Studio · Admin Portal</span>
+            </div>
+            <div class="wf-nav-items">
+              <span class="active">Home Page</span>
+              <span>Overview</span>
+              <span>Staff Availability</span>
+              <span>Users &amp; Roles</span>
+              <span>Past Projects</span>
+            </div>
+            <span class="wf-btn-outline">Sign Out</span>
+          </div>
+
+          <div class="wf-box-dashed" style="margin-bottom: 14px">
+            <div class="wf-label">Action Required · Pending Block-Out Requests</div>
+            <div style="display: flex; justify-content: space-between; align-items: center">
+              <span><strong>Tue, 15 Dec 2026</strong> · Requested by staff</span>
+              <div style="display: flex; gap: 8px">
+                <span class="wf-btn-outline">Reject</span>
+                <span class="wf-btn">Approve Block</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="wf-grid-sidebar">
+            <div class="wf-box">
+              <div class="wf-label">Team Schedule Calendar</div>
+              <div class="wf-img-placeholder" style="aspect-ratio: 16 / 8">
+                [Monthly Calendar with Available / Partial / Blocked Dots]
+              </div>
+            </div>
+            <div class="wf-box-dashed">
+              <div class="wf-label">Selected Date · Staff Leave</div>
+              <div class="wf-input"><span>Ar. Hakim Razak</span><span class="wf-pill">Mark Unavailable</span></div>
+              <div class="wf-input"><span>Mei Lin Tan</span><span class="wf-pill">Mark Unavailable</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WF-10: Admin Users & Portfolio -->
+      <section class="wf-screen" data-role="admin">
+        <div class="wf-screen-meta">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="wf-id">WF-10</span>
+            <strong>Admin User Management (Read-Only Roles) &amp; Past Projects</strong>
+          </div>
+          <span class="wf-route">Routes: /admin/users &amp; /admin/portfolio</span>
+        </div>
+        <div class="wf-canvas">
+          <div class="wf-box" style="margin-bottom: 16px">
+            <div class="wf-label">Add Staff Account</div>
+            <div class="wf-grid-3">
+              <div class="wf-input"><span>[Username / Full Name]</span></div>
+              <div class="wf-input"><span>[•••••••• (Masked)]</span><span>[Eye]</span></div>
+              <div class="wf-input"><span>[Email Address]</span></div>
+            </div>
+            <div style="text-align: right">
+              <span class="wf-btn">+ Add Staff Account</span>
+            </div>
+          </div>
+
+          <div class="wf-box">
+            <div class="wf-label">Registered Accounts (Search &amp; Filter)</div>
+            <table class="wf-table">
+              <thead>
+                <tr>
+                  <th>Name &amp; Email</th>
+                  <th>Role (Read-Only)</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Eqhlas Fiddeen · admin@robeenstudio.com</td>
+                  <td>Admin</td>
+                  <td><span class="wf-pill">Active</span></td>
+                  <td>Protected</td>
+                </tr>
+                <tr>
+                  <td>Ar. Hakim Razak · hakim@robeenstudio.com</td>
+                  <td>Staff</td>
+                  <td><span class="wf-pill">Active</span></td>
+                  <td><span class="wf-btn-outline">Deactivate</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const tabs = document.querySelectorAll(".wf-tab");
+      const screens = document.querySelectorAll(".wf-screen");
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          tabs.forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          const filter = tab.getAttribute("data-filter");
+          screens.forEach((screen) => {
+            const role = screen.getAttribute("data-role");
+            if (filter === "all" || role === filter) {
+              screen.classList.remove("hidden");
+            } else {
+              screen.classList.add("hidden");
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
