@@ -1,0 +1,137 @@
+<mxfile host="app.diagrams.net" modified="2026-12-23T07:35:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="robeen-domain-class-diagram" name="Domain Class Diagram">
+    <mxGraphModel dx="1420" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="Robeen Design Studio — Domain Class Diagram" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;fontColor=#1D1D1F;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="420" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- 1. User -->
+        <mxCell id="cls_user" value="User" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#F5F5F7;strokeColor=#1D1D1F;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="250" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_user_attrs" value="- user_id : UUID {PK}&lt;br&gt;- email : String {Unique}&lt;br&gt;- full_name : String&lt;br&gt;- phone_number : String&lt;br&gt;- role : Enum(client, staff, admin)&lt;br&gt;- is_active : Boolean&lt;br&gt;- created_at : DateTime" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="cls_user">
+          <mxGeometry y="28" width="250" height="142" as="geometry" />
+        </mxCell>
+
+        <!-- 2. Appointment -->
+        <mxCell id="cls_appointment" value="Appointment" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#F5F5F7;strokeColor=#1D1D1F;" vertex="1" parent="1">
+          <mxGeometry x="460" y="80" width="290" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_appointment_attrs" value="- appointment_id : UUID {PK}&lt;br&gt;- reference_code : String {Unique}&lt;br&gt;- client_id : UUID {FK}&lt;br&gt;- assigned_staff_id : UUID {FK, Nullable}&lt;br&gt;- appointment_date : Date&lt;br&gt;- appointment_time : String&lt;br&gt;- duration_minutes : Int&lt;br&gt;- consultation_type : Enum(Face-to-Face, Virtual)&lt;br&gt;- location_label : String&lt;br&gt;- location_lat : Double {Nullable}&lt;br&gt;- location_lng : Double {Nullable}&lt;br&gt;- status : Enum(Pending, Confirmed, Completed, Cancelled)&lt;br&gt;- created_at : DateTime&lt;br&gt;- updated_at : DateTime" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="cls_appointment">
+          <mxGeometry y="28" width="290" height="242" as="geometry" />
+        </mxCell>
+
+        <!-- 3. ProjectInquiry -->
+        <mxCell id="cls_inquiry" value="ProjectInquiry" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#F5F5F7;strokeColor=#1D1D1F;" vertex="1" parent="1">
+          <mxGeometry x="920" y="80" width="250" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_inquiry_attrs" value="- inquiry_id : UUID {PK}&lt;br&gt;- appointment_id : UUID {FK}&lt;br&gt;- property_type : String&lt;br&gt;- renovation_scope : String&lt;br&gt;- design_ideas : Text&lt;br&gt;- estimated_budget : String&lt;br&gt;- created_at : DateTime" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="cls_inquiry">
+          <mxGeometry y="28" width="250" height="132" as="geometry" />
+        </mxCell>
+
+        <!-- 4. InquiryAttachment -->
+        <mxCell id="cls_attachment" value="InquiryAttachment" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#F5F5F7;strokeColor=#1D1D1F;" vertex="1" parent="1">
+          <mxGeometry x="1280" y="80" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_attachment_attrs" value="- attachment_id : UUID {PK}&lt;br&gt;- inquiry_id : UUID {FK}&lt;br&gt;- file_name : String&lt;br&gt;- file_size_kb : Int&lt;br&gt;- mime_type : String&lt;br&gt;- storage_url : String&lt;br&gt;- uploaded_at : DateTime" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="cls_attachment">
+          <mxGeometry y="28" width="240" height="132" as="geometry" />
+        </mxCell>
+
+        <!-- 5. BlockedDate -->
+        <mxCell id="cls_blocked" value="BlockedDate" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#F5F5F7;strokeColor=#1D1D1F;" vertex="1" parent="1">
+          <mxGeometry x="460" y="420" width="270" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_blocked_attrs" value="- block_id : UUID {PK}&lt;br&gt;- blocked_date : Date {Unique}&lt;br&gt;- status : Enum(pending, approved, rejected)&lt;br&gt;- requested_by : UUID {FK}&lt;br&gt;- reviewed_by : UUID {FK, Nullable}&lt;br&gt;- reviewed_at : DateTime {Nullable}&lt;br&gt;- created_at : DateTime" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="cls_blocked">
+          <mxGeometry y="28" width="270" height="137" as="geometry" />
+        </mxCell>
+
+        <!-- 6. StaffLeave -->
+        <mxCell id="cls_leave" value="StaffLeave" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#F5F5F7;strokeColor=#1D1D1F;" vertex="1" parent="1">
+          <mxGeometry x="460" y="640" width="240" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_leave_attrs" value="- leave_id : UUID {PK}&lt;br&gt;- staff_id : UUID {FK}&lt;br&gt;- unavailable_date : Date&lt;br&gt;- created_at : DateTime" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="cls_leave">
+          <mxGeometry y="28" width="240" height="87" as="geometry" />
+        </mxCell>
+
+        <!-- 7. PortfolioProject -->
+        <mxCell id="cls_portfolio" value="PortfolioProject" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#F5F5F7;strokeColor=#1D1D1F;" vertex="1" parent="1">
+          <mxGeometry x="40" y="640" width="250" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_portfolio_attrs" value="- project_id : UUID {PK}&lt;br&gt;- meta_label : String&lt;br&gt;- title : String&lt;br&gt;- description : Text&lt;br&gt;- photos : String[]&lt;br&gt;- created_by : UUID {FK}&lt;br&gt;- created_at : DateTime" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="cls_portfolio">
+          <mxGeometry y="28" width="250" height="117" as="geometry" />
+        </mxCell>
+
+        <!-- Relationships -->
+        <!-- User (1) -> Appointment (0..*) : books (Client) -->
+        <mxCell id="rel_user_book" value="books (1 : 0..*)" style="endArrow=open;endFill=0;edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1D1D1F;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cls_user" target="cls_appointment">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="165" y="180" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- User (0..1) -> Appointment (0..*) : assigned to (Staff) -->
+        <mxCell id="rel_user_assign" value="assigned to (0..1 : 0..*)" style="endArrow=open;endFill=0;edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1D1D1F;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cls_user" target="cls_appointment">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="360" y="380" />
+              <mxPoint x="360" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Appointment (1) ◆-> ProjectInquiry (1) -->
+        <mxCell id="rel_appt_inquiry" value="has (1 : 1)" style="startArrow=diamondThin;startFill=1;endArrow=open;endFill=0;edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1D1D1F;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cls_appointment" target="cls_inquiry">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ProjectInquiry (1) ◆-> InquiryAttachment (0..*) -->
+        <mxCell id="rel_inquiry_attach" value="contains (1 : 0..*)" style="startArrow=diamondThin;startFill=1;endArrow=open;endFill=0;edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1D1D1F;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cls_inquiry" target="cls_attachment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- User (1) -> BlockedDate (0..*) : requests (Staff) -->
+        <mxCell id="rel_user_block_req" value="requests (1 : 0..*)" style="endArrow=open;endFill=0;edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1D1D1F;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cls_user" target="cls_blocked">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="370" y="450" />
+              <mxPoint x="370" y="475" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- User (0..1) -> BlockedDate (0..*) : approves/rejects (Admin) -->
+        <mxCell id="rel_user_block_rev" value="approves / rejects (0..1 : 0..*)" style="endArrow=open;endFill=0;edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1D1D1F;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cls_user" target="cls_blocked">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="360" y="490" />
+              <mxPoint x="360" y="540" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- User (1) -> StaffLeave (0..*) : takes leave (Staff) -->
+        <mxCell id="rel_user_leave" value="takes leave (1 : 0..*)" style="endArrow=open;endFill=0;edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1D1D1F;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cls_user" target="cls_leave">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="330" y="500" />
+              <mxPoint x="330" y="698" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- User (1) -> PortfolioProject (0..*) : curates (Admin) -->
+        <mxCell id="rel_user_portfolio" value="curates (1 : 0..*)" style="endArrow=open;endFill=0;edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1D1D1F;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cls_user" target="cls_portfolio">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
