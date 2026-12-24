@@ -21,11 +21,11 @@ import {
   TODAY_KEY,
   formatDateLabel,
   generateDailyConsultationSlots,
-  getBlockedList,
   getDailyMaxForDate,
   getStaffHours,
   isDayOpenBySchedule
 } from "@/lib/studio-data";
+import { fetchAppointments, fetchBlockedDates } from "@/lib/supabase/db";
 
 const BOOKED_SLOT_TIMES_BY_DATE: Record<string, string[]> = {
   "2026-12-8": ["12:00 PM"],
@@ -54,9 +54,17 @@ export default function BookPage() {
 
   useEffect(() => {
     setStaffHours(getStaffHours());
-    setBlockedSet(new Set(getBlockedList()));
+    void fetchBlockedDates().then(({ approved }) => setBlockedSet(new Set(approved)));
 
     const collected: BookingRecord[] = [];
+    void fetchAppointments().then((dbList) => {
+      if (dbList.length > 0) {
+        setExtraBookings((prev) => {
+          const seen = new Set(dbList.map((b) => b.id));
+          return [...dbList, ...prev.filter((p) => !seen.has(p.id))];
+        });
+      }
+    });
     try {
       const rawStaff = localStorage.getItem("robeen_staff_bookings");
       if (rawStaff) {

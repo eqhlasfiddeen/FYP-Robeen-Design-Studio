@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
-import { DEFAULT_USERS, StudioUser, getUsersList } from "@/lib/studio-data";
+import { DEFAULT_USERS, StudioUser } from "@/lib/studio-data";
+import { addStaffUser, fetchUsers, setUserActive } from "@/lib/supabase/db";
 
 const ADMIN_SIDEBAR = [
   { href: "/admin/dashboard", label: "System Overview" },
@@ -22,7 +23,7 @@ export default function AdminUsersPage() {
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
 
   useEffect(() => {
-    setUsers(getUsersList());
+    void fetchUsers().then(setUsers);
   }, []);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -42,27 +43,22 @@ export default function AdminUsersPage() {
   const hasActiveFilters =
     searchQuery.trim() !== "" || roleFilter !== "all" || statusFilter !== "all";
 
-  function persist(next: StudioUser[], msg: string) {
-    setUsers(next);
-    localStorage.setItem("robeen_users", JSON.stringify(next));
-    setNotice(msg);
-  }
-
-  function handleAddUser(e: React.FormEvent) {
+  async function handleAddUser(e: React.FormEvent) {
     e.preventDefault();
-    const added: StudioUser = {
-      id: `u${Date.now()}`,
-      name: newName.trim(),
-      email: newEmail.trim(),
-      role: "staff",
-      active: true
-    };
-    persist(
-      [added, ...users],
-      `Added ${added.name} (Staff). Default password: 1234abcd (staff can change afterwards).`
-    );
-    setNewName("");
-    setNewEmail("");
+    const created = await addStaffUser({
+      fullName: newName.trim(),
+      email: newEmail.trim()
+    });
+    if (created) {
+      setUsers([created, ...users]);
+      setNotice(
+        `Added ${created.name} (Staff). Default password: 1234abcd (staff can change afterwards).`
+      );
+      setNewName("");
+      setNewEmail("");
+    } else {
+      setNotice("Could not add staff account. Check if the email already exists.");
+    }
   }
 
   return (
@@ -313,11 +309,17 @@ export default function AdminUsersPage() {
                         <button
                           type="button"
                           className={`btn btn-sm ${u.active ? "btn-danger-outline" : "btn-sage"}`}
-                          onClick={() => {
-                            const next = users.map((x) =>
-                              x.id === u.id ? { ...x, active: !x.active } : x
-                            );
-                            persist(next, `${u.name} is now ${!u.active ? "Active" : "Inactive"}.`);
+                          onClick={async () => {
+                            const nextActive = !u.active;
+                            const ok = await setUserActive(u.id, nextActive);
+                            if (ok) {
+                              setUsers(
+                                users.map((x) => (x.id === u.id ? { ...x, active: nextActive } : x))
+                              );
+                              setNotice(
+                                `${u.name} is now ${nextActive ? "Active" : "Inactive"}.`
+                              );
+                            }
                           }}
                         >
                           {u.active ? "Deactivate" : "Activate"}

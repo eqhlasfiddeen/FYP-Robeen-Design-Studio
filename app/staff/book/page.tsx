@@ -21,13 +21,19 @@ import {
   TODAY_KEY,
   formatDateLabel,
   generateDailyConsultationSlots,
-  getBlockedList,
   getDailyMaxForDate,
   getRescheduledMap,
   getStaffHours,
   isDayOpenBySchedule,
   saveRescheduledRecord
 } from "@/lib/studio-data";
+import {
+  createAppointmentRecord,
+  fetchAppointmentByRef,
+  fetchAppointments,
+  fetchBlockedDates,
+  updateAppointmentFullRecord
+} from "@/lib/supabase/db";
 
 const STAFF_SIDEBAR = [
   { href: "/staff/dashboard", label: "Calendar & Bookings" },
@@ -68,119 +74,96 @@ export default function StaffBookPage() {
 
   useEffect(() => {
     setStaffHours(getStaffHours());
-    setBlockedSet(new Set(getBlockedList()));
-    const collected: BookingRecord[] = [];
-    try {
-      const rawStaff = localStorage.getItem("robeen_staff_bookings");
-      if (rawStaff) collected.push(...(JSON.parse(rawStaff) as BookingRecord[]));
-    } catch {}
-    try {
-      const rawNew = sessionStorage.getItem("robeen_new_booking");
-      if (rawNew) {
-        const parsed = JSON.parse(rawNew) as BookingRecord;
-        const st =
-          (sessionStorage.getItem("robeen_rds209_status") as BookingRecord["status"] | null) ||
-          parsed.status;
-        collected.push({ ...parsed, status: st });
-      }
-    } catch {}
-    setExtraBookings(collected);
+    void fetchBlockedDates().then(({ approved }) => setBlockedSet(new Set(approved)));
+    void fetchAppointments().then((dbList) => {
+      if (dbList.length > 0) setExtraBookings(dbList);
+    });
 
     const params = new URLSearchParams(window.location.search);
     const targetId = params.get("reschedule");
     if (!targetId) return;
 
-    let record: BookingRecord | undefined = SAMPLE_STAFF_APPOINTMENTS[targetId];
-    if (targetId === "RDS-209") {
-      try {
-        const raw209 = sessionStorage.getItem("robeen_new_booking");
-        if (raw209) {
-          record = { ...(record || {}), ...JSON.parse(raw209) };
+    void fetchAppointmentByRef(targetId).then((dbRecord) => {
+      let record: BookingRecord | undefined =
+        dbRecord || SAMPLE_STAFF_APPOINTMENTS[targetId];
+      if (!record && targetId === "RDS-209") {
+        try {
+          const raw209 = sessionStorage.getItem("robeen_new_booking");
+          if (raw209) record = JSON.parse(raw209);
+        } catch {}
+      }
+      if (!record) return;
+
+      setRescheduleId(targetId);
+      setPreviousSlotLabel(`${record.date} · ${record.time}`);
+      setClientName(record.clientName || "");
+      setClientPhone(record.clientPhone || "");
+      setClientEmail(record.clientEmail || "");
+      setStatus(
+        record.status === "Confirmed" || record.status === "Pending" ? record.status : "Confirmed"
+      );
+      setType(record.type || "");
+
+      if (record.type === "Virtual (Video Call)") {
+        const match = record.location.match(/^Online \((.+)\)$/);
+        setPlatform(match ? match[1] : "Google Meet");
+      } else if (
+        record.location === STUDIO_CONTACT.shortLocation ||
+        record.location === "Robeen Design Studio, KL"
+      ) {
+        setLocation(STUDIO_CONTACT.shortLocation);
+        setLocationCoords(record.locationCoords || STUDIO_COORDS);
+      } else if (record.location.startsWith("Client's Property / Site Visit")) {
+        setLocation("Client's Property / Site Visit");
+        setCustomLocation(record.location.replace(/^Client's Property \/ Site Visit\s*-\s*/, ""));
+        setLocationCoords(record.locationCoords || null);
+      } else if (record.location.startsWith("Other Meeting Point")) {
+        setLocation("Other Meeting Point");
+        setCustomLocation(record.location.replace(/^Other Meeting Point\s*-\s*/, ""));
+        setLocationCoords(record.locationCoords || null);
+      }
+
+      if (record.property.startsWith("House - ")) {
+        const parsedHouse = record.property.replace("House - ", "");
+        const knownHouses = [
+          "Terrace / Link House",
+          "Semi-Detached House",
+          "Condominium / Apartment",
+          "Bungalow / Detached",
+          "Cluster House"
+        ];
+        setProperty("House");
+        if (knownHouses.includes(parsedHouse)) {
+          setHouseType(parsedHouse);
+        } else {
+          setHouseType("Others");
+          setOtherHouseType(parsedHouse);
         }
-      } catch {}
-    } else {
-      try {
-        const staffList: BookingRecord[] = JSON.parse(
-          localStorage.getItem("robeen_staff_bookings") || "[]"
-        );
-        const found = staffList.find((x) => x.id === targetId);
-        if (found) record = found;
-      } catch {}
-    }
-
-    const override = getRescheduledMap()[targetId];
-    if (override) {
-      record = { ...(record || ({} as BookingRecord)), ...override };
-    }
-
-    if (!record) return;
-
-    setRescheduleId(targetId);
-    setPreviousSlotLabel(`${record.date} · ${record.time}`);
-    setClientName(record.clientName || "");
-    setClientPhone(record.clientPhone || "");
-    setClientEmail(record.clientEmail || "");
-    setStatus(
-      record.status === "Confirmed" || record.status === "Pending" ? record.status : "Confirmed"
-    );
-    setType(record.type || "");
-
-    if (record.type === "Virtual (Video Call)") {
-      const match = record.location.match(/^Online \((.+)\)$/);
-      setPlatform(match ? match[1] : "Google Meet");
-    } else if (
-      record.location === STUDIO_CONTACT.shortLocation ||
-      record.location === "Robeen Design Studio, KL"
-    ) {
-      setLocation(STUDIO_CONTACT.shortLocation);
-      setLocationCoords(record.locationCoords || STUDIO_COORDS);
-    } else if (record.location.startsWith("Client's Property / Site Visit")) {
-      setLocation("Client's Property / Site Visit");
-      setCustomLocation(record.location.replace(/^Client's Property \/ Site Visit\s*-\s*/, ""));
-      setLocationCoords(record.locationCoords || null);
-    } else if (record.location.startsWith("Other Meeting Point")) {
-      setLocation("Other Meeting Point");
-      setCustomLocation(record.location.replace(/^Other Meeting Point\s*-\s*/, ""));
-      setLocationCoords(record.locationCoords || null);
-    }
-
-    if (record.property.startsWith("House - ")) {
-      const parsedHouse = record.property.replace("House - ", "");
-      const knownHouses = [
-        "Terrace / Link House",
-        "Semi-Detached House",
-        "Condominium / Apartment",
-        "Bungalow / Detached",
-        "Cluster House"
-      ];
-      setProperty("House");
-      if (knownHouses.includes(parsedHouse)) {
-        setHouseType(parsedHouse);
-      } else {
-        setHouseType("Others");
-        setOtherHouseType(parsedHouse);
+      } else if (
+        record.property === "Boutique / Retail Space" ||
+        record.property === "Office / Studio" ||
+        record.property === "House"
+      ) {
+        setProperty(record.property);
+      } else if (record.property) {
+        setProperty("Other");
+        setOtherProperty(record.property);
       }
-    } else if (
-      record.property === "Boutique / Retail Space" ||
-      record.property === "Office / Studio" ||
-      record.property === "House"
-    ) {
-      setProperty(record.property);
-    } else if (record.property) {
-      setProperty("Other");
-      setOtherProperty(record.property);
-    }
 
-    const matchNum = (record.budget || "").match(/[\d,]+/);
-    if (matchNum) {
-      const parsedNum = Number(matchNum[0].replace(/,/g, ""));
-      if (!Number.isNaN(parsedNum) && parsedNum > 0) {
-        const snapped = Math.min(1000000, Math.max(50000, Math.round(parsedNum / 50000) * 50000));
-        setBudgetAmount(snapped);
+      const matchNum = (record.budget || "").match(/[\d,]+/);
+      if (matchNum) {
+        const parsedNum = Number(matchNum[0].replace(/,/g, ""));
+        if (!Number.isNaN(parsedNum) && parsedNum > 0) {
+          const snapped = Math.min(
+            1000000,
+            Math.max(50000, Math.round(parsedNum / 50000) * 50000)
+          );
+          setBudgetAmount(snapped);
+        }
       }
-    }
-    setScope(record.scope || "");
-    setIdeas(record.ideas || "");
+      setScope(record.scope || "");
+      setIdeas(record.ideas || "");
+    });
   }, []);
 
   const cfg = MONTHS[activeMonthIndex];
@@ -211,7 +194,7 @@ export default function StaffBookPage() {
     isFaceToFace &&
     (location === "Client's Property / Site Visit" || location === "Other Meeting Point");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!date) {
       setErrorMsg("Please select a Consultation Date from the calendar.");
@@ -265,44 +248,24 @@ export default function StaffBookPage() {
     };
 
     if (rescheduleId) {
-      if (rescheduleId === "RDS-209") {
-        try {
-          const raw209 = sessionStorage.getItem("robeen_new_booking");
-          const base209 = raw209
-            ? JSON.parse(raw209)
-            : SAMPLE_STAFF_APPOINTMENTS["RDS-209"];
-          sessionStorage.setItem(
-            "robeen_new_booking",
-            JSON.stringify({ ...base209, ...updatedFields, id: "RDS-209" })
-          );
-          sessionStorage.setItem("robeen_rds209_status", updatedFields.status);
-        } catch {}
-      } else {
-        try {
-          const existing: BookingRecord[] = JSON.parse(
-            localStorage.getItem("robeen_staff_bookings") || "[]"
-          );
-          const idx = existing.findIndex((x) => x.id === rescheduleId);
-          if (idx >= 0) {
-            existing[idx] = { ...existing[idx], ...updatedFields };
-            localStorage.setItem("robeen_staff_bookings", JSON.stringify(existing));
-          }
-        } catch {}
-      }
+      await updateAppointmentFullRecord(rescheduleId, updatedFields);
       saveRescheduledRecord(rescheduleId, updatedFields);
       router.push(`/staff/appointments/${encodeURIComponent(rescheduleId)}?rescheduled=1`);
       return;
     }
 
-    const existing: BookingRecord[] = JSON.parse(
-      localStorage.getItem("robeen_staff_bookings") || "[]"
-    );
-    const nextNum = 210 + existing.length;
-    existing.unshift({
-      id: `RDS-${nextNum}`,
-      ...updatedFields
-    });
-    localStorage.setItem("robeen_staff_bookings", JSON.stringify(existing));
+    const created = await createAppointmentRecord(updatedFields);
+    if (!created) {
+      const existing: BookingRecord[] = JSON.parse(
+        localStorage.getItem("robeen_staff_bookings") || "[]"
+      );
+      const nextNum = 210 + existing.length;
+      existing.unshift({
+        id: `RDS-${nextNum}`,
+        ...updatedFields
+      });
+      localStorage.setItem("robeen_staff_bookings", JSON.stringify(existing));
+    }
     router.push("/staff/dashboard?created=1");
   }
 

@@ -11,15 +11,18 @@ import {
   TODAY_KEY,
   WEEKDAYS,
   formatMinutes,
-  getBlockedList,
   getDailyMaxForDate,
-  getPendingBlockedList,
   getStaffHours,
-  getUsersList,
-  isDayOpenBySchedule,
-  saveBlockedList,
-  savePendingBlockedList
+  isDayOpenBySchedule
 } from "@/lib/studio-data";
+import {
+  approveBlockedDate,
+  fetchBlockedDates,
+  fetchStaffLeaveMap,
+  fetchUsers,
+  removeBlockedDate,
+  toggleStaffLeaveRecord
+} from "@/lib/supabase/db";
 
 const ADMIN_SIDEBAR = [
   { href: "/admin/dashboard", label: "System Overview" },
@@ -58,50 +61,55 @@ export default function AdminAvailabilityPage() {
   const [actionNotice, setActionNotice] = useState("");
 
   useEffect(() => {
-    setStaff(getUsersList().filter((u) => u.role === "staff" && u.active));
-    setBlockedSet(new Set(getBlockedList()));
-    setPendingBlocked(getPendingBlockedList());
     setHours(getStaffHours());
-    try {
-      const raw = localStorage.getItem("robeen_staff_leave");
-      if (raw) setLeaveMap(JSON.parse(raw));
-    } catch {}
+    void fetchUsers().then((list) =>
+      setStaff(list.filter((u) => u.role === "staff" && u.active))
+    );
+    void fetchBlockedDates().then(({ approved, pending }) => {
+      setBlockedSet(new Set(approved));
+      setPendingBlocked(pending);
+    });
+    void fetchStaffLeaveMap().then((map) => {
+      if (Object.keys(map).length > 0) setLeaveMap(map);
+    });
   }, []);
 
-  function approveBlock(key: string) {
+  async function approveBlock(key: string) {
+    const ok = await approveBlockedDate(key);
+    if (!ok) return;
     const nextPending = pendingBlocked.filter((k) => k !== key);
     const nextBlocked = Array.from(new Set([...Array.from(blockedSet), key])).sort();
     setPendingBlocked(nextPending);
     setBlockedSet(new Set(nextBlocked));
-    savePendingBlockedList(nextPending);
-    saveBlockedList(nextBlocked);
     setActionNotice(`Approved block-out for ${formatKeyLabel(key)}. Date is now blocked.`);
   }
 
-  function rejectBlock(key: string) {
-    const nextPending = pendingBlocked.filter((k) => k !== key);
-    setPendingBlocked(nextPending);
-    savePendingBlockedList(nextPending);
+  async function rejectBlock(key: string) {
+    const ok = await removeBlockedDate(key);
+    if (!ok) return;
+    setPendingBlocked(pendingBlocked.filter((k) => k !== key));
     setActionNotice(`Rejected block-out request for ${formatKeyLabel(key)}. Date remains open.`);
   }
 
-  function unblockDate(key: string) {
+  async function unblockDate(key: string) {
+    const ok = await removeBlockedDate(key);
+    if (!ok) return;
     const nextBlocked = Array.from(blockedSet).filter((k) => k !== key);
     setBlockedSet(new Set(nextBlocked));
-    saveBlockedList(nextBlocked);
     setActionNotice(`Unblocked ${formatKeyLabel(key)}.`);
   }
 
   const pendingSet = new Set(pendingBlocked);
 
-  function toggleLeave(staffId: string) {
+  async function toggleLeave(staffId: string) {
     const current = leaveMap[selectedKey] || [];
-    const nextList = current.includes(staffId)
+    const currentlyOnLeave = current.includes(staffId);
+    const ok = await toggleStaffLeaveRecord(selectedKey, staffId, currentlyOnLeave);
+    if (!ok) return;
+    const nextList = currentlyOnLeave
       ? current.filter((x) => x !== staffId)
       : [...current, staffId];
-    const nextMap = { ...leaveMap, [selectedKey]: nextList };
-    setLeaveMap(nextMap);
-    localStorage.setItem("robeen_staff_leave", JSON.stringify(nextMap));
+    setLeaveMap({ ...leaveMap, [selectedKey]: nextList });
   }
 
   const cfg = MONTHS[activeMonthIndex];

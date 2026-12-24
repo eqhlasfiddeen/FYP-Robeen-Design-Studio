@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
 import { AttachmentItem, BookingRecord, STANDARD_SESSION_LABEL } from "@/lib/studio-data";
+import { createAppointmentRecord } from "@/lib/supabase/db";
 
 export default function BookDetailsPage() {
   const router = useRouter();
@@ -77,7 +78,7 @@ export default function BookDetailsPage() {
     e.target.value = "";
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     let propertyLabel = propertyType;
     if (propertyLabel === "House") {
@@ -88,8 +89,32 @@ export default function BookDetailsPage() {
       propertyLabel = otherProperty.trim() || "Other";
     }
 
+    const clientEmail =
+      (typeof window !== "undefined" && localStorage.getItem("robeen_client_email")) ||
+      "aisyah.rahman@example.com";
+    const clientName =
+      (typeof window !== "undefined" && localStorage.getItem("robeen_client_name")) ||
+      "Client";
+
+    const created = await createAppointmentRecord({
+      clientEmail,
+      clientName,
+      date: chosenDate,
+      duration: chosenDuration,
+      time: chosenTime,
+      type: chosenType,
+      location: chosenLocation,
+      locationCoords: chosenCoords,
+      property: propertyLabel,
+      scope,
+      budget: `RM ${budgetAmount.toLocaleString("en-MY")}`,
+      ideas,
+      files: attachedFiles,
+      status: "Pending"
+    });
+
     sessionStorage.removeItem("robeen_rds209_status");
-    const payload: BookingRecord = {
+    const payload: BookingRecord = created || {
       id: "RDS-209",
       date: chosenDate,
       duration: chosenDuration,

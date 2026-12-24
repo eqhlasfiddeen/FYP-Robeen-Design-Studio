@@ -9,6 +9,7 @@ import {
   SAMPLE_CLIENT_APPOINTMENTS,
   STATUS_CLASS
 } from "@/lib/studio-data";
+import { fetchAppointmentByRef } from "@/lib/supabase/db";
 
 export default function ClientAppointmentDetailPage() {
   const params = useParams<{ id: string }>();
@@ -25,32 +26,38 @@ export default function ClientAppointmentDetailPage() {
       setRescheduledBanner(true);
     }
 
-    if (id === "RDS-209") {
-      const raw = sessionStorage.getItem("robeen_new_booking");
-      if (raw) {
-        try {
-          const b: BookingRecord = JSON.parse(raw);
-          setRecord({
-            ...b,
-            id: b.id || "RDS-209",
-            duration: b.duration || "1 hour",
-            status:
-              (sessionStorage.getItem("robeen_rds209_status") as BookingRecord["status"] | null) ||
-              b.status ||
-              "Pending"
-          });
-        } catch {}
+    void fetchAppointmentByRef(id).then((dbRec) => {
+      if (dbRec) {
+        setRecord(dbRec);
+        return;
       }
-    } else if (SAMPLE_CLIENT_APPOINTMENTS[id]) {
-      let base = SAMPLE_CLIENT_APPOINTMENTS[id];
-      try {
-        const overrides = JSON.parse(localStorage.getItem("robeen_client_overrides") || "{}");
-        if (overrides[id]) {
-          base = { ...base, ...overrides[id] };
+      if (id === "RDS-209") {
+        const raw = sessionStorage.getItem("robeen_new_booking");
+        if (raw) {
+          try {
+            const b: BookingRecord = JSON.parse(raw);
+            setRecord({
+              ...b,
+              id: b.id || "RDS-209",
+              duration: b.duration || "1 hour",
+              status:
+                (sessionStorage.getItem("robeen_rds209_status") as BookingRecord["status"] | null) ||
+                b.status ||
+                "Pending"
+            });
+          } catch {}
         }
-      } catch {}
-      setRecord(base);
-    }
+      } else if (SAMPLE_CLIENT_APPOINTMENTS[id]) {
+        let base = SAMPLE_CLIENT_APPOINTMENTS[id];
+        try {
+          const overrides = JSON.parse(localStorage.getItem("robeen_client_overrides") || "{}");
+          if (overrides[id]) {
+            base = { ...base, ...overrides[id] };
+          }
+        } catch {}
+        setRecord(base);
+      }
+    });
   }, [id]);
 
   const canReschedule = record.status === "Pending" || record.status === "Confirmed";

@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
+import { DEFAULT_PROJECTS, PortfolioProject } from "@/lib/studio-data";
 import {
-  DEFAULT_PROJECTS,
-  PortfolioProject,
-  getPortfolioProjects
-} from "@/lib/studio-data";
+  createPortfolioProject,
+  deletePortfolioProject,
+  fetchPortfolioProjects,
+  updatePortfolioProjectPhotos
+} from "@/lib/supabase/db";
 
 const ADMIN_SIDEBAR = [
   { href: "/admin/dashboard", label: "System Overview" },
@@ -39,33 +41,22 @@ export default function AdminPortfolioPage() {
   const cardInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   useEffect(() => {
-    setProjects(getPortfolioProjects());
+    void fetchPortfolioProjects().then(setProjects);
   }, []);
-
-  function saveProjects(next: PortfolioProject[], msg: string) {
-    try {
-      localStorage.setItem("robeen_portfolio", JSON.stringify(next));
-      setProjects(next);
-      setNotice(msg);
-      return true;
-    } catch {
-      alert("Image file is too large for browser storage. Please choose a smaller image.");
-      return false;
-    }
-  }
 
   async function handleAddProject(e: React.FormEvent) {
     e.preventDefault();
     const files = newFilesRef.current?.files;
     const photos = files && files.length > 0 ? await readFilesAsDataUrls(files) : [];
-    const created: PortfolioProject = {
-      id: `p${Date.now()}`,
+    const created = await createPortfolioProject({
       meta: meta.trim().toUpperCase(),
       title: title.trim(),
       desc: desc.trim(),
       photos
-    };
-    if (saveProjects([created, ...projects], `Added "${created.title}" (${photos.length} photo(s)) to Past Studio Projects.`)) {
+    });
+    if (created) {
+      setProjects([created, ...projects]);
+      setNotice(`Added "${created.title}" (${photos.length} photo(s)) to Past Studio Projects.`);
       setTitle("");
       setMeta("");
       setDesc("");
@@ -217,13 +208,17 @@ export default function AdminPortfolioPage() {
                       <button
                         type="button"
                         title="Remove photo"
-                        onClick={() => {
-                          const next = projects.map((x) =>
-                            x.id === p.id
-                              ? { ...x, photos: x.photos.filter((_, i) => i !== idx) }
-                              : x
-                          );
-                          saveProjects(next, `Removed photo from "${p.title}".`);
+                        onClick={async () => {
+                          const updatedPhotos = p.photos.filter((_, i) => i !== idx);
+                          const ok = await updatePortfolioProjectPhotos(p.id, updatedPhotos);
+                          if (ok) {
+                            setProjects(
+                              projects.map((x) =>
+                                x.id === p.id ? { ...x, photos: updatedPhotos } : x
+                              )
+                            );
+                            setNotice(`Removed photo from "${p.title}".`);
+                          }
                         }}
                         style={{
                           position: "absolute",
@@ -261,10 +256,14 @@ export default function AdminPortfolioPage() {
                     const files = e.target.files;
                     if (!files || files.length === 0) return;
                     const urls = await readFilesAsDataUrls(files);
-                    const next = projects.map((x) =>
-                      x.id === p.id ? { ...x, photos: [...x.photos, ...urls] } : x
-                    );
-                    saveProjects(next, `Added ${urls.length} photo(s) to "${p.title}".`);
+                    const updatedPhotos = [...p.photos, ...urls];
+                    const ok = await updatePortfolioProjectPhotos(p.id, updatedPhotos);
+                    if (ok) {
+                      setProjects(
+                        projects.map((x) => (x.id === p.id ? { ...x, photos: updatedPhotos } : x))
+                      );
+                      setNotice(`Added ${urls.length} photo(s) to "${p.title}".`);
+                    }
                     e.target.value = "";
                   }}
                 />
@@ -278,9 +277,12 @@ export default function AdminPortfolioPage() {
                 <button
                   type="button"
                   className="btn btn-danger-outline btn-sm"
-                  onClick={() => {
-                    const next = projects.filter((x) => x.id !== p.id);
-                    saveProjects(next, "Project removed from portfolio.");
+                  onClick={async () => {
+                    const ok = await deletePortfolioProject(p.id);
+                    if (ok) {
+                      setProjects(projects.filter((x) => x.id !== p.id));
+                      setNotice("Project removed from portfolio.");
+                    }
                   }}
                 >
                   Delete

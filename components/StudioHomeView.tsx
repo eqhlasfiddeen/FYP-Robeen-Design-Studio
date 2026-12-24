@@ -7,9 +7,9 @@ import { RoleShell } from "@/components/RoleShell";
 import {
   DEFAULT_PROJECTS,
   PortfolioProject,
-  STUDIO_CONTACT,
-  getPortfolioProjects
+  STUDIO_CONTACT
 } from "@/lib/studio-data";
+import { fetchPortfolioProjects } from "@/lib/supabase/db";
 
 interface StudioHomeViewProps {
   role: "client" | "staff" | "admin";
@@ -70,7 +70,7 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
   const [activeProject, setActiveProject] = useState<PortfolioProject | null>(null);
 
   useEffect(() => {
-    setProjects(getPortfolioProjects());
+    void fetchPortfolioProjects().then(setProjects);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setActiveProject(null);
     };

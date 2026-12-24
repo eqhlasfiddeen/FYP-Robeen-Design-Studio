@@ -9,11 +9,13 @@ import {
   SAMPLE_CLIENT_APPOINTMENTS,
   STATUS_CLASS
 } from "@/lib/studio-data";
+import { fetchAppointments } from "@/lib/supabase/db";
 
 export default function ClientDashboardPage() {
   const router = useRouter();
   const [justBooked, setJustBooked] = useState(false);
   const [newBooking, setNewBooking] = useState<BookingRecord | null>(null);
+  const [dbBookings, setDbBookings] = useState<BookingRecord[]>([]);
 
   const [sample204, setSample204] = useState<BookingRecord>(SAMPLE_CLIENT_APPOINTMENTS["RDS-204"]);
 
@@ -23,6 +25,10 @@ export default function ClientDashboardPage() {
     if (params.get("booked") === "1" && raw) {
       setJustBooked(true);
     }
+    const clientEmail = localStorage.getItem("robeen_client_email") || undefined;
+    void fetchAppointments(clientEmail ? { clientEmail } : undefined).then((rows) => {
+      if (rows.length > 0) setDbBookings(rows);
+    });
     if (raw) {
       try {
         const parsed: BookingRecord = JSON.parse(raw);
@@ -41,15 +47,15 @@ export default function ClientDashboardPage() {
     } catch {}
   }, []);
 
-  const upcomingRows: BookingRecord[] = [
-    ...(newBooking ? [newBooking] : []),
-    sample204
-  ];
+  const upcomingRows: BookingRecord[] =
+    dbBookings.length > 0
+      ? dbBookings.filter((b) => b.status === "Pending" || b.status === "Confirmed")
+      : [...(newBooking ? [newBooking] : []), sample204];
 
-  const pastRows: BookingRecord[] = [
-    SAMPLE_CLIENT_APPOINTMENTS["RDS-178"],
-    SAMPLE_CLIENT_APPOINTMENTS["RDS-151"]
-  ];
+  const pastRows: BookingRecord[] =
+    dbBookings.length > 0
+      ? dbBookings.filter((b) => b.status === "Completed" || b.status === "Cancelled")
+      : [SAMPLE_CLIENT_APPOINTMENTS["RDS-178"], SAMPLE_CLIENT_APPOINTMENTS["RDS-151"]];
 
   function handleBookClick(e: React.MouseEvent<HTMLAnchorElement>) {
     if (localStorage.getItem("robeen_client_signed_in") !== "true") {

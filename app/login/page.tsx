@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
-import { DEFAULT_USERS, StudioUser, getUsersList } from "@/lib/studio-data";
+import { DEFAULT_USERS, StudioUser } from "@/lib/studio-data";
+import { fetchUsers, findUserByEmail, upsertClientUser } from "@/lib/supabase/db";
 
 function LoginContent() {
   const router = useRouter();
@@ -22,16 +23,18 @@ function LoginContent() {
   const [authError, setAuthError] = useState("");
 
   useEffect(() => {
-    const activeStaff = getUsersList().filter((u) => u.role === "staff" && u.active);
-    if (activeStaff.length > 0) {
-      setStaffMembers(activeStaff);
-      const saved = localStorage.getItem("robeen_staff_name");
-      if (saved && activeStaff.some((s) => s.name === saved)) {
-        setSelectedStaff(saved);
-      } else {
-        setSelectedStaff(activeStaff[0].name);
+    void fetchUsers().then((all) => {
+      const activeStaff = all.filter((u) => u.role === "staff" && u.active);
+      if (activeStaff.length > 0) {
+        setStaffMembers(activeStaff);
+        const saved = localStorage.getItem("robeen_staff_name");
+        if (saved && activeStaff.some((s) => s.name === saved)) {
+          setSelectedStaff(saved);
+        } else {
+          setSelectedStaff(activeStaff[0].name);
+        }
       }
-    }
+    });
   }, []);
 
   const searchParams =
@@ -47,12 +50,11 @@ function LoginContent() {
     router.push(nextUrl);
   }
 
-  function handleSignIn(e: React.FormEvent) {
+  async function handleSignIn(e: React.FormEvent) {
     e.preventDefault();
     setAuthError("");
     const trimmedEmail = email.trim().toLowerCase();
-    const users = getUsersList();
-    const matched = users.find((u) => u.email.toLowerCase() === trimmedEmail);
+    const matched = await findUserByEmail(trimmedEmail);
 
     if (matched) {
       if (!matched.active) {
@@ -79,6 +81,7 @@ function LoginContent() {
       return;
     }
 
+    await upsertClientUser({ email: trimmedEmail });
     completeClientAuth(email.trim());
   }
 
@@ -214,8 +217,13 @@ function LoginContent() {
             </p>
 
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
+                await upsertClientUser({
+                  email: signupEmail.trim(),
+                  fullName: signupName.trim(),
+                  phoneNumber: signupPhone.trim()
+                });
                 completeClientAuth(signupEmail.trim(), signupName.trim());
               }}
             >

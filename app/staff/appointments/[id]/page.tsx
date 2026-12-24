@@ -11,6 +11,7 @@ import {
   getRescheduledMap,
   saveRescheduledRecord
 } from "@/lib/studio-data";
+import { fetchAppointmentByRef, updateAppointmentStatusRecord } from "@/lib/supabase/db";
 
 const STAFF_SIDEBAR = [
   { href: "/staff/dashboard", label: "Calendar & Bookings" },
@@ -42,50 +43,57 @@ export default function StaffAppointmentDetailPage() {
 
     const rescheduledOverride = getRescheduledMap()[id];
 
-    if (id === "RDS-209") {
-      const raw = sessionStorage.getItem("robeen_new_booking");
-      const savedStatus = sessionStorage.getItem("robeen_rds209_status") as
-        | BookingRecord["status"]
-        | null;
-      if (raw) {
-        try {
-          const b: BookingRecord = JSON.parse(raw);
-          setDetail((prev) => ({
-            ...prev,
-            ...b,
-            ...(rescheduledOverride || {}),
-            status: savedStatus || rescheduledOverride?.status || b.status || "Pending"
-          }));
-          return;
-        } catch {}
+    void fetchAppointmentByRef(id).then((dbRec) => {
+      if (dbRec) {
+        setDetail(dbRec);
+        return;
       }
-      setDetail((prev) => ({
-        ...prev,
-        ...(rescheduledOverride || {}),
-        status: savedStatus || rescheduledOverride?.status || prev.status
-      }));
-    } else {
-      let base: BookingRecord | undefined = SAMPLE_STAFF_APPOINTMENTS[id];
-      try {
-        const staffList: BookingRecord[] = JSON.parse(
-          localStorage.getItem("robeen_staff_bookings") || "[]"
-        );
-        const found = staffList.find((x) => x.id === id);
-        if (found) base = found;
-      } catch {}
-
-      if (base || rescheduledOverride) {
+      if (id === "RDS-209") {
+        const raw = sessionStorage.getItem("robeen_new_booking");
+        const savedStatus = sessionStorage.getItem("robeen_rds209_status") as
+          | BookingRecord["status"]
+          | null;
+        if (raw) {
+          try {
+            const b: BookingRecord = JSON.parse(raw);
+            setDetail((prev) => ({
+              ...prev,
+              ...b,
+              ...(rescheduledOverride || {}),
+              status: savedStatus || rescheduledOverride?.status || b.status || "Pending"
+            }));
+            return;
+          } catch {}
+        }
         setDetail((prev) => ({
           ...prev,
-          ...(base || {}),
-          ...(rescheduledOverride || {})
+          ...(rescheduledOverride || {}),
+          status: savedStatus || rescheduledOverride?.status || prev.status
         }));
+      } else {
+        let base: BookingRecord | undefined = SAMPLE_STAFF_APPOINTMENTS[id];
+        try {
+          const staffList: BookingRecord[] = JSON.parse(
+            localStorage.getItem("robeen_staff_bookings") || "[]"
+          );
+          const found = staffList.find((x) => x.id === id);
+          if (found) base = found;
+        } catch {}
+
+        if (base || rescheduledOverride) {
+          setDetail((prev) => ({
+            ...prev,
+            ...(base || {}),
+            ...(rescheduledOverride || {})
+          }));
+        }
       }
-    }
+    });
   }, [id]);
 
-  function handleUpdateStatus(nextStatus: "Confirmed" | "Cancelled", msg: string) {
+  async function handleUpdateStatus(nextStatus: "Confirmed" | "Cancelled", msg: string) {
     setDetail((prev) => ({ ...prev, status: nextStatus }));
+    await updateAppointmentStatusRecord(id, nextStatus);
     if (id === "RDS-209") {
       sessionStorage.setItem("robeen_rds209_status", nextStatus);
     } else {

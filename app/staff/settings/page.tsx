@@ -3,14 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
+import { DEFAULT_BLOCKED, MONTHS } from "@/lib/studio-data";
 import {
-  DEFAULT_BLOCKED,
-  MONTHS,
-  getBlockedList,
-  getPendingBlockedList,
-  saveBlockedList,
-  savePendingBlockedList
-} from "@/lib/studio-data";
+  fetchBlockedDates,
+  removeBlockedDate,
+  requestBlockedDate
+} from "@/lib/supabase/db";
 
 const STAFF_SIDEBAR = [
   { href: "/staff/dashboard", label: "Calendar & Bookings" },
@@ -31,33 +29,38 @@ export default function StaffSettingsPage() {
   const [noticeMsg, setNoticeMsg] = useState("");
 
   useEffect(() => {
-    setBlockedList(getBlockedList());
-    setPendingList(getPendingBlockedList());
+    void fetchBlockedDates().then(({ approved, pending }) => {
+      setBlockedList(approved);
+      setPendingList(pending);
+    });
   }, []);
 
-  function toggleDate(key: string) {
+  async function toggleDate(key: string) {
     if (blockedList.includes(key)) {
-      const nextBlocked = blockedList.filter((k) => k !== key);
-      setBlockedList(nextBlocked);
-      saveBlockedList(nextBlocked);
-      setNoticeMsg(`Unblocked ${formatKey(key)}.`);
+      const ok = await removeBlockedDate(key);
+      if (ok) {
+        setBlockedList(blockedList.filter((k) => k !== key));
+        setNoticeMsg(`Unblocked ${formatKey(key)}.`);
+      }
       return;
     }
 
     if (pendingList.includes(key)) {
-      const nextPending = pendingList.filter((k) => k !== key);
-      setPendingList(nextPending);
-      savePendingBlockedList(nextPending);
-      setNoticeMsg(`Cancelled block-out request for ${formatKey(key)}.`);
+      const ok = await removeBlockedDate(key);
+      if (ok) {
+        setPendingList(pendingList.filter((k) => k !== key));
+        setNoticeMsg(`Cancelled block-out request for ${formatKey(key)}.`);
+      }
       return;
     }
 
-    const nextPending = [...pendingList, key].sort();
-    setPendingList(nextPending);
-    savePendingBlockedList(nextPending);
-    setNoticeMsg(
-      `Block-out request submitted for ${formatKey(key)}. It will take effect once approved by an Admin.`
-    );
+    const ok = await requestBlockedDate(key);
+    if (ok) {
+      setPendingList([...pendingList, key].sort());
+      setNoticeMsg(
+        `Block-out request submitted for ${formatKey(key)}. It will take effect once approved by an Admin.`
+      );
+    }
   }
 
   const cfg = MONTHS[activeMonthIndex];

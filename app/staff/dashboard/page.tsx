@@ -7,9 +7,9 @@ import {
   BookingRecord,
   SAMPLE_STAFF_APPOINTMENTS,
   STATUS_CLASS,
-  getRescheduledMap,
-  getUsersList
+  getRescheduledMap
 } from "@/lib/studio-data";
+import { fetchAppointments, fetchUsers } from "@/lib/supabase/db";
 
 const STAFF_SIDEBAR = [
   { href: "/staff/dashboard", label: "Calendar & Bookings" },
@@ -34,12 +34,25 @@ export default function StaffDashboardPage() {
     if (savedStaff) {
       setStaffName(savedStaff);
     } else {
-      const firstActiveStaff = getUsersList().find((u) => u.role === "staff" && u.active);
-      if (firstActiveStaff) setStaffName(firstActiveStaff.name);
+      void fetchUsers().then((list) => {
+        const firstActiveStaff = list.find((u) => u.role === "staff" && u.active);
+        if (firstActiveStaff) setStaffName(firstActiveStaff.name);
+      });
     }
 
     const params = new URLSearchParams(window.location.search);
     if (params.get("created") === "1") setCreatedBanner(true);
+
+    void fetchAppointments().then((dbList) => {
+      if (dbList.length > 0) {
+        setStaffBookings(dbList);
+        return;
+      }
+      try {
+        const list = JSON.parse(localStorage.getItem("robeen_staff_bookings") || "[]");
+        if (Array.isArray(list)) setStaffBookings(list);
+      } catch {}
+    });
 
     const overrides = getRescheduledMap();
     setRescheduledMap(overrides);

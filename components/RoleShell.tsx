@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { STUDIO_CONTACT, getUsersList } from "@/lib/studio-data";
+import { STUDIO_CONTACT } from "@/lib/studio-data";
+import { fetchUsers } from "@/lib/supabase/db";
 
 type Role = "client" | "staff" | "admin";
 
@@ -42,8 +43,10 @@ export function RoleShell({
     if (savedStaff) {
       setStaffName(savedStaff);
     } else {
-      const firstStaff = getUsersList().find((u) => u.role === "staff" && u.active);
-      if (firstStaff) setStaffName(firstStaff.name);
+      void fetchUsers().then((list) => {
+        const firstStaff = list.find((u) => u.role === "staff" && u.active);
+        if (firstStaff) setStaffName(firstStaff.name);
+      });
     }
 
     const clientAuthed = localStorage.getItem("robeen_client_signed_in") === "true";
