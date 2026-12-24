@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
 import { AttachmentItem, BookingRecord, STANDARD_SESSION_LABEL } from "@/lib/studio-data";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { createAppointmentRecord } from "@/lib/supabase/db";
 
 export default function BookDetailsPage() {
@@ -30,6 +31,8 @@ export default function BookDetailsPage() {
     "Warm minimalist palette with natural limewash walls, fluted oak cabinetry, and maximized natural daylight toward the courtyard."
   );
   const [attachedFiles, setAttachedFiles] = useState<AttachmentItem[]>([]);
+  const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const d = sessionStorage.getItem("robeen_date");
@@ -80,6 +83,9 @@ export default function BookDetailsPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setSubmitError("");
+    setSubmitting(true);
+
     let propertyLabel = propertyType;
     if (propertyLabel === "House") {
       const resolvedHouse =
@@ -112,6 +118,14 @@ export default function BookDetailsPage() {
       files: attachedFiles,
       status: "Pending"
     });
+
+    if (isSupabaseConfigured() && !created) {
+      setSubmitting(false);
+      setSubmitError(
+        "Could not save your booking to the database. Please check your connection and try again."
+      );
+      return;
+    }
 
     sessionStorage.removeItem("robeen_rds209_status");
     const payload: BookingRecord = created || {
@@ -391,6 +405,15 @@ export default function BookDetailsPage() {
                 </div>
               </div>
 
+              {submitError && (
+                <div
+                  className="notice notice-crimson"
+                  style={{ marginTop: 18, padding: "10px 12px", fontSize: 13 }}
+                >
+                  {submitError}
+                </div>
+              )}
+
               <div
                 style={{
                   display: "flex",
@@ -403,8 +426,8 @@ export default function BookDetailsPage() {
                 <Link href="/book" className="btn btn-secondary">
                   &larr; Change Date / Time
                 </Link>
-                <button type="submit" className="btn btn-primary">
-                  Confirm Booking &rarr;
+                <button type="submit" className="btn btn-primary" disabled={submitting}>
+                  {submitting ? "Saving..." : "Confirm Booking →"}
                 </button>
               </div>
             </form>

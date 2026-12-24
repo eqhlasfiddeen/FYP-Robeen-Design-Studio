@@ -485,8 +485,9 @@ export async function createAppointmentRecord(
   }
 
   const { count } = await sb.from("appointments").select("*", { count: "exact", head: true });
+  const uniqueSuffix = String(Date.now()).slice(-3);
   const refCode =
-    payload.referenceCode || `RDS-${210 + (count || 0) + Math.floor(Math.random() * 10)}`;
+    payload.referenceCode || `RDS-${210 + (count || 0)}-${uniqueSuffix}`;
 
   const { data: appt, error: apptErr } = await sb
     .from("appointments")
@@ -508,7 +509,10 @@ export async function createAppointmentRecord(
     .select("id, reference_code")
     .single();
 
-  if (apptErr || !appt) return null;
+  if (apptErr || !appt) {
+    console.error("Supabase createAppointmentRecord error:", apptErr);
+    return null;
+  }
 
   const { data: inquiry, error: inqErr } = await sb
     .from("project_inquiries")

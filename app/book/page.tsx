@@ -25,7 +25,12 @@ import {
   getStaffHours,
   isDayOpenBySchedule
 } from "@/lib/studio-data";
-import { fetchAppointments, fetchBlockedDates } from "@/lib/supabase/db";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
+import {
+  fetchAppointments,
+  fetchBlockedDates,
+  updateAppointmentFullRecord
+} from "@/lib/supabase/db";
 
 const BOOKED_SLOT_TIMES_BY_DATE: Record<string, string[]> = {
   "2026-12-8": ["12:00 PM"],
@@ -150,7 +155,7 @@ export default function BookPage() {
     sessionStorage.setItem("robeen_type", consultType || "Not selected");
     sessionStorage.setItem("robeen_location", locationSummary);
     const coordsToSave =
-      isFaceToFace && consultLocation === "Robeen Design Studio, KL"
+      isFaceToFace && consultLocation === STUDIO_CONTACT.shortLocation
         ? STUDIO_COORDS
         : isFaceToFace && needsCustomAddress
           ? locationCoords
@@ -170,7 +175,9 @@ export default function BookPage() {
   const maxDaily = getDailyMaxForDate(selectedKey);
   const isFriday = maxDaily < MAX_DAILY_APPOINTMENTS;
   const dailySlots = generateDailyConsultationSlots(staffHours, selectedKey);
-  const sampleBookedTimes = BOOKED_SLOT_TIMES_BY_DATE[selectedKey] || [];
+  const sampleBookedTimes = isSupabaseConfigured()
+    ? []
+    : BOOKED_SLOT_TIMES_BY_DATE[selectedKey] || [];
   const dynamicBookedForDate = extraBookings.filter(
     (b) =>
       b.date === selectedDateLabel &&
@@ -196,7 +203,7 @@ export default function BookPage() {
     };
   });
 
-  function handleContinue(e: React.MouseEvent<HTMLAnchorElement>) {
+  async function handleContinue(e: React.MouseEvent<HTMLAnchorElement>) {
     let missing = "";
     if (!consultType) {
       missing = "Please select a Consultation Type in Session Preferences.";
@@ -219,6 +226,7 @@ export default function BookPage() {
     }
     persistSelection();
     if (rescheduleId) {
+      e.preventDefault();
       const updatedPatch: Partial<BookingRecord> = {
         date: selectedDateLabel,
         duration,
@@ -227,6 +235,7 @@ export default function BookPage() {
         location: locationSummary,
         status: "Pending"
       };
+      await updateAppointmentFullRecord(rescheduleId, updatedPatch);
       if (rescheduleId === "RDS-209") {
         try {
           const raw = sessionStorage.getItem("robeen_new_booking");
