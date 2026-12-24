@@ -1,4 +1,4 @@
--- Robeen Design Studio — Supabase PostgreSQL Schema
+``-- Robeen Design Studio — Supabase PostgreSQL Schema
 -- Run this in Supabase Dashboard -> SQL Editor -> New Query
 
 create extension if not exists "pgcrypto";
@@ -98,6 +98,10 @@ alter table public.staff_leave enable row level security;
 alter table public.portfolio_projects enable row level security;
 
 -- Development / FYP policies (tighten with auth.uid() rules before production launch)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
 create policy "Allow all access to users" on public.users for all using (true) with check (true);
 create policy "Allow all access to appointments" on public.appointments for all using (true) with check (true);
 create policy "Allow all access to project_inquiries" on public.project_inquiries for all using (true) with check (true);
@@ -123,3 +127,4 @@ insert into public.portfolio_projects (meta_label, title, description, photos) v
   ('SEMI-DETACHED · 2026', 'Damansara Heights Residence', 'Full ground-floor reconfiguration, courtyard daylighting, and custom oak joinery.', '[]'::jsonb),
   ('BOUTIQUE / RETAIL · 2025', 'Atelier Kohi, Bangsar', 'Minimalist retail fit-out with limewash plaster walls and monolithic stone counter.', '[]'::jsonb),
   ('CONDOMINIUM · 2025', 'Mont Kiara Penthouse', 'Open-plan living spatial planning, fluted timber paneling, and warm ambient lighting.', '[]'::jsonb);
+``
