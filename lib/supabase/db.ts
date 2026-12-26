@@ -484,10 +484,17 @@ export async function createAppointmentRecord(
     clientId = user?.id || null;
   }
 
-  const { count } = await sb.from("appointments").select("*", { count: "exact", head: true });
-  const uniqueSuffix = String(Date.now()).slice(-3);
+  const { data: existingRefs } = await sb.from("appointments").select("reference_code");
+  let maxSeq = 0;
+  (existingRefs || []).forEach((r) => {
+    const m = /^RDS-(\d{1,4})$/.exec(r.reference_code);
+    if (m) {
+      const n = Number(m[1]);
+      if (n < 1000 && n > maxSeq) maxSeq = n;
+    }
+  });
   const refCode =
-    payload.referenceCode || `RDS-${210 + (count || 0)}-${uniqueSuffix}`;
+    payload.referenceCode || `RDS-${String(maxSeq + 1).padStart(3, "0")}`;
 
   const { data: appt, error: apptErr } = await sb
     .from("appointments")
