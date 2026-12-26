@@ -560,14 +560,18 @@ export default function BookPage() {
               <div style={{ color: consultType ? "var(--ink)" : "var(--ink-faint)" }}>
                 {consultType || "Not selected"}
               </div>
-              <div className="kv-label">Location</div>
-              <div
-                style={{
-                  color: locationSummary === "Not selected" ? "var(--ink-faint)" : "var(--ink)"
-                }}
-              >
-                {locationSummary}
-              </div>
+              {!isVirtual && (
+                <>
+                  <div className="kv-label">Location</div>
+                  <div
+                    style={{
+                      color: locationSummary === "Not selected" ? "var(--ink-faint)" : "var(--ink)"
+                    }}
+                  >
+                    {locationSummary}
+                  </div>
+                </>
+              )}
               <div className="kv-label">Selected Date</div>
               <div style={{ fontWeight: 600 }}>{selectedDateLabel}</div>
               <div className="kv-label">Selected Time</div>

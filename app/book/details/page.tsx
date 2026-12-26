@@ -439,26 +439,30 @@ export default function BookDetailsPage() {
             <div className="kv-list" style={{ margin: "18px 0" }}>
               <div className="kv-label">Session Type</div>
               <div>{chosenType}</div>
-              <div className="kv-label">Location</div>
-              <div>
-                <div>{chosenLocation}</div>
-                {chosenCoords && (
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${chosenCoords.lat},${chosenCoords.lng}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      display: "inline-block",
-                      marginTop: 4,
-                      fontSize: 12,
-                      fontWeight: 600,
-                      textDecoration: "underline"
-                    }}
-                  >
-                    View pin on Google Maps &rarr;
-                  </a>
-                )}
-              </div>
+              {chosenType !== "Virtual (Video Call)" && (
+                <>
+                  <div className="kv-label">Location</div>
+                  <div>
+                    <div>{chosenLocation}</div>
+                    {chosenCoords && (
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${chosenCoords.lat},${chosenCoords.lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: "inline-block",
+                          marginTop: 4,
+                          fontSize: 12,
+                          fontWeight: 600,
+                          textDecoration: "underline"
+                        }}
+                      >
+                        View pin on Google Maps &rarr;
+                      </a>
+                    )}
+                  </div>
+                </>
+              )}
               <div className="kv-label">Date</div>
               <div style={{ fontWeight: 600 }}>{chosenDate}</div>
               <div className="kv-label">Time</div>
