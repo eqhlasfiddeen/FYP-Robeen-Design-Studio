@@ -53,7 +53,6 @@ export default function BookPage() {
   const [consultLocation, setConsultLocation] = useState("");
   const [customLocation, setCustomLocation] = useState("");
   const [locationCoords, setLocationCoords] = useState<LatLng | null>(null);
-  const [virtualPlatform, setVirtualPlatform] = useState("");
   const [rescheduleId, setRescheduleId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -110,9 +109,8 @@ export default function BookPage() {
       if (existing) {
         if (existing.type) setConsultType(existing.type);
         if (existing.location) {
-          if (existing.location.startsWith("Online (")) {
-            const plat = existing.location.replace("Online (", "").replace(")", "");
-            if (plat === "Google Meet" || plat === "Zoom") setVirtualPlatform(plat);
+          if (existing.location.startsWith("Online")) {
+            // Virtual consultation uses standard online meeting without platform selection
           } else if (existing.location.startsWith("Client's Property / Site Visit")) {
             setConsultLocation("Client's Property / Site Visit");
             const parts = existing.location.split(" - ");
@@ -138,9 +136,7 @@ export default function BookPage() {
 
   let locationSummary = "Not selected";
   if (isVirtual) {
-    locationSummary = virtualPlatform
-      ? `Online (${virtualPlatform})`
-      : "Online (platform not selected)";
+    locationSummary = "Online (Video Call)";
   } else if (isFaceToFace && consultLocation) {
     locationSummary =
       needsCustomAddress && customLocation.trim()
@@ -211,8 +207,6 @@ export default function BookPage() {
       missing = "Please select a Location in Session Preferences.";
     } else if (needsCustomAddress && !customLocation.trim()) {
       missing = "Please enter your Address / Meeting Point in Session Preferences.";
-    } else if (isVirtual && !virtualPlatform) {
-      missing = "Please select a Preferred Platform in Session Preferences.";
     } else if (dailyLimitReached) {
       missing = `This date has reached the maximum of ${maxDaily} consultations per day. Please choose another date.`;
     } else if (!selectedTime) {
@@ -556,26 +550,6 @@ export default function BookPage() {
                   setErrorMsg("");
                 }}
               />
-            )}
-
-            {isVirtual && (
-              <div className="form-group">
-                <label htmlFor="virtual_platform">Preferred Platform</label>
-                <select
-                  id="virtual_platform"
-                  value={virtualPlatform}
-                  onChange={(e) => {
-                    setVirtualPlatform(e.target.value);
-                    setErrorMsg("");
-                  }}
-                >
-                  <option value="" disabled>
-                    Select platform...
-                  </option>
-                  <option value="Google Meet">Google Meet</option>
-                  <option value="Zoom">Zoom</option>
-                </select>
-              </div>
             )}
 
             <div className="divider" style={{ margin: "20px 0" }}></div>

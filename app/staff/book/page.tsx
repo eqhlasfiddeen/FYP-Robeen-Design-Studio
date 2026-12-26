@@ -60,7 +60,6 @@ export default function StaffBookPage() {
   const [location, setLocation] = useState("");
   const [customLocation, setCustomLocation] = useState("");
   const [locationCoords, setLocationCoords] = useState<LatLng | null>(null);
-  const [platform, setPlatform] = useState("");
   const [property, setProperty] = useState("");
   const [houseType, setHouseType] = useState("");
   const [otherHouseType, setOtherHouseType] = useState("");
@@ -105,8 +104,7 @@ export default function StaffBookPage() {
       setType(record.type || "");
 
       if (record.type === "Virtual (Video Call)") {
-        const match = record.location.match(/^Online \((.+)\)$/);
-        setPlatform(match ? match[1] : "Google Meet");
+        // Virtual consultation uses standard online meeting without platform selection
       } else if (
         record.location === STUDIO_CONTACT.shortLocation ||
         record.location === "Robeen Design Studio, KL"
@@ -221,7 +219,7 @@ export default function StaffBookPage() {
     if (propertyLabel === "Other") propertyLabel = otherProperty.trim() || "Other";
 
     const locationLabel = isVirtual
-      ? `Online (${platform})`
+      ? "Online (Video Call)"
       : needsCustom && customLocation.trim()
         ? `${location} - ${customLocation.trim()}`
         : location;
@@ -584,23 +582,6 @@ export default function StaffBookPage() {
                   Client&apos;s Property / Site Visit
                 </option>
                 <option value="Other Meeting Point">Other Meeting Point</option>
-              </select>
-            </div>
-          )}
-          {isVirtual && (
-            <div className="form-group">
-              <label htmlFor="sb_platform">Preferred Platform</label>
-              <select
-                id="sb_platform"
-                value={platform}
-                onChange={(e) => setPlatform(e.target.value)}
-                required
-              >
-                <option value="" disabled>
-                  Select platform...
-                </option>
-                <option value="Google Meet">Google Meet</option>
-                <option value="Zoom">Zoom</option>
               </select>
             </div>
           )}
