@@ -16,6 +16,10 @@ export default function StaffDashboardPage() {
   const [createdBanner, setCreatedBanner] = useState(false);
   const [staffBookings, setStaffBookings] = useState<BookingRecord[]>([]);
   const [staffName, setStaffName] = useState("Ar. Hakim Razak");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [dateFilter, setDateFilter] = useState("all");
+  const [propertyFilter, setPropertyFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | BookingRecord["status"]>("all");
 
   useEffect(() => {
     const savedStaff = localStorage.getItem("robeen_staff_name");
@@ -39,6 +43,35 @@ export default function StaffDashboardPage() {
   const upcomingSessions = staffBookings
     .filter((b) => b.status === "Pending" || b.status === "Confirmed")
     .slice(0, 3);
+
+  const uniqueDates = Array.from(new Set(staffBookings.map((b) => b.date).filter(Boolean)));
+  const uniqueProperties = Array.from(
+    new Set(staffBookings.map((b) => b.property.replace("House - ", "")).filter(Boolean))
+  );
+
+  const q = searchQuery.trim().toLowerCase();
+  const filteredBookings = staffBookings.filter((item) => {
+    const cleanProp = item.property.replace("House - ", "");
+    const matchesQuery =
+      !q ||
+      item.id.toLowerCase().includes(q) ||
+      (item.clientName || "").toLowerCase().includes(q) ||
+      (item.clientPhone || "").toLowerCase().includes(q) ||
+      (item.clientEmail || "").toLowerCase().includes(q) ||
+      item.date.toLowerCase().includes(q) ||
+      item.time.toLowerCase().includes(q) ||
+      cleanProp.toLowerCase().includes(q);
+    const matchesDate = dateFilter === "all" || item.date === dateFilter;
+    const matchesProperty = propertyFilter === "all" || cleanProp === propertyFilter;
+    const matchesStatus = statusFilter === "all" || item.status === statusFilter;
+    return matchesQuery && matchesDate && matchesProperty && matchesStatus;
+  });
+
+  const hasActiveFilters =
+    searchQuery.trim() !== "" ||
+    dateFilter !== "all" ||
+    propertyFilter !== "all" ||
+    statusFilter !== "all";
 
   return (
     <RoleShell
@@ -116,7 +149,108 @@ export default function StaffDashboardPage() {
       </section>
 
       <section className="panel">
-        <h3 style={{ marginBottom: 14 }}>All Consultation Requests</h3>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 10,
+            marginBottom: 16
+          }}
+        >
+          <h3 style={{ margin: 0 }}>All Consultation Requests</h3>
+          <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>
+            Showing {filteredBookings.length} of {staffBookings.length} bookings
+          </span>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+            gap: 12,
+            alignItems: "end",
+            marginBottom: 18
+          }}
+        >
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label htmlFor="sb_search">Search (ID, Client, Time, Property)</label>
+            <input
+              id="sb_search"
+              type="text"
+              placeholder="e.g., RDS-001, Aisyah, 11:00 AM..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label htmlFor="sb_filter_date">Date</label>
+            <select
+              id="sb_filter_date"
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value)}
+            >
+              <option value="all">All Dates</option>
+              {uniqueDates.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label htmlFor="sb_filter_property">Property Type</label>
+            <select
+              id="sb_filter_property"
+              value={propertyFilter}
+              onChange={(e) => setPropertyFilter(e.target.value)}
+            >
+              <option value="all">All Property Types</option>
+              {uniqueProperties.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label htmlFor="sb_filter_status">Status</label>
+            <div style={{ display: "flex", gap: 8 }}>
+              <select
+                id="sb_filter_status"
+                value={statusFilter}
+                onChange={(e) =>
+                  setStatusFilter(e.target.value as "all" | BookingRecord["status"])
+                }
+              >
+                <option value="all">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setDateFilter("all");
+                    setPropertyFilter("all");
+                    setStatusFilter("all");
+                  }}
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
         <div className="table-wrap">
           <table>
             <thead>
@@ -130,17 +264,19 @@ export default function StaffDashboardPage() {
               </tr>
             </thead>
             <tbody>
-              {staffBookings.length === 0 ? (
+              {filteredBookings.length === 0 ? (
                 <tr>
                   <td
                     colSpan={6}
                     style={{ textAlign: "center", padding: "24px 12px", color: "var(--ink-muted)" }}
                   >
-                    No consultation bookings found.
+                    {staffBookings.length === 0
+                      ? "No consultation bookings found."
+                      : "No bookings match your search or filters."}
                   </td>
                 </tr>
               ) : (
-                staffBookings.map((item) => (
+                filteredBookings.map((item) => (
                   <tr key={item.id}>
                     <td style={{ fontFamily: "var(--font-mono)", fontSize: 12.5 }}>{item.id}</td>
                     <td>
