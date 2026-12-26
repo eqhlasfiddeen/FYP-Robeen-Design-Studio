@@ -139,6 +139,88 @@ export async function setUserActive(id: string, isActive: boolean): Promise<bool
   return !error;
 }
 
+export interface UserProfileRecord {
+  id: string;
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  role: StudioUser["role"];
+}
+
+export async function fetchUserProfile(email: string): Promise<UserProfileRecord | null> {
+  const sb = getSupabaseBrowserClient();
+  if (!sb || !email.trim()) return null;
+  const { data, error } = await sb
+    .from("users")
+    .select("id, full_name, email, phone_number, role")
+    .ilike("email", email.trim())
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return {
+    id: data.id,
+    fullName: data.full_name || "",
+    email: data.email || "",
+    phoneNumber: data.phone_number || "",
+    role: data.role as StudioUser["role"]
+  };
+}
+
+export async function updateUserProfile(params: {
+  id?: string;
+  currentEmail: string;
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  const sb = getSupabaseBrowserClient();
+  if (!sb) return { ok: true };
+
+  const cleanEmail = params.email.trim().toLowerCase();
+  const cleanName = params.fullName.trim();
+  const cleanPhone = params.phoneNumber.trim();
+
+  let targetId = params.id;
+  if (!targetId) {
+    const existing = await findUserByEmail(params.currentEmail);
+    targetId = existing?.id;
+  }
+
+  if (!targetId) {
+    const created = await upsertClientUser({
+      email: cleanEmail,
+      fullName: cleanName,
+      phoneNumber: cleanPhone
+    });
+    return { ok: Boolean(created), error: created ? undefined : "Could not save profile." };
+  }
+
+  const { error } = await sb
+    .from("users")
+    .update({
+      full_name: cleanName,
+      email: cleanEmail,
+      phone_number: cleanPhone || null
+    })
+    .eq("id", targetId);
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  // Keep client's existing appointments synced with updated contact details
+  await sb
+    .from("appointments")
+    .update({
+      client_name: cleanName,
+      client_email: cleanEmail,
+      client_phone: cleanPhone || null
+    })
+    .eq("client_id", targetId);
+
+  return { ok: true };
+}
+
 // ============================================================================
 // BLOCKED DATES & STAFF LEAVE
 // ============================================================================

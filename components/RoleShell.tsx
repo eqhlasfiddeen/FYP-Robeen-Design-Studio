@@ -50,19 +50,29 @@ export function RoleShell({
       });
     }
 
-    const clientAuthed = localStorage.getItem("robeen_client_signed_in") === "true";
-    setSignedIn(clientAuthed);
-    if (clientAuthed) {
-      const cName = localStorage.getItem("robeen_client_name")?.trim();
-      const cEmail = localStorage.getItem("robeen_client_email")?.trim();
-      setClientLabel(cName || cEmail || "Client");
-    }
+    const syncClientAuth = () => {
+      const clientAuthed = localStorage.getItem("robeen_client_signed_in") === "true";
+      setSignedIn(clientAuthed);
+      if (clientAuthed) {
+        const cName = localStorage.getItem("robeen_client_name")?.trim();
+        const cEmail = localStorage.getItem("robeen_client_email")?.trim();
+        setClientLabel(cName || cEmail || "Client");
+      } else {
+        setClientLabel("");
+      }
+      return clientAuthed;
+    };
+
+    const clientAuthed = syncClientAuth();
 
     if (requireClientAuth && !clientAuthed) {
       router.replace("/login?next=/book");
       return;
     }
     setReady(true);
+
+    window.addEventListener("robeen-profile-updated", syncClientAuth);
+    return () => window.removeEventListener("robeen-profile-updated", syncClientAuth);
   }, [requireClientAuth, router]);
 
   function toggleTheme() {
@@ -113,7 +123,8 @@ export function RoleShell({
           { href: "/login", label: "/login" },
           { href: "/book", label: "/book" },
           { href: "/book/details", label: "/book/details" },
-          { href: "/dashboard", label: "/dashboard" }
+          { href: "/dashboard", label: "/dashboard" },
+          { href: "/profile", label: "/profile" }
         ]
       : role === "staff"
         ? [
@@ -136,7 +147,8 @@ export function RoleShell({
       ? [
           { href: "/", label: "Home Page" },
           { href: "/book", label: "Book Consultation" },
-          { href: "/dashboard", label: "My Appointments" }
+          { href: "/dashboard", label: "My Appointments" },
+          ...(signedIn ? [{ href: "/profile", label: "Profile" }] : [])
         ]
       : role === "staff"
         ? [
@@ -247,7 +259,9 @@ export function RoleShell({
               <>
                 {signedIn ? (
                   <>
-                    <span
+                    <Link
+                      href="/profile"
+                      title="Edit Profile Settings"
                       style={{
                         fontSize: 12.5,
                         fontWeight: 600,
@@ -259,7 +273,7 @@ export function RoleShell({
                       }}
                     >
                       {clientLabel}
-                    </span>
+                    </Link>
                     <button type="button" onClick={handleSignOut} className="btn btn-ghost btn-sm">
                       Sign Out
                     </button>
