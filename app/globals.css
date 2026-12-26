@@ -87,13 +87,14 @@ a {
 
 .proto-bar-inner {
   max-width: var(--max-width);
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 8px 24px;
+  padding: 10px 32px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 14px;
 }
 
 .proto-route {
@@ -119,7 +120,7 @@ a {
 .proto-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .proto-links a {
@@ -149,19 +150,20 @@ a {
 }
 
 .header-inner {
-  max-width: var(--max-width);
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 18px 24px;
+  padding: 20px 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 28px;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-shrink: 0;
 }
 
 .brand-logo {
@@ -195,9 +197,13 @@ a {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 28px;
   font-size: 14px;
   color: var(--ink-muted);
+}
+
+.nav-links a {
+  white-space: nowrap;
 }
 
 .nav-links a:hover,
@@ -215,7 +221,29 @@ a {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.nav-actions a,
+.nav-actions button {
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .header-inner {
+    flex-wrap: wrap;
+    padding: 16px 20px;
+    gap: 14px;
+  }
+  .nav-links {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    gap: 20px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-subtle);
+  }
 }
 
 /* Layout Containers */
