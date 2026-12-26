@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { fetchUserProfile, updateUserProfile } from "@/lib/supabase/db";
 
 export default function ClientProfilePage() {
@@ -14,6 +15,11 @@ export default function ClientProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ msg: string; kind: "sage" | "crimson" } | null>(null);
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [savingPassword, setSavingPassword] = useState(false);
 
   useEffect(() => {
     const storedEmail = localStorage.getItem("robeen_client_email")?.trim() || "";
@@ -74,6 +80,50 @@ export default function ClientProfilePage() {
       msg: "Profile settings updated and synced to your account.",
       kind: "sage"
     });
+  }
+
+  async function handlePasswordSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setNotice(null);
+
+    if (!currentPassword.trim()) {
+      setNotice({ msg: "Please enter your current password.", kind: "crimson" });
+      return;
+    }
+    if (newPassword.length < 8) {
+      setNotice({
+        msg: "New password must be at least 8 characters long.",
+        kind: "crimson"
+      });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setNotice({ msg: "New password and confirmation do not match.", kind: "crimson" });
+      return;
+    }
+
+    setSavingPassword(true);
+    const sb = getSupabaseBrowserClient();
+    if (sb) {
+      const { data: authData } = await sb.auth.getUser();
+      if (authData?.user) {
+        const { error } = await sb.auth.updateUser({ password: newPassword });
+        if (error) {
+          setSavingPassword(false);
+          setNotice({ msg: error.message, kind: "crimson" });
+          return;
+        }
+      }
+    }
+
+    if (currentEmail) {
+      localStorage.setItem(`robeen_client_pw_${currentEmail}`, newPassword);
+    }
+    setSavingPassword(false);
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setNotice({ msg: "Password updated successfully.", kind: "sage" });
   }
 
   return (
@@ -147,21 +197,6 @@ export default function ClientProfilePage() {
                 </div>
               </div>
 
-              <div className="form-group">
-                <label htmlFor="profile_role">Account Role</label>
-                <input
-                  id="profile_role"
-                  type="text"
-                  value="Client"
-                  readOnly
-                  style={{
-                    background: "var(--surface-alt)",
-                    color: "var(--ink-muted)",
-                    cursor: "default"
-                  }}
-                />
-              </div>
-
               <div
                 style={{
                   display: "flex",
@@ -179,6 +214,63 @@ export default function ClientProfilePage() {
               </div>
             </form>
           )}
+        </section>
+
+        <section className="panel" style={{ marginTop: 24 }}>
+          <p className="eyebrow">Security</p>
+          <h3 style={{ marginBottom: 16 }}>Change Password</h3>
+          <form onSubmit={handlePasswordSubmit}>
+            <div className="form-group">
+              <label htmlFor="current_password">Current Password</label>
+              <input
+                id="current_password"
+                type="password"
+                placeholder="Enter current password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="grid-2">
+              <div className="form-group">
+                <label htmlFor="new_password">New Password</label>
+                <input
+                  id="new_password"
+                  type="password"
+                  placeholder="Minimum 8 characters"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  minLength={8}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="confirm_password">Confirm New Password</label>
+                <input
+                  id="confirm_password"
+                  type="password"
+                  placeholder="Re-enter new password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  minLength={8}
+                  required
+                />
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                marginTop: 12
+              }}
+            >
+              <button type="submit" className="btn btn-primary" disabled={savingPassword}>
+                {savingPassword ? "Updating..." : "Update Password"}
+              </button>
+            </div>
+          </form>
         </section>
       </main>
     </RoleShell>
