@@ -29,6 +29,7 @@ export function RoleShell({
   const router = useRouter();
   const [dark, setDark] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [clientLabel, setClientLabel] = useState("");
   const [staffName, setStaffName] = useState("Ar. Hakim Razak");
   const [ready, setReady] = useState(!requireClientAuth);
 
@@ -51,6 +52,11 @@ export function RoleShell({
 
     const clientAuthed = localStorage.getItem("robeen_client_signed_in") === "true";
     setSignedIn(clientAuthed);
+    if (clientAuthed) {
+      const cName = localStorage.getItem("robeen_client_name")?.trim();
+      const cEmail = localStorage.getItem("robeen_client_email")?.trim();
+      setClientLabel(cName || cEmail || "Client");
+    }
 
     if (requireClientAuth && !clientAuthed) {
       router.replace("/login?next=/book");
@@ -80,10 +86,13 @@ export function RoleShell({
 
   function handleSignOut() {
     localStorage.removeItem("robeen_client_signed_in");
+    localStorage.removeItem("robeen_client_name");
+    localStorage.removeItem("robeen_client_email");
     localStorage.removeItem("robeen_auth_role");
     localStorage.removeItem("robeen_auth_name");
     localStorage.removeItem("robeen_auth_email");
     setSignedIn(false);
+    setClientLabel("");
     router.push("/");
   }
 
@@ -237,9 +246,24 @@ export function RoleShell({
             {role === "client" ? (
               <>
                 {signedIn ? (
-                  <button type="button" onClick={handleSignOut} className="btn btn-ghost btn-sm">
-                    Sign Out
-                  </button>
+                  <>
+                    <span
+                      style={{
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                        color: "var(--ink)",
+                        background: "var(--surface-alt)",
+                        border: "1px solid var(--border)",
+                        padding: "5px 12px",
+                        borderRadius: "var(--radius-pill)"
+                      }}
+                    >
+                      {clientLabel}
+                    </span>
+                    <button type="button" onClick={handleSignOut} className="btn btn-ghost btn-sm">
+                      Sign Out
+                    </button>
+                  </>
                 ) : (
                   <Link href="/login" className="btn btn-secondary btn-sm">
                     Sign In
@@ -265,8 +289,8 @@ export function RoleShell({
                       color: "var(--ink)",
                       background: "var(--surface-alt)",
                       border: "1px solid var(--border)",
-                      padding: "5px 10px",
-                      borderRadius: 4
+                      padding: "5px 12px",
+                      borderRadius: "var(--radius-pill)"
                     }}
                   >
                     {staffName}
