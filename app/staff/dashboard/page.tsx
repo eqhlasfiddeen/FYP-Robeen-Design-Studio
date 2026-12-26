@@ -12,12 +12,20 @@ const STAFF_SIDEBAR = [
   { href: "/staff/settings", label: "Availability & Hours" }
 ];
 
+function parseBookingDateTime(dateStr: string, timeStr: string): number {
+  const combined = `${dateStr} ${timeStr}`.trim();
+  const parsed = Date.parse(combined);
+  if (!Number.isNaN(parsed)) return parsed;
+  const dateOnly = Date.parse(dateStr);
+  return Number.isNaN(dateOnly) ? 0 : dateOnly;
+}
+
 export default function StaffDashboardPage() {
   const [createdBanner, setCreatedBanner] = useState(false);
   const [staffBookings, setStaffBookings] = useState<BookingRecord[]>([]);
   const [staffName, setStaffName] = useState("Ar. Hakim Razak");
   const [searchQuery, setSearchQuery] = useState("");
-  const [dateFilter, setDateFilter] = useState("all");
+  const [dateSort, setDateSort] = useState<"oldest" | "latest">("oldest");
   const [propertyFilter, setPropertyFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<"all" | BookingRecord["status"]>("all");
 
@@ -44,32 +52,36 @@ export default function StaffDashboardPage() {
     .filter((b) => b.status === "Pending" || b.status === "Confirmed")
     .slice(0, 3);
 
-  const uniqueDates = Array.from(new Set(staffBookings.map((b) => b.date).filter(Boolean)));
   const uniqueProperties = Array.from(
     new Set(staffBookings.map((b) => b.property.replace("House - ", "")).filter(Boolean))
   );
 
   const q = searchQuery.trim().toLowerCase();
-  const filteredBookings = staffBookings.filter((item) => {
-    const cleanProp = item.property.replace("House - ", "");
-    const matchesQuery =
-      !q ||
-      item.id.toLowerCase().includes(q) ||
-      (item.clientName || "").toLowerCase().includes(q) ||
-      (item.clientPhone || "").toLowerCase().includes(q) ||
-      (item.clientEmail || "").toLowerCase().includes(q) ||
-      item.date.toLowerCase().includes(q) ||
-      item.time.toLowerCase().includes(q) ||
-      cleanProp.toLowerCase().includes(q);
-    const matchesDate = dateFilter === "all" || item.date === dateFilter;
-    const matchesProperty = propertyFilter === "all" || cleanProp === propertyFilter;
-    const matchesStatus = statusFilter === "all" || item.status === statusFilter;
-    return matchesQuery && matchesDate && matchesProperty && matchesStatus;
-  });
+  const filteredBookings = staffBookings
+    .filter((item) => {
+      const cleanProp = item.property.replace("House - ", "");
+      const matchesQuery =
+        !q ||
+        item.id.toLowerCase().includes(q) ||
+        (item.clientName || "").toLowerCase().includes(q) ||
+        (item.clientPhone || "").toLowerCase().includes(q) ||
+        (item.clientEmail || "").toLowerCase().includes(q) ||
+        item.date.toLowerCase().includes(q) ||
+        item.time.toLowerCase().includes(q) ||
+        cleanProp.toLowerCase().includes(q);
+      const matchesProperty = propertyFilter === "all" || cleanProp === propertyFilter;
+      const matchesStatus = statusFilter === "all" || item.status === statusFilter;
+      return matchesQuery && matchesProperty && matchesStatus;
+    })
+    .sort((a, b) => {
+      const timeA = parseBookingDateTime(a.date, a.time);
+      const timeB = parseBookingDateTime(b.date, b.time);
+      return dateSort === "oldest" ? timeA - timeB : timeB - timeA;
+    });
 
   const hasActiveFilters =
     searchQuery.trim() !== "" ||
-    dateFilter !== "all" ||
+    dateSort !== "oldest" ||
     propertyFilter !== "all" ||
     statusFilter !== "all";
 
@@ -186,18 +198,14 @@ export default function StaffDashboardPage() {
           </div>
 
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label htmlFor="sb_filter_date">Date</label>
+            <label htmlFor="sb_sort_date">Sort by Date</label>
             <select
-              id="sb_filter_date"
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
+              id="sb_sort_date"
+              value={dateSort}
+              onChange={(e) => setDateSort(e.target.value as "oldest" | "latest")}
             >
-              <option value="all">All Dates</option>
-              {uniqueDates.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
+              <option value="oldest">Oldest to Latest</option>
+              <option value="latest">Latest to Oldest</option>
             </select>
           </div>
 
@@ -239,7 +247,7 @@ export default function StaffDashboardPage() {
                   className="btn btn-secondary btn-sm"
                   onClick={() => {
                     setSearchQuery("");
-                    setDateFilter("all");
+                    setDateSort("oldest");
                     setPropertyFilter("all");
                     setStatusFilter("all");
                   }}
