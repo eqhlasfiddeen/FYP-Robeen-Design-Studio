@@ -698,13 +698,21 @@ export async function createAppointmentRecord(
 
 export async function updateAppointmentStatusRecord(
   refCode: string,
-  status: BookingRecord["status"]
+  status: BookingRecord["status"],
+  assignedStaffId?: string
 ): Promise<boolean> {
   const sb = getSupabaseBrowserClient();
   if (!sb) return false;
+  const patch: Record<string, unknown> = {
+    status,
+    updated_at: new Date().toISOString()
+  };
+  if (assignedStaffId) {
+    patch.assigned_staff_id = assignedStaffId;
+  }
   const { error } = await sb
     .from("appointments")
-    .update({ status, updated_at: new Date().toISOString() })
+    .update(patch)
     .eq("reference_code", refCode);
   return !error;
 }

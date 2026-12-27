@@ -152,9 +152,15 @@ export default function StaffDashboardPage() {
                 <div style={{ fontWeight: 600, margin: "6px 0 4px" }}>
                   {item.time} &middot; {item.clientName || "Client"}
                 </div>
-                <div style={{ fontSize: 12.5, color: "var(--ink-muted)", marginBottom: 8 }}>
+                <div style={{ fontSize: 12.5, color: "var(--ink-muted)", marginBottom: 4 }}>
                   {item.property.replace("House - ", "")}
                 </div>
+                {(item.status === "Confirmed" || item.status === "Completed") &&
+                  item.assignedStaffName && (
+                    <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ink)", marginBottom: 8 }}>
+                      Assigned: {item.assignedStaffName}
+                    </div>
+                  )}
                 <Link
                   href={`/staff/appointments/${item.id}`}
                   className={`status ${STATUS_CLASS[item.status] || "status-pending"}`}
@@ -275,6 +281,7 @@ export default function StaffDashboardPage() {
                 <th>Date &amp; Time</th>
                 <th>Property Type</th>
                 <th>Status</th>
+                <th>Assigned Staff</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -282,7 +289,7 @@ export default function StaffDashboardPage() {
               {filteredBookings.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={7}
                     style={{ textAlign: "center", padding: "24px 12px", color: "var(--ink-muted)" }}
                   >
                     {staffBookings.length === 0
@@ -319,6 +326,14 @@ export default function StaffDashboardPage() {
                       <span className={`status ${STATUS_CLASS[item.status] || "status-confirmed"}`}>
                         {item.status}
                       </span>
+                    </td>
+                    <td style={{ fontSize: 13 }}>
+                      {(item.status === "Confirmed" || item.status === "Completed") &&
+                      item.assignedStaffName ? (
+                        <strong>{item.assignedStaffName}</strong>
+                      ) : (
+                        <span style={{ color: "var(--ink-faint)" }}>&mdash;</span>
+                      )}
                     </td>
                     <td>
                       <Link

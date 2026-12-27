@@ -139,6 +139,15 @@ export default function ClientDashboardPage() {
                             <span style={{ fontSize: 12, color: "var(--ink-faint)" }}>{meta}</span>
                           </>
                         )}
+                        {(row.status === "Confirmed" || row.status === "Completed") &&
+                          row.assignedStaffName && (
+                            <>
+                              <br />
+                              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink)" }}>
+                                Assigned: {row.assignedStaffName}
+                              </span>
+                            </>
+                          )}
                       </td>
                       <td>{row.budget}</td>
                       <td>
@@ -192,6 +201,15 @@ export default function ClientDashboardPage() {
                       <strong>{row.property}</strong>
                       <br />
                       <span style={{ color: "var(--ink-muted)", fontSize: 13 }}>{row.scope}</span>
+                      {(row.status === "Confirmed" || row.status === "Completed") &&
+                        row.assignedStaffName && (
+                          <>
+                            <br />
+                            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink)" }}>
+                              Assigned: {row.assignedStaffName}
+                            </span>
+                          </>
+                        )}
                     </td>
                     <td>{row.budget}</td>
                     <td>

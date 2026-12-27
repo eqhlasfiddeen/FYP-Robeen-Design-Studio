@@ -11,7 +11,11 @@ import {
   getRescheduledMap,
   saveRescheduledRecord
 } from "@/lib/studio-data";
-import { fetchAppointmentByRef, updateAppointmentStatusRecord } from "@/lib/supabase/db";
+import {
+  autoAssignStaffForBooking,
+  fetchAppointmentByRef,
+  updateAppointmentStatusRecord
+} from "@/lib/supabase/db";
 
 const STAFF_SIDEBAR = [
   { href: "/staff/dashboard", label: "Calendar & Bookings" },
@@ -92,8 +96,29 @@ export default function StaffAppointmentDetailPage() {
   }, [id]);
 
   async function handleUpdateStatus(nextStatus: "Confirmed" | "Cancelled", msg: string) {
-    setDetail((prev) => ({ ...prev, status: nextStatus }));
-    await updateAppointmentStatusRecord(id, nextStatus);
+    let assignedId = detail.assignedStaffId;
+    let assignedName = detail.assignedStaffName;
+
+    if (nextStatus === "Confirmed" && !assignedId) {
+      const assignment = await autoAssignStaffForBooking({
+        date: detail.date,
+        time: detail.time,
+        consultationType: detail.type,
+        propertyType: detail.property,
+        locationCoords: detail.locationCoords
+      });
+      if (assignment.assignedStaff) {
+        assignedId = assignment.assignedStaff.id;
+        assignedName = assignment.assignedStaff.name;
+      }
+    }
+
+    setDetail((prev) => ({
+      ...prev,
+      status: nextStatus,
+      ...(assignedId ? { assignedStaffId: assignedId, assignedStaffName: assignedName } : {})
+    }));
+    await updateAppointmentStatusRecord(id, nextStatus, assignedId);
     if (id === "RDS-209") {
       sessionStorage.setItem("robeen_rds209_status", nextStatus);
     } else {
@@ -101,11 +126,22 @@ export default function StaffAppointmentDetailPage() {
         const staffList: BookingRecord[] = JSON.parse(
           localStorage.getItem("robeen_staff_bookings") || "[]"
         );
-        const updated = staffList.map((x) => (x.id === id ? { ...x, status: nextStatus } : x));
+        const updated = staffList.map((x) =>
+          x.id === id
+            ? {
+                ...x,
+                status: nextStatus,
+                ...(assignedId ? { assignedStaffId: assignedId, assignedStaffName: assignedName } : {})
+              }
+            : x
+        );
         localStorage.setItem("robeen_staff_bookings", JSON.stringify(updated));
       } catch {}
     }
-    saveRescheduledRecord(id, { status: nextStatus });
+    saveRescheduledRecord(id, {
+      status: nextStatus,
+      ...(assignedId ? { assignedStaffId: assignedId, assignedStaffName: assignedName } : {})
+    });
     setNotice({ msg, kind: nextStatus === "Cancelled" ? "crimson" : "sage" });
   }
 
@@ -188,8 +224,14 @@ export default function StaffAppointmentDetailPage() {
             <div style={{ fontFamily: "var(--font-mono)" }}>{detail.time}</div>
             <div className="kv-label">Session Type</div>
             <div>{detail.type}</div>
-            <div className="kv-label">Assigned Designer</div>
-            <div>{detail.assignedStaffName || "Unassigned"}</div>
+            {(detail.status === "Confirmed" || detail.status === "Completed") && (
+              <>
+                <div className="kv-label">Assigned Designer</div>
+                <div>
+                  <strong>{detail.assignedStaffName || "Studio Team"}</strong>
+                </div>
+              </>
+            )}
             {detail.type !== "Virtual (Video Call)" && (
               <>
                 <div className="kv-label">Location</div>
