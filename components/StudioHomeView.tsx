@@ -64,6 +64,12 @@ const ROLE_STEPS: Record<
   ]
 };
 
+const PILLAR_BACKGROUNDS = [
+  "/images/pillar-1.jpg",
+  "/images/pillar-2.jpg",
+  "/images/pillar-3.jpg"
+];
+
 export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
   const router = useRouter();
   const [projects, setProjects] = useState<PortfolioProject[]>(DEFAULT_PROJECTS);
@@ -172,11 +178,19 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
           ref={pillarsSectionRef}
           className={`apple-home-section-2 apple-scroll-reveal${pillarsVisible ? " is-visible" : ""}`}
         >
-          <div className="grid-3" style={{ gap: 32 }}>
-            {ROLE_STEPS[role].map((step) => (
-              <div key={step.title} className="apple-home-pillar">
-                <h3 style={{ marginBottom: 6 }}>{step.title}</h3>
-                <p style={{ fontSize: 14, color: "var(--ink-muted)", margin: 0 }}>{step.desc}</p>
+          <div className="grid-3" style={{ gap: 24 }}>
+            {ROLE_STEPS[role].map((step, idx) => (
+              <div key={step.title} className="apple-home-pillar apple-pillar-card">
+                <div
+                  className="apple-pillar-card-bg"
+                  style={{ backgroundImage: `url(${PILLAR_BACKGROUNDS[idx % PILLAR_BACKGROUNDS.length]})` }}
+                  aria-hidden="true"
+                />
+                <div className="apple-pillar-card-scrim" aria-hidden="true" />
+                <div className="apple-pillar-card-content">
+                  <h3 style={{ marginBottom: 8 }}>{step.title}</h3>
+                  <p style={{ fontSize: 14, margin: 0 }}>{step.desc}</p>
+                </div>
               </div>
             ))}
           </div>
