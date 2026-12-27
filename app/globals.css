@@ -1261,7 +1261,7 @@ td,
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
-  background-color: #141311;
+  background-color: var(--bg);
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   overflow: hidden;
@@ -1326,7 +1326,7 @@ td,
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background-color: #141311;
+  background-color: var(--bg);
 }
 
 .apple-pillar-card-bg {
