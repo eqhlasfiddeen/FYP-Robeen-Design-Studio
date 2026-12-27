@@ -9,7 +9,7 @@ import {
   PortfolioProject,
   STUDIO_CONTACT
 } from "@/lib/studio-data";
-import { fetchPortfolioProjects } from "@/lib/supabase/db";
+import { fetchPortfolioProjects, fetchUsers } from "@/lib/supabase/db";
 
 interface StudioHomeViewProps {
   role: "client" | "staff" | "admin";
@@ -74,6 +74,7 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
   const router = useRouter();
   const [projects, setProjects] = useState<PortfolioProject[]>(DEFAULT_PROJECTS);
   const [activeProject, setActiveProject] = useState<PortfolioProject | null>(null);
+  const [staffName, setStaffName] = useState("Ar. Hakim Razak");
   const [pillarsVisible, setPillarsVisible] = useState(false);
   const [projectsVisible, setProjectsVisible] = useState(false);
   const pillarsSectionRef = useRef<HTMLElement | null>(null);
@@ -81,12 +82,31 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
 
   useEffect(() => {
     void fetchPortfolioProjects().then(setProjects);
+    if (role === "staff") {
+      const savedStaff = localStorage.getItem("robeen_staff_name");
+      if (savedStaff) {
+        setStaffName(savedStaff);
+      } else {
+        void fetchUsers().then((list) => {
+          const firstActiveStaff = list.find((u) => u.role === "staff" && u.active);
+          if (firstActiveStaff) setStaffName(firstActiveStaff.name);
+        });
+      }
+    }
+    const handleStaffSwitch = () => {
+      const updated = localStorage.getItem("robeen_staff_name");
+      if (updated) setStaffName(updated);
+    };
+    window.addEventListener("robeen-staff-switched", handleStaffSwitch);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setActiveProject(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+    return () => {
+      window.removeEventListener("robeen-staff-switched", handleStaffSwitch);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [role]);
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") {
@@ -135,11 +155,14 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
         <section className="apple-home-section-1">
           <div style={{ maxWidth: 700 }}>
             <h1 className="apple-home-hero-title" style={{ marginBottom: 20 }}>
-              Thoughtful spaces begin with a structured conversation.
+              {role === "staff"
+                ? `Welcome back, ${staffName}.`
+                : "Thoughtful spaces begin with a structured conversation."}
             </h1>
             <p className="lead apple-home-hero-lead" style={{ marginBottom: 32 }}>
-              Schedule a face-to-face or virtual consultation with our studio team. Pick an open time
-              slot and share your project brief ahead of our meeting.
+              {role === "staff"
+                ? "Review your assigned consultations, book sessions for walk-in clients, and keep studio availability up to date."
+                : "Schedule a face-to-face or virtual consultation with our studio team. Pick an open time slot and share your project brief ahead of our meeting."}
             </p>
             <div
               className="apple-home-hero-cta"
