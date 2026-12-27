@@ -9,15 +9,18 @@ import {
   LatLng,
   STUDIO_COORDS
 } from "@/components/ConsultationMapPicker";
+import { filterEligibleStaff } from "@/algorithm/staff-assignment";
 import {
   BookingRecord,
   DEFAULT_HOURS,
+  DEFAULT_USERS,
   MAX_DAILY_APPOINTMENTS,
   MONTHS,
   SAMPLE_CLIENT_APPOINTMENTS,
   STANDARD_SESSION_LABEL,
   STUDIO_CONTACT,
   StaffHours,
+  StudioUser,
   TODAY_KEY,
   formatDateLabel,
   generateDailyConsultationSlots,
@@ -29,6 +32,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   fetchAppointments,
   fetchBlockedDates,
+  fetchStaffLeaveMap,
+  fetchUsers,
   updateAppointmentFullRecord
 } from "@/lib/supabase/db";
 
@@ -45,6 +50,8 @@ export default function BookPage() {
 
   const [staffHours, setStaffHours] = useState<StaffHours>(DEFAULT_HOURS);
   const [blockedSet, setBlockedSet] = useState<Set<string>>(new Set(["2026-12-25", "2027-1-1"]));
+  const [staffUsers, setStaffUsers] = useState<StudioUser[]>(DEFAULT_USERS);
+  const [staffLeaveMap, setStaffLeaveMap] = useState<Record<string, string[]>>({});
 
   const [duration] = useState(STANDARD_SESSION_LABEL);
   const [extraBookings, setExtraBookings] = useState<BookingRecord[]>([]);
@@ -59,6 +66,8 @@ export default function BookPage() {
   useEffect(() => {
     setStaffHours(getStaffHours());
     void fetchBlockedDates().then(({ approved }) => setBlockedSet(new Set(approved)));
+    void fetchUsers().then((list) => setStaffUsers(list));
+    void fetchStaffLeaveMap().then((map) => setStaffLeaveMap(map));
 
     const collected: BookingRecord[] = [];
     void fetchAppointments().then((dbList) => {
@@ -188,14 +197,22 @@ export default function BookPage() {
   const remainingSlots = Math.max(0, maxDaily - totalBookedToday);
 
   const generatedSlots = dailySlots.map((slot) => {
-    const matchesBooked =
-      sampleBookedTimes.includes(slot.label) ||
-      dynamicBookedForDate.some(
-        (b) => b.time === slot.label || b.time.startsWith(slot.label)
-      );
+    const eligibleStaff = filterEligibleStaff({
+      date: selectedDateLabel,
+      dateKey: selectedKey,
+      time: slot.label,
+      consultationType: consultType,
+      propertyType: "",
+      staffUsers,
+      existingBookings: extraBookings.filter((b) => b.id !== rescheduleId),
+      staffLeaveIdsForDate: staffLeaveMap[selectedKey] || [],
+      isDateBlocked: blockedSet.has(selectedKey)
+    });
+    const noStaffLeft = eligibleStaff.length === 0;
+    const isSampleLocked = sampleBookedTimes.includes(slot.label);
     return {
       label: slot.label,
-      locked: dailyLimitReached || matchesBooked
+      locked: dailyLimitReached || isSampleLocked || noStaffLeft
     };
   });
 
