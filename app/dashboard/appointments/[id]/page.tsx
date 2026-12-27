@@ -115,6 +115,8 @@ export default function ClientAppointmentDetailPage() {
               <div style={{ fontFamily: "var(--font-mono)" }}>{record.time}</div>
               <div className="kv-label">Session Type</div>
               <div>{record.type}</div>
+              <div className="kv-label">Assigned Designer</div>
+              <div>{record.assignedStaffName || "Pending studio assignment"}</div>
               {record.type !== "Virtual (Video Call)" && (
                 <>
                   <div className="kv-label">Location</div>

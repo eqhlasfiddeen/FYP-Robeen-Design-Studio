@@ -28,6 +28,7 @@ import {
   saveRescheduledRecord
 } from "@/lib/studio-data";
 import {
+  autoAssignStaffForBooking,
   createAppointmentRecord,
   fetchAppointmentByRef,
   fetchAppointments,
@@ -224,10 +225,30 @@ export default function StaffBookPage() {
         ? `${location} - ${customLocation.trim()}`
         : location;
 
+    const assignment = rescheduleId
+      ? null
+      : await autoAssignStaffForBooking({
+          date,
+          time,
+          consultationType: type,
+          propertyType: propertyLabel,
+          locationCoords: isVirtual
+            ? null
+            : location === "Robeen Design Studio, KL"
+              ? STUDIO_COORDS
+              : locationCoords
+        });
+
     const updatedFields = {
       clientName: clientName.trim(),
       clientPhone: clientPhone.trim(),
       clientEmail: clientEmail.trim(),
+      ...(assignment?.assignedStaff
+        ? {
+            assignedStaffId: assignment.assignedStaff.id,
+            assignedStaffName: assignment.assignedStaff.name
+          }
+        : {}),
       date,
       duration,
       time,

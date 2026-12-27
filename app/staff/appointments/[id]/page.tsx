@@ -188,6 +188,8 @@ export default function StaffAppointmentDetailPage() {
             <div style={{ fontFamily: "var(--font-mono)" }}>{detail.time}</div>
             <div className="kv-label">Session Type</div>
             <div>{detail.type}</div>
+            <div className="kv-label">Assigned Designer</div>
+            <div>{detail.assignedStaffName || "Unassigned"}</div>
             {detail.type !== "Virtual (Video Call)" && (
               <>
                 <div className="kv-label">Location</div>

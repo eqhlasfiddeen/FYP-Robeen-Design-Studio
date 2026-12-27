@@ -21,6 +21,8 @@ export interface BookingRecord {
   scope: string;
   ideas: string;
   files?: AttachmentItem[];
+  assignedStaffId?: string;
+  assignedStaffName?: string;
   status: "Pending" | "Confirmed" | "Completed" | "Cancelled";
 }
 

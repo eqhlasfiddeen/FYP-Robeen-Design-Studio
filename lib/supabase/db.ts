@@ -1,3 +1,4 @@
+import { assignOptimalStaff, type AssignmentResult } from "@/algorithm/staff-assignment";
 import {
   AttachmentItem,
   BookingRecord,
@@ -385,6 +386,7 @@ interface RawAppointmentRow {
   client_name: string | null;
   client_email: string | null;
   client_phone: string | null;
+  assigned_staff_id: string | null;
   appointment_date: string;
   appointment_time: string;
   duration_minutes: number;
@@ -423,7 +425,10 @@ interface RawAppointmentRow {
     | null;
 }
 
-function mapAppointmentRow(row: RawAppointmentRow): BookingRecord {
+function mapAppointmentRow(
+  row: RawAppointmentRow,
+  staffNameMap?: Record<string, string>
+): BookingRecord {
   const inquiry = Array.isArray(row.project_inquiries)
     ? row.project_inquiries[0]
     : row.project_inquiries;
@@ -440,6 +445,10 @@ function mapAppointmentRow(row: RawAppointmentRow): BookingRecord {
     clientName: row.client_name || undefined,
     clientEmail: row.client_email || undefined,
     clientPhone: row.client_phone || undefined,
+    assignedStaffId: row.assigned_staff_id || undefined,
+    assignedStaffName: row.assigned_staff_id
+      ? staffNameMap?.[row.assigned_staff_id]
+      : undefined,
     date: row.appointment_date,
     duration: minutesToDurationLabel(row.duration_minutes),
     time: row.appointment_time,
@@ -473,6 +482,7 @@ export async function fetchAppointments(filter?: {
       client_name,
       client_email,
       client_phone,
+      assigned_staff_id,
       appointment_date,
       appointment_time,
       duration_minutes,
@@ -502,24 +512,32 @@ export async function fetchAppointments(filter?: {
     query = query.ilike("client_email", filter.clientEmail.trim());
   }
 
-  const { data, error } = await query;
+  const [{ data, error }, users] = await Promise.all([query, fetchUsers()]);
   if (error || !data) return [];
-  return (data as unknown as RawAppointmentRow[]).map(mapAppointmentRow);
+  const staffNameMap: Record<string, string> = {};
+  users.forEach((u) => {
+    staffNameMap[u.id] = u.name;
+  });
+  return (data as unknown as RawAppointmentRow[]).map((row) =>
+    mapAppointmentRow(row, staffNameMap)
+  );
 }
 
 export async function fetchAppointmentByRef(refCode: string): Promise<BookingRecord | null> {
   const sb = getSupabaseBrowserClient();
   if (!sb) return null;
 
-  const { data, error } = await sb
-    .from("appointments")
-    .select(
-      `
+  const [{ data, error }, users] = await Promise.all([
+    sb
+      .from("appointments")
+      .select(
+        `
       id,
       reference_code,
       client_name,
       client_email,
       client_phone,
+      assigned_staff_id,
       appointment_date,
       appointment_time,
       duration_minutes,
@@ -542,12 +560,56 @@ export async function fetchAppointmentByRef(refCode: string): Promise<BookingRec
         )
       )
     `
-    )
-    .eq("reference_code", refCode)
-    .maybeSingle();
+      )
+      .eq("reference_code", refCode)
+      .maybeSingle(),
+    fetchUsers()
+  ]);
 
   if (error || !data) return null;
-  return mapAppointmentRow(data as unknown as RawAppointmentRow);
+  const staffNameMap: Record<string, string> = {};
+  users.forEach((u) => {
+    staffNameMap[u.id] = u.name;
+  });
+  return mapAppointmentRow(data as unknown as RawAppointmentRow, staffNameMap);
+}
+
+function toDateKey(dateLabel: string): string | undefined {
+  const parsed = new Date(dateLabel);
+  if (Number.isNaN(parsed.getTime())) return undefined;
+  return `${parsed.getFullYear()}-${parsed.getMonth() + 1}-${parsed.getDate()}`;
+}
+
+export async function autoAssignStaffForBooking(params: {
+  date: string;
+  time: string;
+  consultationType: string;
+  propertyType: string;
+  locationCoords?: { lat: number; lng: number } | null;
+}): Promise<AssignmentResult> {
+  const [staffUsers, existingBookings, leaveMap, blocked] = await Promise.all([
+    fetchUsers(),
+    fetchAppointments(),
+    fetchStaffLeaveMap(),
+    fetchBlockedDates()
+  ]);
+
+  const dateKey = toDateKey(params.date);
+  const staffLeaveIdsForDate = dateKey ? leaveMap[dateKey] || [] : [];
+  const isDateBlocked = dateKey ? blocked.approved.includes(dateKey) : false;
+
+  return assignOptimalStaff({
+    date: params.date,
+    dateKey,
+    time: params.time,
+    consultationType: params.consultationType,
+    propertyType: params.propertyType,
+    locationCoords: params.locationCoords,
+    staffUsers,
+    existingBookings,
+    staffLeaveIdsForDate,
+    isDateBlocked
+  });
 }
 
 export async function createAppointmentRecord(
@@ -586,6 +648,7 @@ export async function createAppointmentRecord(
       client_name: payload.clientName || null,
       client_email: payload.clientEmail || null,
       client_phone: payload.clientPhone || null,
+      assigned_staff_id: payload.assignedStaffId || null,
       appointment_date: payload.date,
       appointment_time: payload.time,
       duration_minutes: durationLabelToMinutes(payload.duration),

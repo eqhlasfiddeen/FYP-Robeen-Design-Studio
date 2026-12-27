@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
 import { AttachmentItem, BookingRecord, STANDARD_SESSION_LABEL } from "@/lib/studio-data";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
-import { createAppointmentRecord } from "@/lib/supabase/db";
+import { autoAssignStaffForBooking, createAppointmentRecord } from "@/lib/supabase/db";
 
 export default function BookDetailsPage() {
   const router = useRouter();
@@ -102,9 +102,19 @@ export default function BookDetailsPage() {
       (typeof window !== "undefined" && localStorage.getItem("robeen_client_name")) ||
       "Client";
 
+    const assignment = await autoAssignStaffForBooking({
+      date: chosenDate,
+      time: chosenTime,
+      consultationType: chosenType,
+      propertyType: propertyLabel,
+      locationCoords: chosenCoords
+    });
+
     const created = await createAppointmentRecord({
       clientEmail,
       clientName,
+      assignedStaffId: assignment.assignedStaff?.id,
+      assignedStaffName: assignment.assignedStaff?.name,
       date: chosenDate,
       duration: chosenDuration,
       time: chosenTime,
@@ -136,6 +146,8 @@ export default function BookDetailsPage() {
       type: chosenType,
       location: chosenLocation,
       locationCoords: chosenCoords,
+      assignedStaffId: assignment.assignedStaff?.id,
+      assignedStaffName: assignment.assignedStaff?.name,
       property: propertyLabel,
       scope,
       budget: `RM ${budgetAmount.toLocaleString("en-MY")}`,
