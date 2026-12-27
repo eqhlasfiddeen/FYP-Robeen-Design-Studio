@@ -1243,6 +1243,8 @@ td,
   min-height: 68vh;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  background-color: #141311;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   overflow: hidden;
@@ -1307,18 +1309,12 @@ td,
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background-color: var(--surface-alt);
-  border-right: 1px solid rgba(255, 255, 255, 0.14);
-  transition: border-color var(--dur-base) var(--ease-out);
-}
-
-.apple-pillar-card:last-child {
-  border-right: none;
+  background-color: #141311;
 }
 
 .apple-pillar-card-bg {
   position: absolute;
-  inset: 0;
+  inset: -1px;
   background-size: cover;
   background-position: center;
   transition: transform 800ms var(--ease-out);
@@ -1331,7 +1327,7 @@ td,
 
 .apple-pillar-card-scrim {
   position: absolute;
-  inset: 0;
+  inset: -1px;
   background: linear-gradient(
     180deg,
     rgba(20, 19, 17, 0.22) 0%,
@@ -1357,15 +1353,19 @@ td,
   max-width: 34ch;
 }
 
+.apple-pillar-step-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 10px;
+}
+
 @media (max-width: 720px) {
   .apple-pillar-card {
     min-height: 250px;
     padding: 32px 24px;
-    border-right: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  }
-  .apple-pillar-card:last-child {
-    border-bottom: none;
   }
 }
 

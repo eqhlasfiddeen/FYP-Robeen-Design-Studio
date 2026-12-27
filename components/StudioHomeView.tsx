@@ -187,6 +187,9 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
               />
               <div className="apple-pillar-card-scrim" aria-hidden="true" />
               <div className="apple-pillar-card-content">
+                <div className="apple-pillar-step-num">
+                  {String(idx + 1).padStart(2, "0")}
+                </div>
                 <h3 style={{ marginBottom: 8 }}>{step.title}</h3>
                 <p style={{ fontSize: 14, margin: 0 }}>{step.desc}</p>
               </div>
