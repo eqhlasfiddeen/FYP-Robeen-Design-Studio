@@ -10,6 +10,7 @@ import {
   STATUS_CLASS
 } from "@/lib/studio-data";
 import { fetchAppointments } from "@/lib/supabase/db";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function ClientDashboardPage() {
   const router = useRouter();
@@ -25,10 +26,15 @@ export default function ClientDashboardPage() {
     if (params.get("booked") === "1" && raw) {
       setJustBooked(true);
     }
-    const clientEmail = localStorage.getItem("robeen_client_email") || undefined;
-    void fetchAppointments(clientEmail ? { clientEmail } : undefined).then((rows) => {
-      if (rows.length > 0) setDbBookings(rows);
-    });
+    const loadClientAppointments = () => {
+      const clientEmail = localStorage.getItem("robeen_client_email") || undefined;
+      void fetchAppointments(clientEmail ? { clientEmail } : undefined).then((rows) => {
+        setDbBookings(rows);
+      });
+    };
+    loadClientAppointments();
+
+    window.addEventListener("robeen-client-switched", loadClientAppointments);
     if (raw) {
       try {
         const parsed: BookingRecord = JSON.parse(raw);
@@ -45,15 +51,20 @@ export default function ClientDashboardPage() {
         setSample204({ ...SAMPLE_CLIENT_APPOINTMENTS["RDS-204"], ...overrides["RDS-204"] });
       }
     } catch {}
+    return () => window.removeEventListener("robeen-client-switched", loadClientAppointments);
   }, []);
 
-  const upcomingRows: BookingRecord[] =
-    dbBookings.length > 0
+  const useDb = isSupabaseConfigured();
+
+  const upcomingRows: BookingRecord[] = useDb
+    ? dbBookings.filter((b) => b.status === "Pending" || b.status === "Confirmed")
+    : dbBookings.length > 0
       ? dbBookings.filter((b) => b.status === "Pending" || b.status === "Confirmed")
       : [...(newBooking ? [newBooking] : []), sample204];
 
-  const pastRows: BookingRecord[] =
-    dbBookings.length > 0
+  const pastRows: BookingRecord[] = useDb
+    ? dbBookings.filter((b) => b.status === "Completed" || b.status === "Cancelled")
+    : dbBookings.length > 0
       ? dbBookings.filter((b) => b.status === "Completed" || b.status === "Cancelled")
       : [SAMPLE_CLIENT_APPOINTMENTS["RDS-178"], SAMPLE_CLIENT_APPOINTMENTS["RDS-151"]];
 

@@ -30,6 +30,8 @@ export function RoleShell({
   const [dark, setDark] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const [clientLabel, setClientLabel] = useState("");
+  const [clientEmail, setClientEmail] = useState("");
+  const [clientList, setClientList] = useState<StudioUser[]>([]);
   const [staffName, setStaffName] = useState("Ar. Hakim Razak");
   const [staffList, setStaffList] = useState<StudioUser[]>([]);
   const [ready, setReady] = useState(!requireClientAuth);
@@ -51,6 +53,8 @@ export function RoleShell({
       if (!savedStaff && activeStaff.length > 0) {
         setStaffName(activeStaff[0].name);
       }
+      const activeClients = list.filter((u) => u.role === "client" && u.active);
+      setClientList(activeClients);
     });
 
     const syncClientAuth = () => {
@@ -60,8 +64,10 @@ export function RoleShell({
         const cName = localStorage.getItem("robeen_client_name")?.trim();
         const cEmail = localStorage.getItem("robeen_client_email")?.trim();
         setClientLabel(cName || cEmail || "Client");
+        setClientEmail(cEmail || "");
       } else {
         setClientLabel("");
+        setClientEmail("");
       }
       return clientAuthed;
     };
@@ -300,21 +306,56 @@ export function RoleShell({
               <>
                 {signedIn ? (
                   <>
-                    <Link
-                      href="/profile"
-                      title="Edit Profile Settings"
+                    <select
+                      aria-label="Switch active client"
+                      title="Switch active client"
+                      value={clientEmail || clientLabel}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const matched = clientList.find(
+                          (c) => c.email === val || c.name === val
+                        );
+                        if (matched) {
+                          localStorage.setItem("robeen_client_signed_in", "true");
+                          localStorage.setItem("robeen_client_name", matched.name);
+                          localStorage.setItem("robeen_client_email", matched.email);
+                          setClientLabel(matched.name);
+                          setClientEmail(matched.email);
+                          window.dispatchEvent(new Event("robeen-profile-updated"));
+                          window.dispatchEvent(new Event("robeen-client-switched"));
+                        }
+                      }}
                       style={{
+                        width: "auto",
                         fontSize: 12.5,
                         fontWeight: 600,
                         color: "var(--ink)",
                         background: "var(--surface-alt)",
                         border: "1px solid var(--border)",
                         padding: "5px 12px",
-                        borderRadius: "var(--radius-pill)"
+                        borderRadius: "var(--radius-pill)",
+                        cursor: "pointer"
                       }}
                     >
-                      {clientLabel}
-                    </Link>
+                      {clientList.length === 0 ? (
+                        <option value={clientEmail || clientLabel}>{clientLabel}</option>
+                      ) : (
+                        <>
+                          {!clientList.some(
+                            (c) =>
+                              c.email.toLowerCase() === clientEmail.toLowerCase() ||
+                              c.name === clientLabel
+                          ) && (
+                            <option value={clientEmail || clientLabel}>{clientLabel}</option>
+                          )}
+                          {clientList.map((c) => (
+                            <option key={c.id} value={c.email}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </>
+                      )}
+                    </select>
                     <button type="button" onClick={handleSignOut} className="btn btn-ghost btn-sm">
                       Sign Out
                     </button>
