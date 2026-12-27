@@ -1175,6 +1175,10 @@ td,
   animation: rds-reveal 380ms var(--ease-spring) both;
 }
 
+.rds-data-fade {
+  animation: rds-fade-up 380ms var(--ease-out) both;
+}
+
 /* Accessibility: honour reduced-motion preferences ---------------------- */
 @media (prefers-reduced-motion: reduce) {
   *,
