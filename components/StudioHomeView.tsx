@@ -75,6 +75,7 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
   const [projects, setProjects] = useState<PortfolioProject[]>(DEFAULT_PROJECTS);
   const [activeProject, setActiveProject] = useState<PortfolioProject | null>(null);
   const [staffName, setStaffName] = useState("Ar. Hakim Razak");
+  const [adminName, setAdminName] = useState("Eqhlas Fiddeen");
   const [pillarsVisible, setPillarsVisible] = useState(false);
   const [projectsVisible, setProjectsVisible] = useState(false);
   const pillarsSectionRef = useRef<HTMLElement | null>(null);
@@ -90,6 +91,18 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
         void fetchUsers().then((list) => {
           const firstActiveStaff = list.find((u) => u.role === "staff" && u.active);
           if (firstActiveStaff) setStaffName(firstActiveStaff.name);
+        });
+      }
+    }
+    if (role === "admin") {
+      const savedRole = localStorage.getItem("robeen_auth_role");
+      const savedAdmin = savedRole === "admin" ? localStorage.getItem("robeen_auth_name") : null;
+      if (savedAdmin) {
+        setAdminName(savedAdmin);
+      } else {
+        void fetchUsers().then((list) => {
+          const firstActiveAdmin = list.find((u) => u.role === "admin" && u.active);
+          if (firstActiveAdmin) setAdminName(firstActiveAdmin.name);
         });
       }
     }
@@ -157,12 +170,16 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
             <h1 className="apple-home-hero-title" style={{ marginBottom: 20 }}>
               {role === "staff"
                 ? `Welcome back, ${staffName}.`
-                : "Thoughtful spaces begin with a structured conversation."}
+                : role === "admin"
+                  ? `Welcome back, ${adminName}.`
+                  : "Thoughtful spaces begin with a structured conversation."}
             </h1>
             <p className="lead apple-home-hero-lead" style={{ marginBottom: 32 }}>
               {role === "staff"
                 ? "Review your assigned consultations, book sessions for walk-in clients, and keep studio availability up to date."
-                : "Schedule a face-to-face or virtual consultation with our studio team. Pick an open time slot and share your project brief ahead of our meeting."}
+                : role === "admin"
+                  ? "Approve staff date blocks, manage studio accounts, and curate Past Studio Projects across the platform."
+                  : "Schedule a face-to-face or virtual consultation with our studio team. Pick an open time slot and share your project brief ahead of our meeting."}
             </p>
             <div
               className="apple-home-hero-cta"
