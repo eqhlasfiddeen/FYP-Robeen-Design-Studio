@@ -559,9 +559,9 @@ h3 {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px 2px;
+  gap: 10px 4px;
   text-align: center;
-  padding: 4px 0;
+  padding: 10px 0 6px;
 }
 
 .cal-cell {
@@ -569,19 +569,19 @@ h3 {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 4px 0;
-  min-height: 48px;
+  padding: 8px 0;
+  min-height: 64px;
 }
 
 .cal-day {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   border: none;
   background: transparent;
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
