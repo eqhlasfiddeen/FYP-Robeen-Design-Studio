@@ -55,9 +55,19 @@ export default function StaffDashboardPage() {
     return () => window.removeEventListener("robeen-staff-switched", handleStaffSwitch);
   }, []);
 
-  const upcomingSessions = staffBookings
-    .filter((b) => b.status === "Pending" || b.status === "Confirmed")
-    .slice(0, 3);
+  const assignedUpcoming = staffBookings
+    .filter(
+      (b) =>
+        (b.status === "Pending" || b.status === "Confirmed") &&
+        Boolean(b.assignedStaffName) &&
+        b.assignedStaffName!.trim().toLowerCase() === staffName.trim().toLowerCase()
+    )
+    .sort(
+      (a, b) =>
+        parseBookingDateTime(a.date, a.time) - parseBookingDateTime(b.date, b.time)
+    );
+
+  const upcomingSessions = assignedUpcoming.slice(0, 3);
 
   const uniqueProperties = Array.from(
     new Set(staffBookings.map((b) => b.property.replace("House - ", "")).filter(Boolean))
@@ -133,12 +143,12 @@ export default function StaffDashboardPage() {
         <div className="calendar-header">
           <h3 style={{ margin: 0 }}>Upcoming Sessions</h3>
           <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--ink-muted)" }}>
-            {staffBookings.length} Scheduled Sessions
+            {assignedUpcoming.length} Assigned to {staffName}
           </span>
         </div>
         {upcomingSessions.length === 0 ? (
           <p style={{ fontSize: 13.5, color: "var(--ink-muted)", margin: 0 }}>
-            No upcoming consultations scheduled.
+            No upcoming consultations assigned to {staffName}.
           </p>
         ) : (
           <div className="grid-3" style={{ gap: 12 }}>
