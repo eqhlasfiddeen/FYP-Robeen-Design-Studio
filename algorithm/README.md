@@ -12,6 +12,7 @@ Excludes any staff member $s$ who violates a hard constraint:
 1. **HC1 (Active Role):** `s.role === "staff"` and `s.active === true`.
 2. **HC2 (Availability / Leave):** `s.id` is not on leave for the requested date (`staff_leave`), and the date is not an approved studio-wide blocked date.
 3. **HC3 (No Time Conflict):** `s` has no active (`Pending` or `Confirmed`) appointment at the same `date` and `time`.
+4. **HC4 (Per-Staff Daily Limit):** `s` has fewer than `maxDailyPerStaff` active appointments on that date (4 per staff member normally, 3 on Fridays).
 
 ### Stage 2: Multi-Criteria Weighted Scoring (`scoreEligibleStaff`)
 Each eligible staff member $s$ is scored across three normalized criteria in $[0, 1]$:

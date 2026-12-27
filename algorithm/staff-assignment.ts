@@ -21,7 +21,7 @@
  *     and assigns argmax S(s) with a deterministic tie-breaker.
  */
 
-import type { BookingRecord, StudioUser } from "@/lib/studio-data";
+import { getDailyMaxForDate, type BookingRecord, type StudioUser } from "@/lib/studio-data";
 
 export interface StaffProfile {
   email: string;
@@ -41,6 +41,7 @@ export interface AssignmentInput {
   existingBookings: BookingRecord[];
   staffLeaveIdsForDate?: string[];
   isDateBlocked?: boolean;
+  maxDailyPerStaff?: number;
 }
 
 export interface StaffScoreBreakdown {
@@ -202,7 +203,7 @@ function computeProximityScore(
 
 /**
  * STAGE 1: HARD-CONSTRAINT FILTERING
- * Eliminates staff who are inactive, on leave/blocked, or double-booked.
+ * Eliminates staff who are inactive, on leave/blocked, at daily capacity, or double-booked.
  */
 export function filterEligibleStaff(input: AssignmentInput): StudioUser[] {
   if (input.isDateBlocked) return [];
@@ -211,6 +212,8 @@ export function filterEligibleStaff(input: AssignmentInput): StudioUser[] {
   const activeBookings = input.existingBookings.filter(
     (b) => b.status !== "Cancelled"
   );
+  const maxPerStaff =
+    input.maxDailyPerStaff ?? getDailyMaxForDate(input.dateKey || input.date);
 
   return input.staffUsers.filter((staff) => {
     // HC1: Must be an active staff member
@@ -220,18 +223,72 @@ export function filterEligibleStaff(input: AssignmentInput): StudioUser[] {
     if (leaveSet.has(staff.id)) return false;
 
     // HC3: Must not have an overlapping active consultation at the same date & time
-    const hasSlotConflict = activeBookings.some(
+    const staffBookingsOnDate = activeBookings.filter(
       (b) =>
         b.date === input.date &&
-        b.time === input.time &&
         (b.assignedStaffId === staff.id ||
           (b.assignedStaffName &&
             b.assignedStaffName.toLowerCase() === staff.name.toLowerCase()))
     );
+    const hasSlotConflict = staffBookingsOnDate.some((b) => b.time === input.time);
     if (hasSlotConflict) return false;
+
+    // HC4: Must not exceed the per-staff daily appointment limit (e.g., 4/day, 3 on Friday)
+    if (staffBookingsOnDate.length >= maxPerStaff) return false;
 
     return true;
   });
+}
+
+/**
+ * Computes total and remaining studio capacity for a date based on per-staff daily limits.
+ */
+export function getStudioDailyCapacity(params: {
+  date: string;
+  dateKey?: string;
+  staffUsers: StudioUser[];
+  existingBookings: BookingRecord[];
+  staffLeaveIdsForDate?: string[];
+  isDateBlocked?: boolean;
+}) {
+  const maxPerStaff = getDailyMaxForDate(params.dateKey || params.date);
+  if (params.isDateBlocked) {
+    return {
+      maxPerStaff,
+      availableStaffCount: 0,
+      totalCapacity: 0,
+      remainingCapacity: 0,
+      dailyLimitReached: true
+    };
+  }
+
+  const leaveSet = new Set(params.staffLeaveIdsForDate || []);
+  const activeBookings = params.existingBookings.filter(
+    (b) => b.status !== "Cancelled" && b.date === params.date
+  );
+  const availableStaff = params.staffUsers.filter(
+    (s) => s.role === "staff" && s.active && !leaveSet.has(s.id)
+  );
+
+  let remainingCapacity = 0;
+  for (const staff of availableStaff) {
+    const count = activeBookings.filter(
+      (b) =>
+        b.assignedStaffId === staff.id ||
+        (b.assignedStaffName &&
+          b.assignedStaffName.toLowerCase() === staff.name.toLowerCase())
+    ).length;
+    remainingCapacity += Math.max(0, maxPerStaff - count);
+  }
+
+  const totalCapacity = availableStaff.length * maxPerStaff;
+  return {
+    maxPerStaff,
+    availableStaffCount: availableStaff.length,
+    totalCapacity,
+    remainingCapacity,
+    dailyLimitReached: remainingCapacity === 0
+  };
 }
 
 /**

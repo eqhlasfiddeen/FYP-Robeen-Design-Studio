@@ -9,15 +9,18 @@ import {
   LatLng,
   STUDIO_COORDS
 } from "@/components/ConsultationMapPicker";
+import { getStudioDailyCapacity } from "@/algorithm/staff-assignment";
 import {
   BookingRecord,
   DEFAULT_HOURS,
+  DEFAULT_USERS,
   MAX_DAILY_APPOINTMENTS,
   MONTHS,
   SAMPLE_STAFF_APPOINTMENTS,
   STANDARD_SESSION_LABEL,
   STUDIO_CONTACT,
   StaffHours,
+  StudioUser,
   TODAY_KEY,
   formatDateLabel,
   generateDailyConsultationSlots,
@@ -33,6 +36,8 @@ import {
   fetchAppointmentByRef,
   fetchAppointments,
   fetchBlockedDates,
+  fetchStaffLeaveMap,
+  fetchUsers,
   updateAppointmentFullRecord
 } from "@/lib/supabase/db";
 
@@ -46,6 +51,8 @@ export default function StaffBookPage() {
   const router = useRouter();
   const [staffHours, setStaffHours] = useState<StaffHours>(DEFAULT_HOURS);
   const [blockedSet, setBlockedSet] = useState<Set<string>>(new Set(["2026-12-25", "2027-1-1"]));
+  const [staffUsers, setStaffUsers] = useState<StudioUser[]>(DEFAULT_USERS);
+  const [staffLeaveMap, setStaffLeaveMap] = useState<Record<string, string[]>>({});
   const [activeMonthIndex, setActiveMonthIndex] = useState(0);
   const [selectedKey, setSelectedKey] = useState("");
 
@@ -75,6 +82,8 @@ export default function StaffBookPage() {
   useEffect(() => {
     setStaffHours(getStaffHours());
     void fetchBlockedDates().then(({ approved }) => setBlockedSet(new Set(approved)));
+    void fetchUsers().then((list) => setStaffUsers(list));
+    void fetchStaffLeaveMap().then((map) => setStaffLeaveMap(map));
     void fetchAppointments().then((dbList) => {
       if (dbList.length > 0) setExtraBookings(dbList);
     });
@@ -177,9 +186,18 @@ export default function StaffBookPage() {
   const allDateBookings = [
     ...Object.values(SAMPLE_STAFF_APPOINTMENTS),
     ...extraBookings
-  ].filter((b) => b.date === date && b.status !== "Cancelled" && b.id !== rescheduleId);
-  const bookedForDateCount = date ? Math.min(maxDaily, allDateBookings.length) : 0;
-  const dailyLimitReached = Boolean(date) && bookedForDateCount >= maxDaily;
+  ].filter((b) => b.id !== rescheduleId);
+  const capacity = date
+    ? getStudioDailyCapacity({
+        date,
+        dateKey: selectedKey || undefined,
+        staffUsers,
+        existingBookings: allDateBookings,
+        staffLeaveIdsForDate: selectedKey ? staffLeaveMap[selectedKey] || [] : [],
+        isDateBlocked: selectedKey ? blockedSet.has(selectedKey) : false
+      })
+    : null;
+  const dailyLimitReached = Boolean(capacity?.dailyLimitReached);
 
   useEffect(() => {
     if (time && !timeSlots.includes(time)) {
@@ -510,9 +528,9 @@ export default function StaffBookPage() {
               type="text"
               readOnly
               value={
-                date
-                  ? `${bookedForDateCount} / ${maxDaily} appointments booked${isFriday ? " (Friday Solat Jumaat limit)" : ""}`
-                  : `Max ${MAX_DAILY_APPOINTMENTS}/day (3 on Fridays)`
+                date && capacity
+                  ? `${capacity.totalCapacity - capacity.remainingCapacity} / ${capacity.totalCapacity} booked (${capacity.maxPerStaff}/staff${isFriday ? ", Friday limit" : ""})`
+                  : `Max ${MAX_DAILY_APPOINTMENTS}/staff/day (3 on Fridays)`
               }
               style={{
                 background: "var(--surface-alt)",

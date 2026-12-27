@@ -9,7 +9,7 @@ import {
   LatLng,
   STUDIO_COORDS
 } from "@/components/ConsultationMapPicker";
-import { filterEligibleStaff } from "@/algorithm/staff-assignment";
+import { filterEligibleStaff, getStudioDailyCapacity } from "@/algorithm/staff-assignment";
 import {
   BookingRecord,
   DEFAULT_HOURS,
@@ -183,18 +183,19 @@ export default function BookPage() {
   const sampleBookedTimes = isSupabaseConfigured()
     ? []
     : BOOKED_SLOT_TIMES_BY_DATE[selectedKey] || [];
-  const dynamicBookedForDate = extraBookings.filter(
-    (b) =>
-      b.date === selectedDateLabel &&
-      b.status !== "Cancelled" &&
-      b.id !== rescheduleId
-  );
-  const totalBookedToday = Math.min(
-    maxDaily,
-    sampleBookedTimes.length + dynamicBookedForDate.length
-  );
-  const dailyLimitReached = totalBookedToday >= maxDaily;
-  const remainingSlots = Math.max(0, maxDaily - totalBookedToday);
+  const activeBookingsForCalendar = extraBookings.filter((b) => b.id !== rescheduleId);
+  const capacity = getStudioDailyCapacity({
+    date: selectedDateLabel,
+    dateKey: selectedKey,
+    staffUsers,
+    existingBookings: activeBookingsForCalendar,
+    staffLeaveIdsForDate: staffLeaveMap[selectedKey] || [],
+    isDateBlocked: blockedSet.has(selectedKey)
+  });
+  const dailyLimitReached = capacity.dailyLimitReached;
+  const remainingSlots = capacity.remainingCapacity;
+  const totalCapacity = capacity.totalCapacity;
+  const availableStaffCount = capacity.availableStaffCount;
 
   const generatedSlots = dailySlots.map((slot) => {
     const eligibleStaff = filterEligibleStaff({
@@ -439,14 +440,14 @@ export default function BookPage() {
                   }}
                 >
                   {dailyLimitReached
-                    ? `Daily limit reached (${maxDaily}/${maxDaily} booked)`
-                    : `${remainingSlots} of ${maxDaily} daily slots available`}
+                    ? `Daily limit reached (${totalCapacity}/${totalCapacity} booked)`
+                    : `${remainingSlots} of ${totalCapacity} daily slots available`}
                 </span>
               </div>
               <p style={{ fontSize: 13, color: "var(--ink-muted)", margin: "0 0 12px" }}>
                 {isFriday
-                  ? `Friday schedule: max ${maxDaily} consultations (Solat Jumaat break 12:30 PM - 2:30 PM).`
-                  : `Up to ${maxDaily} consultations are accepted per day. Locked slots indicate existing bookings.`}
+                  ? `Friday schedule: max ${maxDaily} consultations per staff (${totalCapacity} total across ${availableStaffCount} staff; Solat Jumaat break 12:30 PM - 2:30 PM).`
+                  : `Up to ${maxDaily} consultations per staff member (${totalCapacity} total across ${availableStaffCount} staff) are accepted per day.`}
               </p>
 
               {dailyLimitReached && (
