@@ -101,7 +101,7 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
             observer.disconnect();
           }
         },
-        { threshold: 0.15 }
+        { threshold: 0.28 }
       );
       observer.observe(el);
       return observer;
