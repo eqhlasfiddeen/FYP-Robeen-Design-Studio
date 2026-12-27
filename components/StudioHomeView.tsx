@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
 import {
   DEFAULT_PROJECTS,
@@ -68,6 +68,8 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
   const router = useRouter();
   const [projects, setProjects] = useState<PortfolioProject[]>(DEFAULT_PROJECTS);
   const [activeProject, setActiveProject] = useState<PortfolioProject | null>(null);
+  const [projectsVisible, setProjectsVisible] = useState(false);
+  const projectsSectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     void fetchPortfolioProjects().then(setProjects);
@@ -76,6 +78,25 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const el = projectsSectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setProjectsVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setProjectsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   function goToBook(e: React.MouseEvent<HTMLAnchorElement>) {
@@ -87,16 +108,19 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
 
   return (
     <RoleShell role={role} routeLabel={routeLabel}>
-      <main className="container" style={{ paddingTop: 72, paddingBottom: 84 }}>
+      <main className="container apple-home-main" style={{ paddingTop: 72, paddingBottom: 84 }}>
         <section style={{ maxWidth: 700, paddingBottom: 64 }}>
-          <h1 style={{ marginBottom: 20 }}>
+          <h1 className="apple-home-hero-title" style={{ marginBottom: 20 }}>
             Thoughtful spaces begin with a structured conversation.
           </h1>
-          <p className="lead" style={{ marginBottom: 32 }}>
+          <p className="lead apple-home-hero-lead" style={{ marginBottom: 32 }}>
             Schedule a face-to-face or virtual consultation with our studio team. Pick an open time
             slot and share your project brief ahead of our meeting.
           </p>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
+          <div
+            className="apple-home-hero-cta"
+            style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}
+          >
             {role === "client" && (
               <Link href="/book" onClick={goToBook} className="btn btn-primary">
                 Book a Consultation &rarr;
@@ -128,7 +152,7 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
         <section style={{ borderTop: "1px solid var(--border)", paddingTop: 40, paddingBottom: 64 }}>
           <div className="grid-3" style={{ gap: 32 }}>
             {ROLE_STEPS[role].map((step) => (
-              <div key={step.title}>
+              <div key={step.title} className="apple-home-pillar">
                 <h3 style={{ marginBottom: 6 }}>{step.title}</h3>
                 <p style={{ fontSize: 14, color: "var(--ink-muted)", margin: 0 }}>{step.desc}</p>
               </div>
@@ -136,7 +160,11 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
           </div>
         </section>
 
-        <section style={{ borderTop: "1px solid var(--border)", paddingTop: 52 }}>
+        <section
+          ref={projectsSectionRef}
+          className={`apple-scroll-reveal${projectsVisible ? " is-visible" : ""}`}
+          style={{ borderTop: "1px solid var(--border)", paddingTop: 52 }}
+        >
           <div
             style={{
               display: "flex",
