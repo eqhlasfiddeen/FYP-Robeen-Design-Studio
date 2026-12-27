@@ -149,7 +149,7 @@ export default function StaffDashboardPage() {
         </div>
         {upcomingSessions.length === 0 ? (
           <p style={{ fontSize: 13.5, color: "var(--ink-muted)", margin: 0 }}>
-            No upcoming consultations assigned to {staffName}.
+            All caught up! You don&apos;t have any upcoming sessions right now.
           </p>
         ) : (
           <div className="grid-3" style={{ gap: 12 }}>
