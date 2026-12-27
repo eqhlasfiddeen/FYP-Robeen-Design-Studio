@@ -190,8 +190,6 @@ export default function BookPage() {
   const daysInMonth = new Date(cfg.year, cfg.month + 1, 0).getDate();
   const prevMonthDays = new Date(cfg.year, cfg.month, 0).getDate();
 
-  const maxDaily = getDailyMaxForDate(selectedKey);
-  const isFriday = maxDaily < MAX_DAILY_APPOINTMENTS;
   const dailySlots = generateDailyConsultationSlots(staffHours, selectedKey).filter(
     (slot) => !isSlotPassedForToday(selectedKey, slot.label, now)
   );
@@ -208,9 +206,6 @@ export default function BookPage() {
     isDateBlocked: blockedSet.has(selectedKey)
   });
   const dailyLimitReached = capacity.dailyLimitReached;
-  const remainingSlots = capacity.remainingCapacity;
-  const totalCapacity = capacity.totalCapacity;
-  const availableStaffCount = capacity.availableStaffCount;
 
   const generatedSlots = dailySlots.map((slot) => {
     const eligibleStaff = filterEligibleStaff({
@@ -247,7 +242,7 @@ export default function BookPage() {
     } else if (needsCustomAddress && !customLocation.trim()) {
       missing = "Please enter your Address / Meeting Point in Session Preferences.";
     } else if (dailyLimitReached) {
-      missing = `This date has reached the maximum of ${maxDaily} consultations per day. Please choose another date.`;
+      missing = "All consultation slots for this date are full. Please choose another date.";
     } else if (!selectedTime) {
       missing = "Please select an available Time Slot.";
     }
@@ -444,38 +439,15 @@ export default function BookPage() {
             <div className="divider"></div>
 
             <div>
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  justifyContent: "space-between",
-                  alignItems: "baseline",
-                  gap: 8
-                }}
-              >
-                <h3 style={{ marginBottom: 4 }}>{selectedDateLabel}</h3>
-                <span
-                  style={{
-                    fontSize: 12.5,
-                    fontWeight: 600,
-                    color: dailyLimitReached ? "var(--crimson)" : "var(--sage)"
-                  }}
-                >
-                  {dailyLimitReached
-                    ? `Daily limit reached (${totalCapacity}/${totalCapacity} booked)`
-                    : `${remainingSlots} of ${totalCapacity} daily slots available`}
-                </span>
-              </div>
+              <h3 style={{ marginBottom: 4 }}>{selectedDateLabel}</h3>
               <p style={{ fontSize: 13, color: "var(--ink-muted)", margin: "0 0 12px" }}>
-                {isFriday
-                  ? `Friday schedule: max ${maxDaily} consultations per staff (${totalCapacity} total across ${availableStaffCount} staff; Solat Jumaat break 12:30 PM - 2:30 PM).`
-                  : `Up to ${maxDaily} consultations per staff member (${totalCapacity} total across ${availableStaffCount} staff) are accepted per day.`}
+                Select an available consultation time slot.
               </p>
 
               {dailyLimitReached && (
                 <div className="notice notice-crimson" style={{ marginBottom: 12 }}>
-                  All {maxDaily} consultation slots for this date are full. Please select another
-                  date on the calendar.
+                  All consultation slots for this date are full. Please select another date on the
+                  calendar.
                 </div>
               )}
 
