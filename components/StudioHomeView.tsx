@@ -68,7 +68,9 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
   const router = useRouter();
   const [projects, setProjects] = useState<PortfolioProject[]>(DEFAULT_PROJECTS);
   const [activeProject, setActiveProject] = useState<PortfolioProject | null>(null);
+  const [pillarsVisible, setPillarsVisible] = useState(false);
   const [projectsVisible, setProjectsVisible] = useState(false);
+  const pillarsSectionRef = useRef<HTMLElement | null>(null);
   const projectsSectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -81,22 +83,37 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
   }, []);
 
   useEffect(() => {
-    const el = projectsSectionRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
+    if (typeof IntersectionObserver === "undefined") {
+      setPillarsVisible(true);
       setProjectsVisible(true);
       return;
     }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setProjectsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+
+    const observeSection = (
+      el: HTMLElement | null,
+      onReveal: () => void
+    ) => {
+      if (!el) return undefined;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            onReveal();
+            observer.disconnect();
+          }
+        },
+        { threshold: 0.15 }
+      );
+      observer.observe(el);
+      return observer;
+    };
+
+    const obsPillars = observeSection(pillarsSectionRef.current, () => setPillarsVisible(true));
+    const obsProjects = observeSection(projectsSectionRef.current, () => setProjectsVisible(true));
+
+    return () => {
+      obsPillars?.disconnect();
+      obsProjects?.disconnect();
+    };
   }, []);
 
   function goToBook(e: React.MouseEvent<HTMLAnchorElement>) {
@@ -108,48 +125,53 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
 
   return (
     <RoleShell role={role} routeLabel={routeLabel}>
-      <main className="container apple-home-main" style={{ paddingTop: 72, paddingBottom: 84 }}>
-        <section style={{ maxWidth: 700, paddingBottom: 64 }}>
-          <h1 className="apple-home-hero-title" style={{ marginBottom: 20 }}>
-            Thoughtful spaces begin with a structured conversation.
-          </h1>
-          <p className="lead apple-home-hero-lead" style={{ marginBottom: 32 }}>
-            Schedule a face-to-face or virtual consultation with our studio team. Pick an open time
-            slot and share your project brief ahead of our meeting.
-          </p>
-          <div
-            className="apple-home-hero-cta"
-            style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}
-          >
-            {role === "client" && (
-              <Link href="/book" onClick={goToBook} className="btn btn-primary">
-                Book a Consultation &rarr;
-              </Link>
-            )}
-            {role === "staff" && (
-              <>
-                <Link href="/staff/book" className="btn btn-primary">
-                  Book for Client &rarr;
+      <main className="container apple-home-main" style={{ paddingTop: 12, paddingBottom: 64 }}>
+        <section className="apple-home-section-1">
+          <div style={{ maxWidth: 700 }}>
+            <h1 className="apple-home-hero-title" style={{ marginBottom: 20 }}>
+              Thoughtful spaces begin with a structured conversation.
+            </h1>
+            <p className="lead apple-home-hero-lead" style={{ marginBottom: 32 }}>
+              Schedule a face-to-face or virtual consultation with our studio team. Pick an open time
+              slot and share your project brief ahead of our meeting.
+            </p>
+            <div
+              className="apple-home-hero-cta"
+              style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}
+            >
+              {role === "client" && (
+                <Link href="/book" onClick={goToBook} className="btn btn-primary">
+                  Book a Consultation &rarr;
                 </Link>
-                <Link href="/staff/dashboard" className="btn btn-secondary">
-                  View Schedule
-                </Link>
-              </>
-            )}
-            {role === "admin" && (
-              <>
-                <Link href="/admin/portfolio" className="btn btn-primary">
-                  Manage Past Projects &rarr;
-                </Link>
-                <Link href="/admin/dashboard" className="btn btn-secondary">
-                  System Overview
-                </Link>
-              </>
-            )}
+              )}
+              {role === "staff" && (
+                <>
+                  <Link href="/staff/book" className="btn btn-primary">
+                    Book for Client &rarr;
+                  </Link>
+                  <Link href="/staff/dashboard" className="btn btn-secondary">
+                    View Schedule
+                  </Link>
+                </>
+              )}
+              {role === "admin" && (
+                <>
+                  <Link href="/admin/portfolio" className="btn btn-primary">
+                    Manage Past Projects &rarr;
+                  </Link>
+                  <Link href="/admin/dashboard" className="btn btn-secondary">
+                    System Overview
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         </section>
 
-        <section style={{ borderTop: "1px solid var(--border)", paddingTop: 40, paddingBottom: 64 }}>
+        <section
+          ref={pillarsSectionRef}
+          className={`apple-home-section-2 apple-scroll-reveal${pillarsVisible ? " is-visible" : ""}`}
+        >
           <div className="grid-3" style={{ gap: 32 }}>
             {ROLE_STEPS[role].map((step) => (
               <div key={step.title} className="apple-home-pillar">
@@ -162,8 +184,7 @@ export function StudioHomeView({ role, routeLabel }: StudioHomeViewProps) {
 
         <section
           ref={projectsSectionRef}
-          className={`apple-scroll-reveal${projectsVisible ? " is-visible" : ""}`}
-          style={{ borderTop: "1px solid var(--border)", paddingTop: 52 }}
+          className={`apple-home-section-3 apple-scroll-reveal${projectsVisible ? " is-visible" : ""}`}
         >
           <div
             style={{
