@@ -128,7 +128,7 @@ export const DEFAULT_BLOCKED = ["2026-12-25", "2027-1-1"];
 export const DEFAULT_HOURS: StaffHours = {
   openDays: "mon-sun",
   allowedDurations: "180",
-  startMinutes: 570,
+  startMinutes: 540,
   endMinutes: 1020
 };
 
@@ -474,15 +474,15 @@ export function generateDailyConsultationSlots(
   hours: StaffHours,
   dateKeyOrLabel?: string
 ): { startMins: number; label: string }[] {
-  const start = hours.startMinutes;
+  const start = hours.startMinutes <= 570 ? 540 : hours.startMinutes;
   const end = hours.endMinutes;
 
   if (isFridayDate(dateKeyOrLabel)) {
-    // Max 3 sessions on Friday, avoiding the Solat Jumaat window (12:30 PM - 2:30 PM)
+    // Max 3 on-the-hour sessions on Friday, avoiding the Solat Jumaat window (12:30 PM - 2:30 PM)
     const candidates = [
-      start,
-      Math.min(660, start + 90), // e.g., 11:00 AM
-      Math.max(900, Math.min(end, 930)) // e.g., 3:00 PM / 3:30 PM after Friday prayer
+      start, // 09:00 AM
+      660, // 11:00 AM
+      900 // 03:00 PM
     ];
     const uniqueSorted = Array.from(new Set(candidates))
       .filter((t) => t >= start && t <= end && (t < 750 || t >= 870))
@@ -492,14 +492,10 @@ export function generateDailyConsultationSlots(
     return uniqueSorted.map((t) => ({ startMins: t, label: formatMinutes(t) }));
   }
 
-  const span = Math.max(0, end - start);
-  const step = Math.max(90, Math.floor(span / (MAX_DAILY_APPOINTMENTS - 1)) || 90);
-  const slots: { startMins: number; label: string }[] = [];
-
-  for (let i = 0; i < MAX_DAILY_APPOINTMENTS; i++) {
-    const t = start + i * step;
-    if (t > end) break;
-    slots.push({ startMins: t, label: formatMinutes(t) });
-  }
-  return slots;
+  // Standardized on-the-hour consultation slots (09:00 AM, 11:00 AM, 02:00 PM, 04:00 PM)
+  const standardCandidates = [start, start + 120, start + 300, start + 420];
+  return standardCandidates
+    .filter((t) => t <= end)
+    .slice(0, MAX_DAILY_APPOINTMENTS)
+    .map((t) => ({ startMins: t, label: formatMinutes(t) }));
 }
