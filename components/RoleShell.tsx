@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { STUDIO_CONTACT } from "@/lib/studio-data";
+import { STUDIO_CONTACT, StudioUser } from "@/lib/studio-data";
 import { fetchUsers } from "@/lib/supabase/db";
 
 type Role = "client" | "staff" | "admin";
@@ -31,6 +31,7 @@ export function RoleShell({
   const [signedIn, setSignedIn] = useState(false);
   const [clientLabel, setClientLabel] = useState("");
   const [staffName, setStaffName] = useState("Ar. Hakim Razak");
+  const [staffList, setStaffList] = useState<StudioUser[]>([]);
   const [ready, setReady] = useState(!requireClientAuth);
 
   useEffect(() => {
@@ -43,12 +44,14 @@ export function RoleShell({
     const savedStaff = localStorage.getItem("robeen_staff_name");
     if (savedStaff) {
       setStaffName(savedStaff);
-    } else {
-      void fetchUsers().then((list) => {
-        const firstStaff = list.find((u) => u.role === "staff" && u.active);
-        if (firstStaff) setStaffName(firstStaff.name);
-      });
     }
+    void fetchUsers().then((list) => {
+      const activeStaff = list.filter((u) => u.role === "staff" && u.active);
+      setStaffList(activeStaff);
+      if (!savedStaff && activeStaff.length > 0) {
+        setStaffName(activeStaff[0].name);
+      }
+    });
 
     const syncClientAuth = () => {
       const clientAuthed = localStorage.getItem("robeen_client_signed_in") === "true";
@@ -334,19 +337,42 @@ export function RoleShell({
             ) : (
               <>
                 {role === "staff" && (
-                  <span
+                  <select
+                    aria-label="Switch active staff"
+                    title="Switch active staff"
+                    value={staffName}
+                    onChange={(e) => {
+                      const nextName = e.target.value;
+                      setStaffName(nextName);
+                      localStorage.setItem("robeen_staff_name", nextName);
+                      const matched = staffList.find((u) => u.name === nextName);
+                      if (matched) {
+                        localStorage.setItem("robeen_staff_email", matched.email);
+                      }
+                      window.dispatchEvent(new Event("robeen-staff-switched"));
+                    }}
                     style={{
+                      width: "auto",
                       fontSize: 12.5,
                       fontWeight: 600,
                       color: "var(--ink)",
                       background: "var(--surface-alt)",
                       border: "1px solid var(--border)",
                       padding: "5px 12px",
-                      borderRadius: "var(--radius-pill)"
+                      borderRadius: "var(--radius-pill)",
+                      cursor: "pointer"
                     }}
                   >
-                    {staffName}
-                  </span>
+                    {staffList.length === 0 ? (
+                      <option value={staffName}>{staffName}</option>
+                    ) : (
+                      staffList.map((s) => (
+                        <option key={s.id} value={s.name}>
+                          {s.name}
+                        </option>
+                      ))
+                    )}
+                  </select>
                 )}
                 <button type="button" onClick={handleSignOut} className="btn btn-ghost btn-sm">
                   Sign Out

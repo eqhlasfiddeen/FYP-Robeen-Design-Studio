@@ -46,6 +46,13 @@ export default function StaffDashboardPage() {
     void fetchAppointments().then((dbList) => {
       setStaffBookings(dbList);
     });
+
+    const handleStaffSwitch = () => {
+      const updated = localStorage.getItem("robeen_staff_name");
+      if (updated) setStaffName(updated);
+    };
+    window.addEventListener("robeen-staff-switched", handleStaffSwitch);
+    return () => window.removeEventListener("robeen-staff-switched", handleStaffSwitch);
   }, []);
 
   const upcomingSessions = staffBookings
