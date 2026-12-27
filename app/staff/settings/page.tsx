@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
-import { DEFAULT_BLOCKED, MONTHS } from "@/lib/studio-data";
+import { DEFAULT_BLOCKED, MONTH_SHORT_NAMES, getLiveMonths, isPastDate } from "@/lib/studio-data";
 import {
   fetchBlockedDates,
   removeBlockedDate,
@@ -19,7 +19,7 @@ const STAFF_SIDEBAR = [
 
 function formatKey(key: string) {
   const [y, m, d] = key.split("-").map(Number);
-  const shortMonth = m === 12 ? "Dec" : "Jan";
+  const shortMonth = MONTH_SHORT_NAMES[m - 1] || "";
   return `${d} ${shortMonth} ${y}`;
 }
 
@@ -64,7 +64,8 @@ export default function StaffSettingsPage() {
     }
   }
 
-  const cfg = MONTHS[activeMonthIndex];
+  const liveMonths = getLiveMonths(6);
+  const cfg = liveMonths[activeMonthIndex] || liveMonths[0];
   const blockedSet = new Set(blockedList);
   const pendingSet = new Set(pendingList);
   const firstDay = new Date(cfg.year, cfg.month, 1).getDay();
@@ -104,8 +105,8 @@ export default function StaffSettingsPage() {
             <button
               type="button"
               className="ios-cal-btn"
-              disabled={activeMonthIndex === MONTHS.length - 1}
-              onClick={() => setActiveMonthIndex((i) => Math.min(MONTHS.length - 1, i + 1))}
+              disabled={activeMonthIndex === liveMonths.length - 1}
+              onClick={() => setActiveMonthIndex((i) => Math.min(liveMonths.length - 1, i + 1))}
               aria-label="Next month"
             >
               &rsaquo;
@@ -141,7 +142,7 @@ export default function StaffSettingsPage() {
           {Array.from({ length: daysInMonth }).map((_, idx) => {
             const day = idx + 1;
             const key = `${cfg.year}-${cfg.month + 1}-${day}`;
-            const isPast = cfg.year === 2026 && cfg.month === 11 && day < 7;
+            const isPast = isPastDate(cfg.year, cfg.month, day);
             const isBlocked = blockedSet.has(key);
             const isPending = pendingSet.has(key);
 

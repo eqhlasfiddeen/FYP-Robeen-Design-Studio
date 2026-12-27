@@ -25,8 +25,13 @@ import {
   formatDateLabel,
   generateDailyConsultationSlots,
   getDailyMaxForDate,
+  getLiveMonths,
   getStaffHours,
-  isDayOpenBySchedule
+  getTodayDateKey,
+  getTodayDateLabel,
+  isDayOpenBySchedule,
+  isPastDate,
+  isSlotPassedForToday
 } from "@/lib/studio-data";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import {
@@ -44,9 +49,10 @@ const BOOKED_SLOT_TIMES_BY_DATE: Record<string, string[]> = {
 
 export default function BookPage() {
   const router = useRouter();
+  const [now, setNow] = useState<Date>(() => new Date());
   const [activeMonthIndex, setActiveMonthIndex] = useState(0);
-  const [selectedKey, setSelectedKey] = useState("2026-12-8");
-  const [selectedDateLabel, setSelectedDateLabel] = useState("Tue, 8 Dec 2026");
+  const [selectedKey, setSelectedKey] = useState(() => getTodayDateKey());
+  const [selectedDateLabel, setSelectedDateLabel] = useState(() => getTodayDateLabel());
 
   const [staffHours, setStaffHours] = useState<StaffHours>(DEFAULT_HOURS);
   const [blockedSet, setBlockedSet] = useState<Set<string>>(new Set(["2026-12-25", "2027-1-1"]));
@@ -62,6 +68,11 @@ export default function BookPage() {
   const [locationCoords, setLocationCoords] = useState<LatLng | null>(null);
   const [rescheduleId, setRescheduleId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     setStaffHours(getStaffHours());
@@ -172,14 +183,18 @@ export default function BookPage() {
     }
   }
 
-  const cfg = MONTHS[activeMonthIndex];
+  const liveMonths = getLiveMonths(6, now);
+  const todayKey = getTodayDateKey(now);
+  const cfg = liveMonths[activeMonthIndex] || liveMonths[0];
   const firstDay = new Date(cfg.year, cfg.month, 1).getDay();
   const daysInMonth = new Date(cfg.year, cfg.month + 1, 0).getDate();
   const prevMonthDays = new Date(cfg.year, cfg.month, 0).getDate();
 
   const maxDaily = getDailyMaxForDate(selectedKey);
   const isFriday = maxDaily < MAX_DAILY_APPOINTMENTS;
-  const dailySlots = generateDailyConsultationSlots(staffHours, selectedKey);
+  const dailySlots = generateDailyConsultationSlots(staffHours, selectedKey).filter(
+    (slot) => !isSlotPassedForToday(selectedKey, slot.label, now)
+  );
   const sampleBookedTimes = isSupabaseConfigured()
     ? []
     : BOOKED_SLOT_TIMES_BY_DATE[selectedKey] || [];
@@ -216,6 +231,12 @@ export default function BookPage() {
       locked: dailyLimitReached || isSampleLocked || noStaffLeft
     };
   });
+
+  useEffect(() => {
+    if (selectedTime && !dailySlots.some((s) => s.label === selectedTime)) {
+      setSelectedTime("");
+    }
+  }, [dailySlots, selectedTime]);
 
   async function handleContinue(e: React.MouseEvent<HTMLAnchorElement>) {
     let missing = "";
@@ -308,10 +329,11 @@ export default function BookPage() {
                   type="button"
                   className="ios-cal-btn"
                   onClick={() => {
+                    const liveNow = new Date();
+                    setNow(liveNow);
                     setActiveMonthIndex(0);
-                    setSelectedKey(TODAY_KEY);
-                    const lbl = formatDateLabel(2026, 11, 7);
-                    setSelectedDateLabel(lbl);
+                    setSelectedKey(getTodayDateKey(liveNow));
+                    setSelectedDateLabel(getTodayDateLabel(liveNow));
                     setSelectedTime("");
                   }}
                 >
@@ -329,8 +351,8 @@ export default function BookPage() {
                 <button
                   type="button"
                   className="ios-cal-btn"
-                  disabled={activeMonthIndex === MONTHS.length - 1}
-                  onClick={() => setActiveMonthIndex((i) => Math.min(MONTHS.length - 1, i + 1))}
+                  disabled={activeMonthIndex === liveMonths.length - 1}
+                  onClick={() => setActiveMonthIndex((i) => Math.min(liveMonths.length - 1, i + 1))}
                   aria-label="Next month"
                 >
                   &rsaquo;
@@ -362,12 +384,12 @@ export default function BookPage() {
                 const day = idx + 1;
                 const d = new Date(cfg.year, cfg.month, day);
                 const key = `${cfg.year}-${cfg.month + 1}-${day}`;
-                const isPast = cfg.year === 2026 && cfg.month === 11 && day < 7;
+                const isPast = isPastDate(cfg.year, cfg.month, day, now);
                 const isClosed =
                   blockedSet.has(key) || !isDayOpenBySchedule(d, staffHours.openDays);
                 const isDisabled = isPast || isClosed;
                 const isSelected = key === selectedKey && !isDisabled;
-                const isToday = key === TODAY_KEY;
+                const isToday = key === todayKey;
 
                 return (
                   <div

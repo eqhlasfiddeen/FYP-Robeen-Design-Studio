@@ -5,15 +5,17 @@ import { RoleShell } from "@/components/RoleShell";
 import {
   DEFAULT_BLOCKED,
   DEFAULT_HOURS,
-  MONTHS,
+  MONTH_SHORT_NAMES,
   StaffHours,
   StudioUser,
-  TODAY_KEY,
   WEEKDAYS,
   formatMinutes,
   getDailyMaxForDate,
+  getLiveMonths,
   getStaffHours,
-  isDayOpenBySchedule
+  getTodayDateKey,
+  isDayOpenBySchedule,
+  isPastDate
 } from "@/lib/studio-data";
 import {
   approveBlockedDate,
@@ -44,13 +46,13 @@ const SAMPLE_ASSIGNMENTS: Record<string, Record<string, string>> = {
 function formatKeyLabel(key: string) {
   const [y, m, d] = key.split("-").map(Number);
   const dt = new Date(y, m - 1, d);
-  const shortMonth = m === 12 ? "Dec" : "Jan";
+  const shortMonth = MONTH_SHORT_NAMES[m - 1] || "";
   return `${WEEKDAYS[dt.getDay()]}, ${d} ${shortMonth} ${y}`;
 }
 
 export default function AdminAvailabilityPage() {
   const [activeMonthIndex, setActiveMonthIndex] = useState(0);
-  const [selectedKey, setSelectedKey] = useState("2026-12-8");
+  const [selectedKey, setSelectedKey] = useState(() => getTodayDateKey());
   const [filterId, setFilterId] = useState("all");
 
   const [staff, setStaff] = useState<StudioUser[]>([]);
@@ -112,7 +114,9 @@ export default function AdminAvailabilityPage() {
     setLeaveMap({ ...leaveMap, [selectedKey]: nextList });
   }
 
-  const cfg = MONTHS[activeMonthIndex];
+  const liveMonths = getLiveMonths(6);
+  const todayKey = getTodayDateKey();
+  const cfg = liveMonths[activeMonthIndex] || liveMonths[0];
   const firstDay = new Date(cfg.year, cfg.month, 1).getDay();
   const daysInMonth = new Date(cfg.year, cfg.month + 1, 0).getDate();
   const prevMonthDays = new Date(cfg.year, cfg.month, 0).getDate();
@@ -249,7 +253,7 @@ export default function AdminAvailabilityPage() {
                 className="ios-cal-btn"
                 onClick={() => {
                   setActiveMonthIndex(0);
-                  setSelectedKey(TODAY_KEY);
+                  setSelectedKey(todayKey);
                 }}
               >
                 Today
@@ -266,8 +270,8 @@ export default function AdminAvailabilityPage() {
               <button
                 type="button"
                 className="ios-cal-btn"
-                disabled={activeMonthIndex === MONTHS.length - 1}
-                onClick={() => setActiveMonthIndex((i) => Math.min(MONTHS.length - 1, i + 1))}
+                disabled={activeMonthIndex === liveMonths.length - 1}
+                onClick={() => setActiveMonthIndex((i) => Math.min(liveMonths.length - 1, i + 1))}
                 aria-label="Next month"
               >
                 &rsaquo;
@@ -299,7 +303,7 @@ export default function AdminAvailabilityPage() {
               const day = idx + 1;
               const dt = new Date(cfg.year, cfg.month, day);
               const key = `${cfg.year}-${cfg.month + 1}-${day}`;
-              const isPast = cfg.year === 2026 && cfg.month === 11 && day < 7;
+              const isPast = isPastDate(cfg.year, cfg.month, day);
               const isStudioClosed =
                 blockedSet.has(key) || !isDayOpenBySchedule(dt, hours.openDays);
               const onLeave = leaveMap[key] || [];
@@ -320,7 +324,7 @@ export default function AdminAvailabilityPage() {
               }
 
               const isSelected = key === selectedKey;
-              const isToday = key === TODAY_KEY;
+              const isToday = key === todayKey;
 
               return (
                 <div

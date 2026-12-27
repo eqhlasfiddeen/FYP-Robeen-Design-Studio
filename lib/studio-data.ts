@@ -58,13 +58,71 @@ export const STUDIO_CONTACT = {
   phoneHref: "tel:+60176884144"
 };
 
-export const MONTHS = [
-  { year: 2026, month: 11, label: "December 2026", short: "Dec" },
-  { year: 2027, month: 0, label: "January 2027", short: "Jan" }
+export const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December"
 ];
 
+export const MONTH_SHORT_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec"
+];
+
+export function getLiveMonths(count = 6, baseDate = new Date()) {
+  const startYear = baseDate.getFullYear();
+  const startMonth = baseDate.getMonth();
+  return Array.from({ length: count }, (_, idx) => {
+    const d = new Date(startYear, startMonth + idx, 1);
+    const y = d.getFullYear();
+    const m = d.getMonth();
+    return {
+      year: y,
+      month: m,
+      label: `${MONTH_NAMES[m]} ${y}`,
+      short: MONTH_SHORT_NAMES[m]
+    };
+  });
+}
+
+export function getTodayDateKey(now = new Date()): string {
+  return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+}
+
+export function isPastDate(
+  year: number,
+  month: number,
+  day: number,
+  now = new Date()
+): boolean {
+  const target = new Date(year, month, day);
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return target.getTime() < todayStart.getTime();
+}
+
+export const MONTHS = getLiveMonths(6);
+
 export const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-export const TODAY_KEY = "2026-12-7";
+export const TODAY_KEY = getTodayDateKey();
 export const DEFAULT_BLOCKED = ["2026-12-25", "2027-1-1"];
 
 export const DEFAULT_HOURS: StaffHours = {
@@ -228,8 +286,55 @@ export function formatMinutes(mins: number): string {
 
 export function formatDateLabel(year: number, month: number, day: number): string {
   const d = new Date(year, month, day);
-  const shortMonth = MONTHS.find((m) => m.year === year && m.month === month)?.short || "";
+  const shortMonth = MONTH_SHORT_NAMES[month] || "";
   return `${WEEKDAYS[d.getDay()]}, ${day} ${shortMonth} ${year}`;
+}
+
+export function getTodayDateLabel(now = new Date()): string {
+  return formatDateLabel(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+export function parseSlotStartMinutes(slotLabel: string): number {
+  const match = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(slotLabel.trim());
+  if (!match) return 0;
+  let hours = Number(match[1]);
+  const mins = Number(match[2]);
+  const ampm = match[3].toUpperCase();
+  if (ampm === "PM" && hours !== 12) hours += 12;
+  if (ampm === "AM" && hours === 12) hours = 0;
+  return hours * 60 + mins;
+}
+
+export function isSlotPassedForToday(
+  dateKeyOrLabel: string,
+  slotLabel: string,
+  now = new Date()
+): boolean {
+  const todayKey = getTodayDateKey(now);
+  const todayLabel = getTodayDateLabel(now);
+  if (dateKeyOrLabel !== todayKey && dateKeyOrLabel !== todayLabel) {
+    return false;
+  }
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  return parseSlotStartMinutes(slotLabel) <= nowMinutes;
+}
+
+export function isAppointmentInPast(
+  dateStr: string,
+  timeStr: string,
+  now = new Date()
+): boolean {
+  const combined = `${dateStr} ${timeStr}`.trim();
+  const parsed = Date.parse(combined);
+  if (!Number.isNaN(parsed)) {
+    return parsed < now.getTime();
+  }
+  const dateOnly = Date.parse(dateStr);
+  if (!Number.isNaN(dateOnly)) {
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    return dateOnly < todayStart;
+  }
+  return false;
 }
 
 export function getPortfolioProjects(): PortfolioProject[] {

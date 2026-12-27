@@ -6,7 +6,8 @@ import {
   DEFAULT_PROJECTS,
   DEFAULT_USERS,
   PortfolioProject,
-  StudioUser
+  StudioUser,
+  isAppointmentInPast
 } from "@/lib/studio-data";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -518,9 +519,31 @@ export async function fetchAppointments(filter?: {
   users.forEach((u) => {
     staffNameMap[u.id] = u.name;
   });
-  return (data as unknown as RawAppointmentRow[]).map((row) =>
+  const mapped = (data as unknown as RawAppointmentRow[]).map((row) =>
     mapAppointmentRow(row, staffNameMap)
   );
+
+  const now = new Date();
+  const pastRefs: string[] = [];
+  const normalized = mapped.map((appt) => {
+    if (
+      (appt.status === "Pending" || appt.status === "Confirmed") &&
+      isAppointmentInPast(appt.date, appt.time, now)
+    ) {
+      pastRefs.push(appt.id);
+      return { ...appt, status: "Completed" as const };
+    }
+    return appt;
+  });
+
+  if (pastRefs.length > 0) {
+    void sb
+      .from("appointments")
+      .update({ status: "Completed", updated_at: now.toISOString() })
+      .in("reference_code", pastRefs);
+  }
+
+  return normalized;
 }
 
 export async function fetchAppointmentByRef(refCode: string): Promise<BookingRecord | null> {
@@ -571,7 +594,19 @@ export async function fetchAppointmentByRef(refCode: string): Promise<BookingRec
   users.forEach((u) => {
     staffNameMap[u.id] = u.name;
   });
-  return mapAppointmentRow(data as unknown as RawAppointmentRow, staffNameMap);
+  const mapped = mapAppointmentRow(data as unknown as RawAppointmentRow, staffNameMap);
+  const now = new Date();
+  if (
+    (mapped.status === "Pending" || mapped.status === "Confirmed") &&
+    isAppointmentInPast(mapped.date, mapped.time, now)
+  ) {
+    void sb
+      .from("appointments")
+      .update({ status: "Completed", updated_at: now.toISOString() })
+      .eq("reference_code", mapped.id);
+    return { ...mapped, status: "Completed" };
+  }
+  return mapped;
 }
 
 function toDateKey(dateLabel: string): string | undefined {

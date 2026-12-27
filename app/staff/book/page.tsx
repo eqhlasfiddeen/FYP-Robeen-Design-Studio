@@ -25,9 +25,14 @@ import {
   formatDateLabel,
   generateDailyConsultationSlots,
   getDailyMaxForDate,
+  getLiveMonths,
   getRescheduledMap,
   getStaffHours,
+  getTodayDateKey,
+  getTodayDateLabel,
   isDayOpenBySchedule,
+  isPastDate,
+  isSlotPassedForToday,
   saveRescheduledRecord
 } from "@/lib/studio-data";
 import {
@@ -50,6 +55,7 @@ const STAFF_SIDEBAR = [
 
 export default function StaffBookPage() {
   const router = useRouter();
+  const [now, setNow] = useState<Date>(() => new Date());
   const [staffHours, setStaffHours] = useState<StaffHours>(DEFAULT_HOURS);
   const [blockedSet, setBlockedSet] = useState<Set<string>>(new Set(["2026-12-25", "2027-1-1"]));
   const [staffUsers, setStaffUsers] = useState<StudioUser[]>(DEFAULT_USERS);
@@ -79,6 +85,11 @@ export default function StaffBookPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [rescheduleId, setRescheduleId] = useState<string | null>(null);
   const [previousSlotLabel, setPreviousSlotLabel] = useState("");
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     setStaffHours(getStaffHours());
@@ -175,14 +186,18 @@ export default function StaffBookPage() {
     });
   }, []);
 
-  const cfg = MONTHS[activeMonthIndex];
+  const liveMonths = getLiveMonths(6, now);
+  const todayKey = getTodayDateKey(now);
+  const cfg = liveMonths[activeMonthIndex] || liveMonths[0];
   const firstDay = new Date(cfg.year, cfg.month, 1).getDay();
   const daysInMonth = new Date(cfg.year, cfg.month + 1, 0).getDate();
   const prevMonthDays = new Date(cfg.year, cfg.month, 0).getDate();
 
   const maxDaily = date ? getDailyMaxForDate(date) : MAX_DAILY_APPOINTMENTS;
   const isFriday = Boolean(date) && maxDaily < MAX_DAILY_APPOINTMENTS;
-  const timeSlots = generateDailyConsultationSlots(staffHours, date).map((s) => s.label);
+  const timeSlots = generateDailyConsultationSlots(staffHours, date)
+    .filter((s) => !isSlotPassedForToday(selectedKey || date, s.label, now))
+    .map((s) => s.label);
 
   const allDateBookings = [
     ...Object.values(SAMPLE_STAFF_APPOINTMENTS),
@@ -439,9 +454,11 @@ export default function StaffBookPage() {
                     className="ios-cal-btn"
                     style={{ fontSize: 11.5, padding: "3px 8px" }}
                     onClick={() => {
+                      const liveNow = new Date();
+                      setNow(liveNow);
                       setActiveMonthIndex(0);
-                      setSelectedKey(TODAY_KEY);
-                      setDate(formatDateLabel(2026, 11, 7));
+                      setSelectedKey(getTodayDateKey(liveNow));
+                      setDate(getTodayDateLabel(liveNow));
                     }}
                   >
                     Today
@@ -460,8 +477,8 @@ export default function StaffBookPage() {
                     type="button"
                     className="ios-cal-btn"
                     style={{ padding: "3px 8px" }}
-                    disabled={activeMonthIndex === MONTHS.length - 1}
-                    onClick={() => setActiveMonthIndex((i) => Math.min(MONTHS.length - 1, i + 1))}
+                    disabled={activeMonthIndex === liveMonths.length - 1}
+                    onClick={() => setActiveMonthIndex((i) => Math.min(liveMonths.length - 1, i + 1))}
                     aria-label="Next month"
                   >
                     &rsaquo;
@@ -492,12 +509,12 @@ export default function StaffBookPage() {
                   const day = idx + 1;
                   const d = new Date(cfg.year, cfg.month, day);
                   const key = `${cfg.year}-${cfg.month + 1}-${day}`;
-                  const isPast = cfg.year === 2026 && cfg.month === 11 && day < 7;
+                  const isPast = isPastDate(cfg.year, cfg.month, day, now);
                   const isClosed =
                     blockedSet.has(key) || !isDayOpenBySchedule(d, staffHours.openDays);
                   const isDisabled = isPast || isClosed;
                   const isSelected = key === selectedKey && !isDisabled;
-                  const isToday = key === TODAY_KEY;
+                  const isToday = key === todayKey;
 
                   return (
                     <div
