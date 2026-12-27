@@ -141,7 +141,8 @@ export function RoleShell({
             { href: "/staff/dashboard", label: "/staff/dashboard" },
             { href: "/staff/book", label: "/staff/book" },
             { href: "/staff/appointments/RDS-209", label: "/staff/appointments/[id]" },
-            { href: "/staff/settings", label: "/staff/settings" }
+            { href: "/staff/settings", label: "/staff/settings" },
+            { href: "/staff/profile", label: "/staff/profile" }
           ]
         : [
             { href: "/admin/home", label: "/admin/home" },
@@ -164,7 +165,8 @@ export function RoleShell({
             { href: "/staff/home", label: "Home Page" },
             { href: "/staff/dashboard", label: "Schedule" },
             { href: "/staff/book", label: "Book for Client" },
-            { href: "/staff/settings", label: "Availability" }
+            { href: "/staff/settings", label: "Availability" },
+            { href: "/staff/profile", label: "Profile" }
           ]
         : [
             { href: "/admin/home", label: "Home Page" },

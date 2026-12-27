@@ -9,7 +9,8 @@ import { fetchAppointments, fetchUsers } from "@/lib/supabase/db";
 const STAFF_SIDEBAR = [
   { href: "/staff/dashboard", label: "Calendar & Bookings" },
   { href: "/staff/book", label: "Book for Client" },
-  { href: "/staff/settings", label: "Availability & Hours" }
+  { href: "/staff/settings", label: "Availability & Hours" },
+  { href: "/staff/profile", label: "Edit Profile" }
 ];
 
 function parseBookingDateTime(dateStr: string, timeStr: string): number {
