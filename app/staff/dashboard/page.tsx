@@ -309,23 +309,11 @@ export default function StaffDashboardPage() {
                   </td>
                 </tr>
               ) : (
-                filteredBookings.map((item) => {
-                  const contactLine = [item.clientPhone, item.clientEmail]
-                    .filter(Boolean)
-                    .join(" · ");
-                  return (
+                filteredBookings.map((item) => (
                     <tr key={item.id}>
                       <td style={{ fontFamily: "var(--font-mono)", fontSize: 12.5 }}>{item.id}</td>
                       <td>
                         <strong>{item.clientName || "Client"}</strong>
-                        {contactLine && (
-                          <>
-                            <br />
-                            <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>
-                              {contactLine}
-                            </span>
-                          </>
-                        )}
                       </td>
                       <td>
                         <strong>{item.date}</strong>
@@ -365,8 +353,7 @@ export default function StaffDashboardPage() {
                         </Link>
                       </td>
                     </tr>
-                  );
-                })
+                ))
               )}
             </tbody>
           </table>
