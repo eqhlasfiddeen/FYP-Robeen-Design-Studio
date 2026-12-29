@@ -110,6 +110,7 @@ export async function upsertClientUser(params: {
 export async function addStaffUser(params: {
   fullName: string;
   email: string;
+  phoneNumber?: string;
 }): Promise<StudioUser | null> {
   const sb = getSupabaseBrowserClient();
   if (!sb) return null;
@@ -118,6 +119,7 @@ export async function addStaffUser(params: {
     .insert({
       full_name: params.fullName.trim(),
       email: params.email.trim().toLowerCase(),
+      phone_number: params.phoneNumber?.trim() || null,
       role: "staff",
       is_active: true
     })

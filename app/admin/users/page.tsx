@@ -16,6 +16,7 @@ export default function AdminUsersPage() {
   const [users, setUsers] = useState<StudioUser[]>(DEFAULT_USERS);
   const [newName, setNewName] = useState("");
   const [newEmail, setNewEmail] = useState("");
+  const [newPhone, setNewPhone] = useState("");
   const [showDefaultPassword, setShowDefaultPassword] = useState(false);
   const [notice, setNotice] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -47,7 +48,8 @@ export default function AdminUsersPage() {
     e.preventDefault();
     const created = await addStaffUser({
       fullName: newName.trim(),
-      email: newEmail.trim()
+      email: newEmail.trim(),
+      phoneNumber: newPhone.trim()
     });
     if (created) {
       setUsers([created, ...users]);
@@ -56,6 +58,7 @@ export default function AdminUsersPage() {
       );
       setNewName("");
       setNewEmail("");
+      setNewPhone("");
     } else {
       setNotice("Could not add staff account. Check if the email already exists.");
     }
@@ -76,7 +79,7 @@ export default function AdminUsersPage() {
       <section className="panel" style={{ marginBottom: 24 }}>
         <h3 style={{ marginBottom: 14 }}>Add Staff Account</h3>
         <form onSubmit={handleAddUser}>
-          <div className="grid-3">
+          <div className="grid-2" style={{ gap: 16 }}>
             <div className="form-group">
               <label htmlFor="new_name">Username / Full Name</label>
               <input
@@ -172,6 +175,17 @@ export default function AdminUsersPage() {
                 placeholder="amirul@robeenstudio.com"
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="new_phone">Phone Number</label>
+              <input
+                id="new_phone"
+                type="tel"
+                placeholder="e.g., +60 12-300 1004"
+                value={newPhone}
+                onChange={(e) => setNewPhone(e.target.value)}
                 required
               />
             </div>
