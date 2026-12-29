@@ -14,7 +14,20 @@ function LoginContent() {
   const [signupPhone, setSignupPhone] = useState("");
   const [signupEmail, setSignupEmail] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
+  const [signupConfirmPassword, setSignupConfirmPassword] = useState("");
   const [authError, setAuthError] = useState("");
+  const [signupError, setSignupError] = useState("");
+
+  const passwordRules = [
+    { label: "At least 8 characters", met: signupPassword.length >= 8 },
+    { label: "At least 1 uppercase letter (A-Z)", met: /[A-Z]/.test(signupPassword) },
+    { label: "At least 1 lowercase letter (a-z)", met: /[a-z]/.test(signupPassword) },
+    { label: "At least 1 number (0-9)", met: /[0-9]/.test(signupPassword) },
+    { label: "At least 1 special character (!@#$...)", met: /[^A-Za-z0-9]/.test(signupPassword) }
+  ];
+  const allPasswordRulesMet = passwordRules.every((r) => r.met);
+  const passwordsMatch =
+    signupConfirmPassword.length > 0 && signupPassword === signupConfirmPassword;
 
   const searchParams =
     typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
@@ -161,6 +174,15 @@ function LoginContent() {
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
+                if (!allPasswordRulesMet) {
+                  setSignupError("Please ensure your password meets all requirements below.");
+                  return;
+                }
+                if (signupPassword !== signupConfirmPassword) {
+                  setSignupError("Passwords do not match. Please re-enter to confirm.");
+                  return;
+                }
+                setSignupError("");
                 await upsertClientUser({
                   email: signupEmail.trim(),
                   fullName: signupName.trim(),
@@ -169,6 +191,14 @@ function LoginContent() {
                 completeClientAuth(signupEmail.trim(), signupName.trim());
               }}
             >
+              {signupError && (
+                <div
+                  className="notice notice-crimson"
+                  style={{ marginBottom: 16, padding: "10px 12px", fontSize: 13 }}
+                >
+                  {signupError}
+                </div>
+              )}
               <div className="form-group">
                 <label htmlFor="signup_name">Full Name</label>
                 <input
@@ -209,9 +239,88 @@ function LoginContent() {
                   type="password"
                   placeholder="Create a password"
                   value={signupPassword}
-                  onChange={(e) => setSignupPassword(e.target.value)}
+                  onChange={(e) => {
+                    setSignupPassword(e.target.value);
+                    setSignupError("");
+                  }}
                   required
                 />
+                <div
+                  style={{
+                    marginTop: 10,
+                    padding: "10px 12px",
+                    borderRadius: "var(--radius)",
+                    border: "1px solid var(--border)",
+                    background: "var(--surface-alt)",
+                    fontSize: 12
+                  }}
+                >
+                  <div
+                    style={{
+                      fontWeight: 600,
+                      color: "var(--ink)",
+                      marginBottom: 6,
+                      fontSize: 11.5,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.04em"
+                    }}
+                  >
+                    Password Requirements
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    {passwordRules.map((rule) => (
+                      <div
+                        key={rule.label}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
+                          color: rule.met ? "var(--sage)" : "var(--ink-muted)",
+                          fontWeight: rule.met ? 600 : 400
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontFamily: "var(--font-mono)",
+                            fontSize: 11.5,
+                            width: 14,
+                            textAlign: "center"
+                          }}
+                        >
+                          {rule.met ? "✓" : "○"}
+                        </span>
+                        <span>{rule.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="signup_confirm_password">Confirm Password</label>
+                <input
+                  id="signup_confirm_password"
+                  type="password"
+                  placeholder="Re-enter your password"
+                  value={signupConfirmPassword}
+                  onChange={(e) => {
+                    setSignupConfirmPassword(e.target.value);
+                    setSignupError("");
+                  }}
+                  required
+                />
+                {signupConfirmPassword.length > 0 && (
+                  <p
+                    className="field-hint"
+                    style={{
+                      marginTop: 6,
+                      color: passwordsMatch ? "var(--sage)" : "var(--crimson)",
+                      fontWeight: 600
+                    }}
+                  >
+                    {passwordsMatch ? "✓ Passwords match" : "Passwords do not match"}
+                  </p>
+                )}
               </div>
 
               <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: 8 }}>
