@@ -35,6 +35,7 @@ export function RoleShell({
   const [staffName, setStaffName] = useState("Ar. Hakim Razak");
   const [staffList, setStaffList] = useState<StudioUser[]>([]);
   const [ready, setReady] = useState(!requireClientAuth);
+  const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("robeen_theme");
@@ -103,7 +104,17 @@ export function RoleShell({
     }
   }
 
+  useEffect(() => {
+    if (!showSignOutConfirm) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowSignOutConfirm(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showSignOutConfirm]);
+
   function handleSignOut() {
+    setShowSignOutConfirm(false);
     localStorage.removeItem("robeen_client_signed_in");
     localStorage.removeItem("robeen_client_name");
     localStorage.removeItem("robeen_client_email");
@@ -358,7 +369,11 @@ export function RoleShell({
                         </>
                       )}
                     </select>
-                    <button type="button" onClick={handleSignOut} className="btn btn-ghost btn-sm">
+                    <button
+                      type="button"
+                      onClick={() => setShowSignOutConfirm(true)}
+                      className="btn btn-ghost btn-sm"
+                    >
                       Sign Out
                     </button>
                   </>
@@ -417,7 +432,11 @@ export function RoleShell({
                     )}
                   </select>
                 )}
-                <button type="button" onClick={handleSignOut} className="btn btn-ghost btn-sm">
+                <button
+                  type="button"
+                  onClick={() => setShowSignOutConfirm(true)}
+                  className="btn btn-ghost btn-sm"
+                >
                   Sign Out
                 </button>
               </>
@@ -456,6 +475,53 @@ export function RoleShell({
           <span style={{ fontWeight: 600 }}>{STUDIO_CONTACT.phone}</span> &middot; Mon&ndash;Sun
         </div>
       </footer>
+
+      {showSignOutConfirm && (
+        <div
+          className="gallery-backdrop open"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="signout-dialog-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowSignOutConfirm(false);
+          }}
+        >
+          <div className="gallery-modal" style={{ maxWidth: 430, padding: "24px 26px" }}>
+            <p className="eyebrow" style={{ marginBottom: 6 }}>
+              Confirm Sign Out
+            </p>
+            <h3 id="signout-dialog-title" style={{ marginBottom: 8 }}>
+              Sign out of {STUDIO_CONTACT.name}?
+            </h3>
+            <p style={{ fontSize: 13.5, color: "var(--ink-muted)", marginBottom: 20 }}>
+              {role === "staff"
+                ? `You are currently signed in as ${staffName}.`
+                : role === "admin"
+                  ? "You are currently signed in to the Admin Portal."
+                  : clientLabel
+                    ? `You are currently signed in as ${clientLabel}.`
+                    : "You are currently signed in to your client account."}{" "}
+              You will be returned to the studio home page.
+            </p>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setShowSignOutConfirm(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger-outline btn-sm"
+                onClick={handleSignOut}
+              >
+                Yes, Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
