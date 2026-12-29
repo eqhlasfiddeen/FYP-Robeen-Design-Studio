@@ -482,6 +482,10 @@ export function RoleShell({
           role="dialog"
           aria-modal="true"
           aria-labelledby="signout-dialog-title"
+          style={{
+            backdropFilter: "blur(5px)",
+            WebkitBackdropFilter: "blur(5px)"
+          }}
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowSignOutConfirm(false);
           }}
