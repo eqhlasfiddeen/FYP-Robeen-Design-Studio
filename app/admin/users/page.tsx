@@ -79,8 +79,8 @@ export default function AdminUsersPage() {
       <section className="panel" style={{ marginBottom: 24 }}>
         <h3 style={{ marginBottom: 14 }}>Add Staff Account</h3>
         <form onSubmit={handleAddUser}>
-          <div className="grid-2" style={{ gap: 16 }}>
-            <div className="form-group">
+          <div className="grid-2" style={{ gap: "12px 16px" }}>
+            <div className="form-group" style={{ marginBottom: 0 }}>
               <label htmlFor="new_name">Username / Full Name</label>
               <input
                 id="new_name"
@@ -91,7 +91,7 @@ export default function AdminUsersPage() {
                 required
               />
             </div>
-            <div className="form-group">
+            <div className="form-group" style={{ marginBottom: 0 }}>
               <label htmlFor="default_password">Default Password</label>
               <div style={{ position: "relative" }}>
                 <input
@@ -163,11 +163,11 @@ export default function AdminUsersPage() {
                   )}
                 </button>
               </div>
-              <p className="field-hint">
+              <p className="field-hint" style={{ marginBottom: 0 }}>
                 Staff can change their default password afterwards.
               </p>
             </div>
-            <div className="form-group">
+            <div className="form-group" style={{ marginBottom: 0 }}>
               <label htmlFor="new_email">Email Address</label>
               <input
                 id="new_email"
@@ -178,7 +178,7 @@ export default function AdminUsersPage() {
                 required
               />
             </div>
-            <div className="form-group">
+            <div className="form-group" style={{ marginBottom: 0 }}>
               <label htmlFor="new_phone">Phone Number</label>
               <input
                 id="new_phone"
@@ -190,7 +190,7 @@ export default function AdminUsersPage() {
               />
             </div>
           </div>
-          <div style={{ display: "flex", justifyContent: "flex-end" }}>
+          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 14 }}>
             <button type="submit" className="btn btn-primary btn-sm">
               + Add Staff Account
             </button>
