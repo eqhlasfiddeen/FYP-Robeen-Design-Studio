@@ -20,7 +20,6 @@ function LoginContent() {
 
   const passwordRules = [
     { label: "At least 8 characters", met: signupPassword.length >= 8 },
-    { label: "At least 1 uppercase letter (A-Z)", met: /[A-Z]/.test(signupPassword) },
     { label: "At least 1 lowercase letter (a-z)", met: /[a-z]/.test(signupPassword) },
     { label: "At least 1 number (0-9)", met: /[0-9]/.test(signupPassword) },
     { label: "At least 1 special character (!@#$...)", met: /[^A-Za-z0-9]/.test(signupPassword) }
