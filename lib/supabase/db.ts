@@ -810,7 +810,11 @@ export async function updateAppointmentFullRecord(
   if (updates.budget !== undefined) inqPatch.estimated_budget = updates.budget;
 
   if (Object.keys(inqPatch).length > 0) {
-    await sb.from("project_inquiries").update(inqPatch).eq("appointment_id", appt.id);
+    const { error: inqUpdErr } = await sb
+      .from("project_inquiries")
+      .update(inqPatch)
+      .eq("appointment_id", appt.id);
+    if (inqUpdErr) return false;
   }
 
   return true;
