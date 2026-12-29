@@ -5,9 +5,9 @@ export const metadata: Metadata = {
   title: "Robeen Design Studio — Consultation Booking",
   description: "Appointment Booking Management System for Robeen Design Studio",
   icons: {
-    icon: "/logo/robeen_design_studio_logo.jpg",
-    shortcut: "/logo/robeen_design_studio_logo.jpg",
-    apple: "/logo/robeen_design_studio_logo.jpg"
+    icon: [{ url: "/favicon-circle.png", type: "image/png" }],
+    shortcut: "/favicon-circle.png",
+    apple: "/favicon-circle.png"
   }
 };
 
