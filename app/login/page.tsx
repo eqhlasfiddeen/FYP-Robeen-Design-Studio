@@ -77,128 +77,77 @@ function LoginContent() {
   }
 
   return (
-    <main className="container-narrow" style={{ maxWidth: 540 }}>
+    <main className="container" style={{ paddingTop: 40, paddingBottom: 64 }}>
       {hasNext && (
-        <div className="notice">
+        <div className="notice" style={{ maxWidth: 980, margin: "0 auto 20px" }}>
           Please sign in or create an account to continue booking your consultation.
         </div>
       )}
 
-      <div className="panel">
-        <div
-          style={{
-            display: "flex",
-            gap: 8,
-            marginBottom: 20,
-            borderBottom: "1px solid var(--border)",
-            paddingBottom: 14
-          }}
-        >
+      <div className={`auth-shell${tab === "signup" ? " right-panel-active" : ""}`}>
+        <div className="auth-mobile-switch">
           <button
             type="button"
-            onClick={() => setTab("signin")}
+            onClick={() => {
+              setTab("signin");
+              setAuthError("");
+              setSignupError("");
+            }}
             className={`btn btn-sm ${tab === "signin" ? "btn-primary" : "btn-secondary"}`}
           >
             Sign In
           </button>
           <button
             type="button"
-            onClick={() => setTab("signup")}
+            onClick={() => {
+              setTab("signup");
+              setAuthError("");
+              setSignupError("");
+            }}
             className={`btn btn-sm ${tab === "signup" ? "btn-primary" : "btn-secondary"}`}
           >
             Create Account
           </button>
         </div>
 
-        {tab === "signin" ? (
-          <div>
-            <p className="eyebrow">Account Access</p>
-            <h1 style={{ fontSize: 34 }}>Sign in to your workspace</h1>
-            <p style={{ color: "var(--ink-muted)", fontSize: 14, marginBottom: 24 }}>
-              Clients can view or book consultations. Studio staff and admins will be routed to
-              their respective portals.
-            </p>
+        {/* Sign Up (Create Account) Form Container */}
+        <div className="auth-form-container auth-sign-up-container">
+          <p className="eyebrow">New Client</p>
+          <h1 style={{ fontSize: 30, marginBottom: 6 }}>Create your account</h1>
+          <p style={{ color: "var(--ink-muted)", fontSize: 13.5, marginBottom: 16 }}>
+            Register once to schedule consultations, share your brief, and track updates.
+          </p>
 
-            <form onSubmit={handleSignIn}>
-              {authError && (
-                <div
-                  className="notice notice-crimson"
-                  style={{ marginBottom: 16, padding: "10px 12px", fontSize: 13 }}
-                >
-                  {authError}
-                </div>
-              )}
-              <div className="form-group">
-                <label htmlFor="email">Email Address</label>
-                <input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    setAuthError("");
-                  }}
-                  required
-                />
-                <p className="field-hint" style={{ marginTop: 6 }}>
-                  Registered staff or admin emails automatically open their designated portal.
-                </p>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!allPasswordRulesMet) {
+                setSignupError("Please ensure your password meets all requirements below.");
+                return;
+              }
+              if (signupPassword !== signupConfirmPassword) {
+                setSignupError("Passwords do not match. Please re-enter to confirm.");
+                return;
+              }
+              setSignupError("");
+              await upsertClientUser({
+                email: signupEmail.trim(),
+                fullName: signupName.trim(),
+                phoneNumber: signupPhone.trim()
+              });
+              completeClientAuth(signupEmail.trim(), signupName.trim());
+            }}
+          >
+            {signupError && (
+              <div
+                className="notice notice-crimson"
+                style={{ marginBottom: 12, padding: "9px 12px", fontSize: 12.5 }}
+              >
+                {signupError}
               </div>
-              <div className="form-group">
-                <label htmlFor="password">Password</label>
-                <input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 22 }}>
-                <button type="submit" className="btn btn-primary">
-                  Sign In &rarr;
-                </button>
-              </div>
-            </form>
-          </div>
-        ) : (
-          <div>
-            <p className="eyebrow">New Client</p>
-            <h1 style={{ fontSize: 34 }}>Create your account</h1>
-            <p style={{ color: "var(--ink-muted)", fontSize: 14, marginBottom: 24 }}>
-              Register once to schedule consultations, share your project brief, and track updates.
-            </p>
-
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (!allPasswordRulesMet) {
-                  setSignupError("Please ensure your password meets all requirements below.");
-                  return;
-                }
-                if (signupPassword !== signupConfirmPassword) {
-                  setSignupError("Passwords do not match. Please re-enter to confirm.");
-                  return;
-                }
-                setSignupError("");
-                await upsertClientUser({
-                  email: signupEmail.trim(),
-                  fullName: signupName.trim(),
-                  phoneNumber: signupPhone.trim()
-                });
-                completeClientAuth(signupEmail.trim(), signupName.trim());
-              }}
-            >
-              {signupError && (
-                <div
-                  className="notice notice-crimson"
-                  style={{ marginBottom: 16, padding: "10px 12px", fontSize: 13 }}
-                >
-                  {signupError}
-                </div>
-              )}
-              <div className="form-group">
+            )}
+            <div className="grid-2" style={{ gap: 12 }}>
+              <div className="form-group" style={{ marginBottom: 12 }}>
                 <label htmlFor="signup_name">Full Name</label>
                 <input
                   id="signup_name"
@@ -209,7 +158,7 @@ function LoginContent() {
                   required
                 />
               </div>
-              <div className="form-group">
+              <div className="form-group" style={{ marginBottom: 12 }}>
                 <label htmlFor="signup_phone">Phone Number</label>
                 <input
                   id="signup_phone"
@@ -220,114 +169,234 @@ function LoginContent() {
                   required
                 />
               </div>
-              <div className="form-group">
-                <label htmlFor="signup_email">Email Address</label>
-                <input
-                  id="signup_email"
-                  type="email"
-                  placeholder="e.g., aisyah@example.com"
-                  value={signupEmail}
-                  onChange={(e) => setSignupEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="signup_password">Password</label>
-                <input
-                  id="signup_password"
-                  type="password"
-                  placeholder="Create a password"
-                  value={signupPassword}
-                  onChange={(e) => {
-                    setSignupPassword(e.target.value);
-                    setSignupError("");
-                  }}
-                  required
-                />
+            </div>
+            <div className="form-group" style={{ marginBottom: 12 }}>
+              <label htmlFor="signup_email">Email Address</label>
+              <input
+                id="signup_email"
+                type="email"
+                placeholder="e.g., aisyah@example.com"
+                value={signupEmail}
+                onChange={(e) => setSignupEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-group" style={{ marginBottom: 12 }}>
+              <label htmlFor="signup_password">Password</label>
+              <input
+                id="signup_password"
+                type="password"
+                placeholder="Create a password"
+                value={signupPassword}
+                onChange={(e) => {
+                  setSignupPassword(e.target.value);
+                  setSignupError("");
+                }}
+                required
+              />
+              <div
+                style={{
+                  marginTop: 8,
+                  padding: "9px 12px",
+                  borderRadius: "var(--radius-sm)",
+                  border: "1px solid var(--border)",
+                  background: "var(--surface-alt)",
+                  fontSize: 11.5
+                }}
+              >
                 <div
                   style={{
-                    marginTop: 10,
-                    padding: "10px 12px",
-                    borderRadius: "var(--radius)",
-                    border: "1px solid var(--border)",
-                    background: "var(--surface-alt)",
-                    fontSize: 12
+                    fontWeight: 600,
+                    color: "var(--ink)",
+                    marginBottom: 5,
+                    fontSize: 11,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.04em"
                   }}
                 >
-                  <div
-                    style={{
-                      fontWeight: 600,
-                      color: "var(--ink)",
-                      marginBottom: 6,
-                      fontSize: 11.5,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.04em"
-                    }}
-                  >
-                    Password Requirements
-                  </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                    {passwordRules.map((rule) => (
-                      <div
-                        key={rule.label}
+                  Password Requirements
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px 10px" }}>
+                  {passwordRules.map((rule) => (
+                    <div
+                      key={rule.label}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 6,
+                        color: rule.met ? "var(--sage)" : "var(--ink-muted)",
+                        fontWeight: rule.met ? 600 : 400
+                      }}
+                    >
+                      <span
                         style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 8,
-                          color: rule.met ? "var(--sage)" : "var(--ink-muted)",
-                          fontWeight: rule.met ? 600 : 400
+                          fontFamily: "var(--font-mono)",
+                          fontSize: 11,
+                          width: 12,
+                          textAlign: "center"
                         }}
                       >
-                        <span
-                          style={{
-                            fontFamily: "var(--font-mono)",
-                            fontSize: 11.5,
-                            width: 14,
-                            textAlign: "center"
-                          }}
-                        >
-                          {rule.met ? "✓" : "○"}
-                        </span>
-                        <span>{rule.label}</span>
-                      </div>
-                    ))}
-                  </div>
+                        {rule.met ? "✓" : "○"}
+                      </span>
+                      <span>{rule.label}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
+            </div>
 
-              <div className="form-group">
-                <label htmlFor="signup_confirm_password">Confirm Password</label>
-                <input
-                  id="signup_confirm_password"
-                  type="password"
-                  placeholder="Re-enter your password"
-                  value={signupConfirmPassword}
-                  onChange={(e) => {
-                    setSignupConfirmPassword(e.target.value);
-                    setSignupError("");
+            <div className="form-group" style={{ marginBottom: 14 }}>
+              <label htmlFor="signup_confirm_password">Confirm Password</label>
+              <input
+                id="signup_confirm_password"
+                type="password"
+                placeholder="Re-enter your password"
+                value={signupConfirmPassword}
+                onChange={(e) => {
+                  setSignupConfirmPassword(e.target.value);
+                  setSignupError("");
+                }}
+                required
+              />
+              {signupConfirmPassword.length > 0 && (
+                <p
+                  className="field-hint"
+                  style={{
+                    marginTop: 5,
+                    color: passwordsMatch ? "var(--sage)" : "var(--crimson)",
+                    fontWeight: 600
                   }}
-                  required
-                />
-                {signupConfirmPassword.length > 0 && (
-                  <p
-                    className="field-hint"
-                    style={{
-                      marginTop: 6,
-                      color: passwordsMatch ? "var(--sage)" : "var(--crimson)",
-                      fontWeight: 600
-                    }}
-                  >
-                    {passwordsMatch ? "✓ Passwords match" : "Passwords do not match"}
-                  </p>
-                )}
-              </div>
+                >
+                  {passwordsMatch ? "✓ Passwords match" : "Passwords do not match"}
+                </p>
+              )}
+            </div>
 
-              <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: 8 }}>
-                Create Account &amp; Continue &rarr;
+            <button type="submit" className="btn btn-primary" style={{ width: "100%" }}>
+              Create Account &amp; Continue &rarr;
+            </button>
+          </form>
+        </div>
+
+        {/* Sign In Form Container */}
+        <div className="auth-form-container auth-sign-in-container">
+          <p className="eyebrow">Account Access</p>
+          <h1 style={{ fontSize: 34, marginBottom: 8 }}>Sign in to your workspace</h1>
+          <p style={{ color: "var(--ink-muted)", fontSize: 14, marginBottom: 24 }}>
+            Clients can view or book consultations. Studio staff and admins will be routed to their
+            respective portals.
+          </p>
+
+          <form onSubmit={handleSignIn}>
+            {authError && (
+              <div
+                className="notice notice-crimson"
+                style={{ marginBottom: 16, padding: "10px 12px", fontSize: 13 }}
+              >
+                {authError}
+              </div>
+            )}
+            <div className="form-group">
+              <label htmlFor="email">Email Address</label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setAuthError("");
+                }}
+                required
+              />
+              <p className="field-hint" style={{ marginTop: 6 }}>
+                Registered staff or admin emails automatically open their designated portal.
+              </p>
+            </div>
+            <div className="form-group">
+              <label htmlFor="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 22 }}>
+              <button type="submit" className="btn btn-primary" style={{ width: "100%" }}>
+                Sign In &rarr;
               </button>
-            </form>
+            </div>
+          </form>
+        </div>
+
+        {/* Double-Slider Overlay */}
+        <div className="auth-overlay-container">
+          <div className="auth-overlay">
+            <div className="auth-overlay-panel auth-overlay-left">
+              <span
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 11,
+                  letterSpacing: "0.14em",
+                  textTransform: "uppercase",
+                  color: "rgba(250, 248, 244, 0.72)",
+                  marginBottom: 10
+                }}
+              >
+                Already Registered?
+              </span>
+              <h2>Welcome Back.</h2>
+              <p>
+                Sign in with your client, studio staff, or admin email to review consultations and
+                manage your schedule.
+              </p>
+              <button
+                type="button"
+                className="auth-overlay-btn"
+                onClick={() => {
+                  setTab("signin");
+                  setAuthError("");
+                  setSignupError("");
+                }}
+              >
+                Sign In
+              </button>
+            </div>
+
+            <div className="auth-overlay-panel auth-overlay-right">
+              <span
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 11,
+                  letterSpacing: "0.14em",
+                  textTransform: "uppercase",
+                  color: "rgba(250, 248, 244, 0.72)",
+                  marginBottom: 10
+                }}
+              >
+                New to Robeen Design Studio?
+              </span>
+              <h2>Begin Your Space.</h2>
+              <p>
+                Create a client account to book consultations, share your design ideas, and track
+                studio updates.
+              </p>
+              <button
+                type="button"
+                className="auth-overlay-btn"
+                onClick={() => {
+                  setTab("signup");
+                  setAuthError("");
+                  setSignupError("");
+                }}
+              >
+                Create Account
+              </button>
+            </div>
           </div>
-        )}
+        </div>
       </div>
     </main>
   );
