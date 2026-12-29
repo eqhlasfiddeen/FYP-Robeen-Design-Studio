@@ -307,14 +307,21 @@ export default function StaffBookPage() {
       return;
     }
 
-    const created = await createAppointmentRecord(updatedFields);
+    const created = await createAppointmentRecord({
+      ...updatedFields,
+      bookedByStaff: true
+    });
     if (!created) {
       const existing: BookingRecord[] = JSON.parse(
         localStorage.getItem("robeen_staff_bookings") || "[]"
       );
-      const nextNum = 210 + existing.length;
+      let maxStaffSeq = 2;
+      existing.forEach((b) => {
+        const m = /^RDS-STF-(\d+)$/.exec(b.id);
+        if (m) maxStaffSeq = Math.max(maxStaffSeq, Number(m[1]));
+      });
       existing.unshift({
-        id: `RDS-${nextNum}`,
+        id: `RDS-STF-${String(maxStaffSeq + 1).padStart(3, "0")}`,
         ...updatedFields
       });
       localStorage.setItem("robeen_staff_bookings", JSON.stringify(existing));

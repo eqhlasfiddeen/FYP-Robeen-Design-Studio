@@ -127,4 +127,24 @@ insert into public.portfolio_projects (meta_label, title, description, photos) v
   ('SEMI-DETACHED · 2026', 'Damansara Heights Residence', 'Full ground-floor reconfiguration, courtyard daylighting, and custom oak joinery.', '[]'::jsonb),
   ('BOUTIQUE / RETAIL · 2025', 'Atelier Kohi, Bangsar', 'Minimalist retail fit-out with limewash plaster walls and monolithic stone counter.', '[]'::jsonb),
   ('CONDOMINIUM · 2025', 'Mont Kiara Penthouse', 'Open-plan living spatial planning, fluted timber paneling, and warm ambient lighting.', '[]'::jsonb);
+
+-- Seed 2 example staff-booked appointments (RDS-STF-001, RDS-STF-002)
+insert into public.appointments (
+  reference_code, client_name, client_email, client_phone, assigned_staff_id,
+  appointment_date, appointment_time, duration_minutes, consultation_type, location_label, status
+)
+select
+  'RDS-STF-001', 'Nurul Izzah Kamal', 'izzah.kamal@example.com', '+60 12-908 3341',
+  (select id from public.users where email = 'hakim@robeenstudio.com' limit 1),
+  'Fri, 18 Dec 2026', '11:00 AM', 60, 'Face-to-Face', 'Robeen Design Studio, Kelana Square (PJ)', 'Confirmed'
+on conflict (reference_code) do nothing;
+
+insert into public.appointments (
+  reference_code, client_name, client_email, client_phone,
+  appointment_date, appointment_time, duration_minutes, consultation_type, location_label, status
+) values (
+  'RDS-STF-002', 'Marcus Wong', 'marcus.wong@example.com', '+60 16-445 7820',
+  'Sat, 19 Dec 2026', '02:00 PM', 60, 'Virtual (Video Call)', 'Online (Google Meet)', 'Pending'
+)
+on conflict (reference_code) do nothing;
 ``

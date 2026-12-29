@@ -648,7 +648,7 @@ export async function autoAssignStaffForBooking(params: {
 }
 
 export async function createAppointmentRecord(
-  payload: Omit<BookingRecord, "id"> & { referenceCode?: string }
+  payload: Omit<BookingRecord, "id"> & { referenceCode?: string; bookedByStaff?: boolean }
 ): Promise<BookingRecord | null> {
   const sb = getSupabaseBrowserClient();
   if (!sb) return null;
@@ -664,16 +664,30 @@ export async function createAppointmentRecord(
   }
 
   const { data: existingRefs } = await sb.from("appointments").select("reference_code");
-  let maxSeq = 0;
-  (existingRefs || []).forEach((r) => {
-    const m = /^RDS-(\d{1,4})$/.exec(r.reference_code);
-    if (m) {
-      const n = Number(m[1]);
-      if (n < 1000 && n > maxSeq) maxSeq = n;
+  let refCode = payload.referenceCode;
+  if (!refCode) {
+    if (payload.bookedByStaff) {
+      let maxStaffSeq = 2; // Reserve RDS-STF-001 and RDS-STF-002 for built-in examples
+      (existingRefs || []).forEach((r) => {
+        const m = /^RDS-STF-(\d{1,4})$/.exec(r.reference_code);
+        if (m) {
+          const n = Number(m[1]);
+          if (n > maxStaffSeq) maxStaffSeq = n;
+        }
+      });
+      refCode = `RDS-STF-${String(maxStaffSeq + 1).padStart(3, "0")}`;
+    } else {
+      let maxSeq = 0;
+      (existingRefs || []).forEach((r) => {
+        const m = /^RDS-(\d{1,4})$/.exec(r.reference_code);
+        if (m) {
+          const n = Number(m[1]);
+          if (n < 1000 && n > maxSeq) maxSeq = n;
+        }
+      });
+      refCode = `RDS-${String(maxSeq + 1).padStart(3, "0")}`;
     }
-  });
-  const refCode =
-    payload.referenceCode || `RDS-${String(maxSeq + 1).padStart(3, "0")}`;
+  }
 
   const { data: appt, error: apptErr } = await sb
     .from("appointments")

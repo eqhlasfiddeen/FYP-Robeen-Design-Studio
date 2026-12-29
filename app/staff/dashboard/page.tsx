@@ -3,7 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { RoleShell } from "@/components/RoleShell";
-import { BookingRecord, STATUS_CLASS } from "@/lib/studio-data";
+import {
+  BookingRecord,
+  SAMPLE_STAFF_APPOINTMENTS,
+  STATUS_CLASS,
+  getRescheduledMap,
+  isStaffBookedId
+} from "@/lib/studio-data";
 import { fetchAppointments, fetchUsers } from "@/lib/supabase/db";
 
 const STAFF_SIDEBAR = [
@@ -45,7 +51,31 @@ export default function StaffDashboardPage() {
     if (params.get("created") === "1") setCreatedBanner(true);
 
     void fetchAppointments().then((dbList) => {
-      setStaffBookings(dbList);
+      const overrides = getRescheduledMap();
+      const merged = [...dbList];
+      const existingIds = new Set(merged.map((b) => b.id));
+
+      try {
+        const localStaff: BookingRecord[] = JSON.parse(
+          localStorage.getItem("robeen_staff_bookings") || "[]"
+        );
+        localStaff.forEach((b) => {
+          if (!existingIds.has(b.id)) {
+            merged.push(overrides[b.id] ? { ...b, ...overrides[b.id] } : b);
+            existingIds.add(b.id);
+          }
+        });
+      } catch {}
+
+      (["RDS-STF-001", "RDS-STF-002"] as const).forEach((sampleId) => {
+        const sample = SAMPLE_STAFF_APPOINTMENTS[sampleId];
+        if (sample && !existingIds.has(sample.id)) {
+          merged.push(overrides[sample.id] ? { ...sample, ...overrides[sample.id] } : sample);
+          existingIds.add(sample.id);
+        }
+      });
+
+      setStaffBookings(merged);
     });
 
     const handleStaffSwitch = () => {
@@ -311,7 +341,28 @@ export default function StaffDashboardPage() {
               ) : (
                 filteredBookings.map((item) => (
                     <tr key={item.id}>
-                      <td style={{ fontFamily: "var(--font-mono)", fontSize: 12.5 }}>{item.id}</td>
+                      <td style={{ fontFamily: "var(--font-mono)", fontSize: 12.5 }}>
+                        <div>{item.id}</div>
+                        {isStaffBookedId(item.id) && (
+                          <span
+                            style={{
+                              display: "inline-block",
+                              marginTop: 4,
+                              padding: "1px 6px",
+                              fontSize: 10,
+                              fontWeight: 600,
+                              letterSpacing: "0.04em",
+                              textTransform: "uppercase",
+                              borderRadius: 4,
+                              background: "var(--accent-soft)",
+                              color: "var(--accent)",
+                              fontFamily: "var(--font-sans)"
+                            }}
+                          >
+                            Staff Booked
+                          </span>
+                        )}
+                      </td>
                       <td>
                         <strong>{item.clientName || "Client"}</strong>
                       </td>

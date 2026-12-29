@@ -9,6 +9,7 @@ import {
   SAMPLE_STAFF_APPOINTMENTS,
   STATUS_CLASS,
   getRescheduledMap,
+  isStaffBookedId,
   saveRescheduledRecord
 } from "@/lib/studio-data";
 import {
@@ -174,9 +175,28 @@ export default function StaffAppointmentDetailPage() {
           <h1 style={{ margin: "0 0 8px", fontSize: 36 }}>
             {detail.clientName || "Aisyah Rahman"}
           </h1>
-          <span className={`status ${STATUS_CLASS[detail.status] || "status-pending"}`}>
-            {detail.status}
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span className={`status ${STATUS_CLASS[detail.status] || "status-pending"}`}>
+              {detail.status}
+            </span>
+            {isStaffBookedId(detail.id) && (
+              <span
+                style={{
+                  display: "inline-block",
+                  padding: "3px 9px",
+                  fontSize: 11,
+                  fontWeight: 600,
+                  letterSpacing: "0.04em",
+                  textTransform: "uppercase",
+                  borderRadius: 999,
+                  background: "var(--accent-soft)",
+                  color: "var(--accent)"
+                }}
+              >
+                Staff Booked
+              </span>
+            )}
+          </div>
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>

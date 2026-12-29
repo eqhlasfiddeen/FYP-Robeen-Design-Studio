@@ -135,6 +135,11 @@ export const DEFAULT_HOURS: StaffHours = {
 export const MAX_DAILY_APPOINTMENTS = 4;
 export const FRIDAY_MAX_APPOINTMENTS = 3;
 export const STANDARD_SESSION_LABEL = "Standard Session";
+export const STAFF_BOOKED_PREFIX = "RDS-STF-";
+
+export function isStaffBookedId(id: string): boolean {
+  return id.trim().toUpperCase().startsWith(STAFF_BOOKED_PREFIX);
+}
 
 export const DURATION_OPTIONS = [
   { label: "1 hour", mins: 60 },
@@ -434,6 +439,42 @@ export const SAMPLE_STAFF_APPOINTMENTS: Record<string, BookingRecord> = {
     ideas: "Bright open-plan kitchen with terrazzo island and natural ventilation.",
     files: [],
     status: "Completed"
+  },
+  "RDS-STF-001": {
+    id: "RDS-STF-001",
+    clientName: "Nurul Izzah Kamal",
+    clientEmail: "izzah.kamal@example.com",
+    clientPhone: "+60 12-908 3341",
+    assignedStaffId: "u2",
+    assignedStaffName: "Ar. Hakim Razak",
+    date: "Fri, 18 Dec 2026",
+    duration: "1 hour",
+    time: "11:00 AM",
+    type: "Face-to-Face",
+    location: STUDIO_CONTACT.shortLocation,
+    property: "House - Bungalow / Detached",
+    budget: "RM 350,000",
+    scope: "Double-storey bungalow interior overhaul and courtyard landscaping",
+    ideas: "Warm architectural timber louvers with natural stone feature wall and skylight stairwell.",
+    files: [],
+    status: "Confirmed"
+  },
+  "RDS-STF-002": {
+    id: "RDS-STF-002",
+    clientName: "Marcus Wong",
+    clientEmail: "marcus.wong@example.com",
+    clientPhone: "+60 16-445 7820",
+    date: "Sat, 19 Dec 2026",
+    duration: "1 hour",
+    time: "02:00 PM",
+    type: "Virtual (Video Call)",
+    location: "Online (Google Meet)",
+    property: "Office / Studio",
+    budget: "RM 200,000",
+    scope: "Creative agency studio workspace & acoustic meeting pods",
+    ideas: "Modular workstations, warm indirect lighting, and glass-partitioned discussion suite.",
+    files: [],
+    status: "Pending"
   }
 };
 
