@@ -309,55 +309,64 @@ export default function StaffDashboardPage() {
                   </td>
                 </tr>
               ) : (
-                filteredBookings.map((item) => (
-                  <tr key={item.id}>
-                    <td style={{ fontFamily: "var(--font-mono)", fontSize: 12.5 }}>{item.id}</td>
-                    <td>
-                      <strong>{item.clientName || "Client"}</strong>
-                      <br />
-                      <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>
-                        {item.clientPhone || item.clientEmail || ""}
-                      </span>
-                    </td>
-                    <td>
-                      <strong>{item.date}</strong>
-                      <br />
-                      <span
-                        style={{
-                          fontFamily: "var(--font-mono)",
-                          fontSize: 12.5,
-                          color: "var(--ink-muted)"
-                        }}
-                      >
-                        {item.time}
-                      </span>
-                    </td>
-                    <td>{item.property.replace("House - ", "")}</td>
-                    <td>
-                      <span className={`status ${STATUS_CLASS[item.status] || "status-confirmed"}`}>
-                        {item.status}
-                      </span>
-                    </td>
-                    <td style={{ fontSize: 13 }}>
-                      {(item.status === "Confirmed" || item.status === "Completed") &&
-                      item.assignedStaffName ? (
-                        <strong>{item.assignedStaffName}</strong>
-                      ) : (
-                        <span style={{ color: "var(--ink-faint)" }}>&mdash;</span>
-                      )}
-                    </td>
-                    <td>
-                      <Link
-                        href={`/staff/appointments/${item.id}`}
-                        className={`btn btn-sm ${
-                          item.status === "Pending" ? "btn-primary" : "btn-secondary"
-                        }`}
-                      >
-                        {item.status === "Pending" ? "Review Brief →" : "View Details"}
-                      </Link>
-                    </td>
-                  </tr>
-                ))
+                filteredBookings.map((item) => {
+                  const contactLine = [item.clientPhone, item.clientEmail]
+                    .filter(Boolean)
+                    .join(" · ");
+                  return (
+                    <tr key={item.id}>
+                      <td style={{ fontFamily: "var(--font-mono)", fontSize: 12.5 }}>{item.id}</td>
+                      <td>
+                        <strong>{item.clientName || "Client"}</strong>
+                        {contactLine && (
+                          <>
+                            <br />
+                            <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>
+                              {contactLine}
+                            </span>
+                          </>
+                        )}
+                      </td>
+                      <td>
+                        <strong>{item.date}</strong>
+                        <br />
+                        <span
+                          style={{
+                            fontFamily: "var(--font-mono)",
+                            fontSize: 12.5,
+                            color: "var(--ink-muted)"
+                          }}
+                        >
+                          {item.time}
+                        </span>
+                      </td>
+                      <td>{item.property.replace("House - ", "")}</td>
+                      <td>
+                        <span className={`status ${STATUS_CLASS[item.status] || "status-confirmed"}`}>
+                          {item.status}
+                        </span>
+                      </td>
+                      <td style={{ fontSize: 13 }}>
+                        {(item.status === "Confirmed" || item.status === "Completed") &&
+                        item.assignedStaffName ? (
+                          <strong>{item.assignedStaffName}</strong>
+                        ) : (
+                          <span style={{ color: "var(--ink-faint)" }}>&mdash;</span>
+                        )}
+                      </td>
+                      <td>
+                        <Link
+                          href={`/staff/appointments/${item.id}`}
+                          className={`btn btn-sm ${
+                            item.status === "Pending" ? "btn-primary" : "btn-secondary"
+                          }`}
+                        >
+                          {item.status === "Pending" ? "Review Brief →" : "View Details"}
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
