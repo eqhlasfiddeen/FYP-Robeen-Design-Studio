@@ -21,6 +21,8 @@ export default function ClientAppointmentDetailPage() {
   const [rescheduledBanner, setRescheduledBanner] = useState(false);
 
   useEffect(() => {
+    if (localStorage.getItem("robeen_client_signed_in") !== "true") return;
+
     const search = new URLSearchParams(window.location.search);
     if (search.get("rescheduled") === "1") {
       setRescheduledBanner(true);
@@ -63,7 +65,7 @@ export default function ClientAppointmentDetailPage() {
   const canReschedule = record.status === "Pending" || record.status === "Confirmed";
 
   return (
-    <RoleShell role="client" routeLabel="/dashboard/appointments/[id]">
+    <RoleShell role="client" routeLabel="/dashboard/appointments/[id]" requireClientAuth>
       <main className="container">
         {rescheduledBanner && (
           <div className="notice notice-sage">

@@ -80,7 +80,9 @@ function LoginContent() {
     <main className="container" style={{ paddingTop: 40, paddingBottom: 64 }}>
       {hasNext && (
         <div className="notice" style={{ maxWidth: 980, margin: "0 auto 20px" }}>
-          Please sign in or create an account to continue booking your consultation.
+          {nextUrl.startsWith("/dashboard")
+            ? "Please sign in or create an account to view your appointments."
+            : "Please sign in or create an account to continue booking your consultation."}
         </div>
       )}
 

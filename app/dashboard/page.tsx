@@ -22,6 +22,8 @@ export default function ClientDashboardPage() {
   const [sample204, setSample204] = useState<BookingRecord>(SAMPLE_CLIENT_APPOINTMENTS["RDS-204"]);
 
   useEffect(() => {
+    if (localStorage.getItem("robeen_client_signed_in") !== "true") return;
+
     const params = new URLSearchParams(window.location.search);
     const raw = sessionStorage.getItem("robeen_new_booking");
     if (params.get("booked") === "1" && raw) {
@@ -79,7 +81,7 @@ export default function ClientDashboardPage() {
   }
 
   return (
-    <RoleShell role="client" routeLabel="/dashboard">
+    <RoleShell role="client" routeLabel="/dashboard" requireClientAuth>
       <main className="container">
         {justBooked && (
           <div className="notice notice-sage">

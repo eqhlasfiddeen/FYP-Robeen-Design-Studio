@@ -76,14 +76,16 @@ export function RoleShell({
     const clientAuthed = syncClientAuth();
 
     if (requireClientAuth && !clientAuthed) {
-      router.replace("/login?next=/book");
+      const targetNext =
+        pathname && pathname.startsWith("/dashboard") ? pathname : "/book";
+      router.replace(`/login?next=${encodeURIComponent(targetNext)}`);
       return;
     }
     setReady(true);
 
     window.addEventListener("robeen-profile-updated", syncClientAuth);
     return () => window.removeEventListener("robeen-profile-updated", syncClientAuth);
-  }, [requireClientAuth, router]);
+  }, [pathname, requireClientAuth, router]);
 
   function toggleTheme() {
     const next = !dark;
@@ -98,9 +100,13 @@ export function RoleShell({
   }
 
   function handleClientBookClick(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
-    if (role === "client" && (href === "/book" || href.startsWith("/book?")) && !signedIn) {
+    if (role !== "client" || signedIn) return;
+    if (href === "/book" || href.startsWith("/book?")) {
       e.preventDefault();
       router.push("/login?next=/book");
+    } else if (href === "/dashboard" || href.startsWith("/dashboard/")) {
+      e.preventDefault();
+      router.push(`/login?next=${encodeURIComponent(href)}`);
     }
   }
 
