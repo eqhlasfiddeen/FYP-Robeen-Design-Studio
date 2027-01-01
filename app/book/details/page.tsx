@@ -110,6 +110,10 @@ export default function BookDetailsPage() {
       locationCoords: chosenCoords
     });
 
+    const bookingStatus: BookingRecord["status"] = assignment.assignedStaff
+      ? "Confirmed"
+      : "Pending";
+
     const created = await createAppointmentRecord({
       clientEmail,
       clientName,
@@ -126,7 +130,7 @@ export default function BookDetailsPage() {
       budget: `RM ${budgetAmount.toLocaleString("en-MY")}`,
       ideas,
       files: attachedFiles,
-      status: "Pending"
+      status: bookingStatus
     });
 
     if (isSupabaseConfigured() && !created) {
@@ -153,7 +157,7 @@ export default function BookDetailsPage() {
       budget: `RM ${budgetAmount.toLocaleString("en-MY")}`,
       ideas,
       files: attachedFiles,
-      status: "Pending"
+      status: bookingStatus
     };
     try {
       sessionStorage.setItem("robeen_new_booking", JSON.stringify(payload));

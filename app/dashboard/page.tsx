@@ -85,8 +85,8 @@ export default function ClientDashboardPage() {
       <main className="container">
         {justBooked && (
           <div className="notice notice-sage">
-            <strong>Consultation request submitted.</strong> Your slot is reserved and a confirmation
-            alert has been triggered. Our studio team will confirm shortly.
+            <strong>Consultation confirmed.</strong> Your slot is booked and automatically assigned
+            to our studio designer.
           </div>
         )}
 

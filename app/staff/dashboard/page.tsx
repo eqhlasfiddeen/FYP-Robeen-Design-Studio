@@ -114,6 +114,7 @@ export default function StaffDashboardPage() {
         (item.clientName || "").toLowerCase().includes(q) ||
         (item.clientPhone || "").toLowerCase().includes(q) ||
         (item.clientEmail || "").toLowerCase().includes(q) ||
+        (item.assignedStaffName || "").toLowerCase().includes(q) ||
         item.date.toLowerCase().includes(q) ||
         item.time.toLowerCase().includes(q) ||
         cleanProp.toLowerCase().includes(q);
@@ -339,8 +340,22 @@ export default function StaffDashboardPage() {
                   </td>
                 </tr>
               ) : (
-                filteredBookings.map((item) => (
-                    <tr key={item.id}>
+                filteredBookings.map((item) => {
+                  const isMine =
+                    Boolean(item.assignedStaffName) &&
+                    item.assignedStaffName!.trim().toLowerCase() === staffName.trim().toLowerCase();
+                  return (
+                    <tr
+                      key={item.id}
+                      style={
+                        isMine
+                          ? {
+                              background: "var(--accent-soft)",
+                              boxShadow: "inset 3px 0 0 var(--accent)"
+                            }
+                          : undefined
+                      }
+                    >
                       <td style={{ fontFamily: "var(--font-mono)", fontSize: 12.5 }}>
                         <div>{item.id}</div>
                         {isStaffBookedId(item.id) && (
@@ -364,7 +379,26 @@ export default function StaffDashboardPage() {
                         )}
                       </td>
                       <td>
-                        <strong>{item.clientName || "Client"}</strong>
+                        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                          <strong>{item.clientName || "Client"}</strong>
+                          {isMine && (
+                            <span
+                              style={{
+                                display: "inline-block",
+                                padding: "2px 8px",
+                                fontSize: 10.5,
+                                fontWeight: 700,
+                                letterSpacing: "0.04em",
+                                textTransform: "uppercase",
+                                borderRadius: "var(--radius-pill)",
+                                background: "var(--accent)",
+                                color: "#FFFFFF"
+                              }}
+                            >
+                              Your Client
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td>
                         <strong>{item.date}</strong>
@@ -404,7 +438,8 @@ export default function StaffDashboardPage() {
                         </Link>
                       </td>
                     </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
