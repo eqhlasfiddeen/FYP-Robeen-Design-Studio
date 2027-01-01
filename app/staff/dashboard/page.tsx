@@ -379,26 +379,7 @@ export default function StaffDashboardPage() {
                         )}
                       </td>
                       <td>
-                        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                          <strong>{item.clientName || "Client"}</strong>
-                          {isMine && (
-                            <span
-                              style={{
-                                display: "inline-block",
-                                padding: "2px 8px",
-                                fontSize: 10.5,
-                                fontWeight: 700,
-                                letterSpacing: "0.04em",
-                                textTransform: "uppercase",
-                                borderRadius: "var(--radius-pill)",
-                                background: "var(--accent)",
-                                color: "#FFFFFF"
-                              }}
-                            >
-                              Your Client
-                            </span>
-                          )}
-                        </div>
+                        <strong>{item.clientName || "Client"}</strong>
                       </td>
                       <td>
                         <strong>{item.date}</strong>
