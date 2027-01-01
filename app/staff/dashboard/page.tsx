@@ -347,14 +347,7 @@ export default function StaffDashboardPage() {
                   return (
                     <tr
                       key={item.id}
-                      style={
-                        isMine
-                          ? {
-                              background: "var(--accent-soft)",
-                              boxShadow: "inset 3px 0 0 var(--accent)"
-                            }
-                          : undefined
-                      }
+                      className={isMine ? "staff-assigned-row" : undefined}
                     >
                       <td style={{ fontFamily: "var(--font-mono)", fontSize: 12.5 }}>
                         <div>{item.id}</div>
